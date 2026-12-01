@@ -32,14 +32,14 @@
   const ins=(r.insDaemul||r.insJacha)
    ?(r.insDaemul?'<span class="cb-ins"><i>대물</i>'+esc(r.insDaemul)+'</span>':'')+(r.insJacha?'<span class="cb-ins"><i>자차</i>'+esc(r.insJacha)+'</span>':'')
    :'<span class="cb-ins none">보험 정보 없음</span>';
-  const real=(r.location||'').trim(),sub=real&&real!==locOf(r)?'<span class="cb-real">'+esc(real)+'</span>':'';
-  return '<button type="button" class="cb-card" data-loc="'+esc(locOf(r))+'" data-st="'+esc(st)+'" onclick="openDetailModal(\''+esc(r.id)+'\')">'
+  const real=(r.location||'').trim(),sub='<span class="cb-real" role="button" tabindex="0" data-id="'+esc(r.id)+'" data-cur="'+esc(real)+'" title="누르면 위치 변경">'+esc(real||'위치 지정')+' ▾</span>';
+  return '<div role="button" tabindex="0" class="cb-card" data-loc="'+esc(locOf(r))+'" data-st="'+esc(st)+'" onclick="if(!event.target.closest(\'.cb-real\'))openDetailModal(\''+esc(r.id)+'\')">'
    +'<div class="cb-top"><b class="cb-num">'+esc(r.carNum||'-')+'</b>'+bl+'<span class="cb-status">'+esc(r.status||'')+'</span></div>'
    +'<div class="cb-model">'+esc(r.carModel||'-')+sub+'</div>'
    +'<div class="cb-repair">'+esc(r.repair||'수리내용 없음')+'</div>'
    +'<div class="cb-ins-row">'+ins+'</div>'
    +'<div class="cb-foot"><span>입고 '+md(r.inDate)+' <em>'+days(r.inDate)+'</em></span>'+(r.outDate?'<span>출고예정 '+md(r.outDate)+'</span>':'')+'</div>'
-   +'</button>';
+   +'</div>';
  }
  function render(){
   const box=$('carBoardBody');if(!box)return;
@@ -72,10 +72,17 @@
  window._renderCarBoard=function(){try{render();}catch(e){console.error('carboard:',e);}};
  document.addEventListener('click',e=>{
   const t=e.target.closest?e.target:null;if(!t)return;
+  const rl=t.closest('#carBoardBody .cb-real');
+  if(rl){e.stopPropagation();if(window.openLocPicker)window.openLocPicker(rl.dataset.id,rl.dataset.cur);return;}
   const l=t.closest('#carBoardLocs .cb-lchip');
   if(l){const v=l.dataset.l;locFilter=(v==='__all'||locFilter===v)?'':v;render();return;}
   const c=t.closest('#carBoardSummary .cb-chip');
   if(c){statusFilter=c.dataset.s||'';render();}
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const t=e.target;if(!t||!t.matches||!t.matches('#carBoardBody .cb-real, #carBoardBody .cb-card'))return;
+  e.preventDefault();t.click();
  });
  document.addEventListener('input',e=>{if(e.target&&e.target.id==='carBoardSearch')render();});
 })();
