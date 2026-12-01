@@ -5,17 +5,19 @@
  const esc=s=>window.esc?window.esc(s):String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // 위 → 아래 층 순서. 색은 design-refresh.css의 --loc-* 토큰을 data-loc로 연결한다.
  const LOCS=[
-  {loc:'5층',floor:'5층'},{loc:'도장대기중',floor:'5층'},
+  {loc:'5층',floor:'5층'},
   {loc:'도장',floor:'3층'},
-  {loc:'판금',floor:'2층'},{loc:'조립대기중',floor:'2층'},{loc:'조립중',floor:'2층'},
-  {loc:'정비',floor:'1층'},{loc:'1층',floor:'1층'},
+  {loc:'판금',floor:'2층',note:'조립중 포함'},
+  {loc:'1층',floor:'',note:'정비 포함'},
   {loc:'지하',floor:'지하'},
-  {loc:'',floor:'',label:'위치 없음'}
+  {loc:'',floor:'',label:'위치 없음',note:'도장대기중·조립대기중 포함'}
  ];
- const KNOWN=LOCS.filter(l=>l.loc).map(l=>l.loc);
+ // 실제 위치 → 현황판 구역. 조립중은 판금, 정비는 1층, 도장·조립 대기중은 위치 없음으로 묶어 본다(저장된 위치는 그대로).
+ const GROUP_OF={'조립중':'판금','정비':'1층','도장대기중':'','조립대기중':''};
+ const KNOWN=['5층','도장','판금','1층','지하'];
  const STATUSES=['입고','수리대기','수리중','금일 출고예정','수리완료','전손처리'];
  let locFilter='',statusFilter='';
- const locOf=r=>{const l=(r.location||'').trim();return KNOWN.includes(l)?l:'';};
+ const locOf=r=>{const l=(r.location||'').trim();if(l in GROUP_OF)return GROUP_OF[l];return KNOWN.includes(l)?l:'';};
  function days(inDate){
   if(!inDate)return '';
   const t=window.KgmSafety&&window.KgmSafety.date?window.KgmSafety.date():'';
@@ -30,9 +32,10 @@
   const ins=(r.insDaemul||r.insJacha)
    ?(r.insDaemul?'<span class="cb-ins"><i>대물</i>'+esc(r.insDaemul)+'</span>':'')+(r.insJacha?'<span class="cb-ins"><i>자차</i>'+esc(r.insJacha)+'</span>':'')
    :'<span class="cb-ins none">보험 정보 없음</span>';
+  const real=(r.location||'').trim(),sub=real&&real!==locOf(r)?'<span class="cb-real">'+esc(real)+'</span>':'';
   return '<button type="button" class="cb-card" data-loc="'+esc(locOf(r))+'" data-st="'+esc(st)+'" onclick="openDetailModal(\''+esc(r.id)+'\')">'
    +'<div class="cb-top"><b class="cb-num">'+esc(r.carNum||'-')+'</b>'+bl+'<span class="cb-status">'+esc(r.status||'')+'</span></div>'
-   +'<div class="cb-model">'+esc(r.carModel||'-')+'</div>'
+   +'<div class="cb-model">'+esc(r.carModel||'-')+sub+'</div>'
    +'<div class="cb-repair">'+esc(r.repair||'수리내용 없음')+'</div>'
    +'<div class="cb-ins-row">'+ins+'</div>'
    +'<div class="cb-foot"><span>입고 '+md(r.inDate)+' <em>'+days(r.inDate)+'</em></span>'+(r.outDate?'<span>출고예정 '+md(r.outDate)+'</span>':'')+'</div>'
@@ -62,7 +65,7 @@
   const html=LOCS.map(l=>{
    const list=rows.filter(r=>locOf(r)===l.loc).sort((a,b)=>String(a.inDate||'').localeCompare(String(b.inDate||'')));
    if(!list.length)return '';
-   return '<section class="cb-group" data-loc="'+esc(l.loc)+'"><header><i></i><h3>'+esc(l.loc||l.label)+'</h3>'+(l.floor&&l.floor!==l.loc?'<span class="cb-floor">'+esc(l.floor)+'</span>':'')+'<b>'+list.length+'대</b></header><div class="cb-grid">'+list.map(card).join('')+'</div></section>';
+   return '<section class="cb-group" data-loc="'+esc(l.loc)+'"><header><i></i><h3>'+esc(l.loc||l.label)+'</h3>'+((l.floor&&l.floor!==l.loc)||l.note?'<span class="cb-floor">'+esc([l.floor&&l.floor!==l.loc?l.floor:'',l.note||''].filter(Boolean).join(' · '))+'</span>':'')+'<b>'+list.length+'대</b></header><div class="cb-grid">'+list.map(card).join('')+'</div></section>';
   }).join('');
   box.innerHTML=html||'<div class="cb-empty">'+(q||statusFilter||locFilter?'조건에 맞는 차량이 없습니다':'입고 중인 차량이 없습니다')+'</div>';
  }
