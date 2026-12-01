@@ -63,3 +63,18 @@
 .cb-model{display:flex;align-items:center;gap:6px}
 .cb-real{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--cb-loc);color:var(--text);background:color-mix(in srgb,var(--cb-loc) 18%,transparent);cursor:pointer;white-space:nowrap}
 .cb-real:hover{background:color-mix(in srgb,var(--cb-loc) 35%,transparent)}
+.cb-model{flex-wrap:wrap}
+.cb-pri{font-size:11px;padding:1px 8px;border-radius:999px;border:1px dashed var(--text-dim);color:var(--text-dim);cursor:pointer;white-space:nowrap}
+.cb-pri:hover{border-color:var(--text);color:var(--text)}
+.cb-card[data-pri="우선"] .cb-pri{border:1px solid var(--text);color:var(--text);font-weight:700}
+.cb-card[data-pri="긴급"] .cb-pri{border:1px solid var(--text);background:var(--text);color:var(--surface2);font-weight:800}
+.cb-card[data-pri="우선"]{border-left:4px solid var(--text)}
+.cb-card[data-pri="긴급"]{border-left:7px solid var(--text);box-shadow:0 0 0 1px var(--text)}
+.cb-pri-opts{display:grid;gap:8px}
+.cb-po{padding:12px;border-radius:10px;border:2px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-size:15px;cursor:pointer}
+.cb-po.urgent{font-weight:800}
+.cb-po.high{font-weight:700}
+.cb-po.active{border-color:var(--text)}
+.cb-card{position:relative}
+.cb-card[data-pri="우선"]::after,.cb-card[data-pri="긴급"]::after{content:"★";position:absolute;top:-9px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--text);color:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
+.cb-card[data-pri="긴급"]::after{content:"★★";width:30px;border-radius:11px;font-size:10px;letter-spacing:-1px}

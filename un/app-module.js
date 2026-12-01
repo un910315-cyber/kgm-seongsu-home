@@ -2085,6 +2085,14 @@
     document.getElementById('locPickerModal').classList.remove('open');
   };
 
+  // 현황판 우선순위 저장 ('' | '우선' | '긴급') — 해당 차량의 priority 필드만 갱신
+  window._saveCarPriority = async function(id, val) {
+    try {
+      await update(ref(db, `records/${id}`), { priority: val || '', updatedAt: new Date().toISOString() });
+      showNotif(val ? `우선순위: ${val}` : '우선순위를 해제했습니다');
+    } catch(e) { showNotif('변경 실패', true); }
+  };
+
   window.clearLocation = async function() {
     const id = document.getElementById('locPickerId').value;
     try {
