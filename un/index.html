@@ -8,7 +8,7 @@
 // 배포 직후 이 페이지를 맡은 서비스워커가 옛 버전이면, 새 서비스워커로 바뀐 뒤 한 번만 새로고침한다.
 // (옛 서비스워커가 저장해 둔 옛 JS와 새 HTML이 섞이는 것을 막음. 버전당 한 번, 로그인 전 시점)
 (function(){
-  var PAGE_VERSION = 'v216-2026-11-27';
+  var PAGE_VERSION = 'v217-2026-12-01';
   if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
   var key = 'kgm-sw-reloaded-' + PAGE_VERSION;
   try { if (sessionStorage.getItem(key)) return; } catch (e) { return; }
@@ -37,17 +37,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=v216-2026-11-27">
-<link rel="stylesheet" href="ops-calendar.css?v=v216-2026-11-27">
-<script defer src="app-ops-calendar.js?v=v216-2026-11-27"></script>
-<link rel="stylesheet" href="design-refresh.css?v=v216-2026-11-27" media="screen">
-<link rel="stylesheet" href="labor-search.css?v=v216-2026-11-27" media="screen">
-<link rel="stylesheet" href="biz-lookup.css?v=v216-2026-11-27" media="screen">
-<link rel="stylesheet" href="sidebar-refresh.css?v=v216-2026-11-27" media="screen">
+<link rel="stylesheet" href="styles.css?v=v217-2026-12-01">
+<link rel="stylesheet" href="ops-calendar.css?v=v217-2026-12-01">
+<script defer src="app-ops-calendar.js?v=v217-2026-12-01"></script>
+<link rel="stylesheet" href="design-refresh.css?v=v217-2026-12-01" media="screen">
+<link rel="stylesheet" href="labor-search.css?v=v217-2026-12-01" media="screen">
+<link rel="stylesheet" href="biz-lookup.css?v=v217-2026-12-01" media="screen">
+<link rel="stylesheet" href="carboard.css?v=v217-2026-12-01" media="screen">
+<link rel="stylesheet" href="sidebar-refresh.css?v=v217-2026-12-01" media="screen">
 <style>body:not(.repair-guide-enabled) [data-repair-entry]{display:none!important}#repairGuideFrame{width:100%;min-height:750px;border:0;display:block;background:#f2f4f7}#page-repairguide .main{padding:16px}</style>
 <style>/* 로그인 하단 문구: 카드(backdrop-filter) 안에서는 fixed가 카드 기준이 되어 버튼과 겹치므로 카드 맨 아래에 둔다 */#loginScreen .login-foot{position:static!important;transform:none!important;justify-content:center;flex-wrap:wrap;gap:8px!important;margin-top:28px;white-space:nowrap}@media (max-width:480px){#loginScreen .login-foot>span:nth-child(4){display:none}#loginScreen .login-foot>span:nth-child(5){flex-basis:100%;text-align:center}}</style>
-<script src="repair-guide-config.js?v=v216-2026-11-27"></script>
-<script defer src="app-repair-guide.js?v=v216-2026-11-27"></script>
+<script src="repair-guide-config.js?v=v217-2026-12-01"></script>
+<script defer src="app-repair-guide.js?v=v217-2026-12-01"></script>
 </head>
 <body>
 
@@ -89,6 +90,7 @@
     <div class="nav-subtabs" id="opsNavSubtabs">
       <div class="nav-tab nav-subtab" onclick="switchPage('list')">입출고 목록</div>
       <div class="nav-tab nav-subtab" onclick="switchPage('status')">현황 목록</div>
+      <div class="nav-tab nav-subtab" onclick="switchPage('carboard')">차량 현황판</div>
       <div class="nav-tab nav-subtab" onclick="switchPage('complete')">금일 출고 예정</div>
       <div class="nav-tab nav-subtab" onclick="switchPage('out')">출고완료</div>
       <div class="nav-tab nav-subtab" onclick="switchPage('reservation')" id="tab-reservation" style="display:none">예약 및 체크 현황판</div>
@@ -343,6 +345,19 @@
       </table>
     </div>
     <div id="dashboard-pager" class="list-pager"></div>
+  </div>
+</div>
+
+<!-- 차량 현황판 (보기 전용) -->
+<div id="page-carboard" class="page">
+  <div class="main">
+    <div class="section-header"><div class="section-title">차량 현황판</div></div>
+    <div class="cb-bar">
+      <input id="carBoardSearch" type="text" placeholder="차량번호 / 차종 / 고객명 / 수리내용 검색">
+      <div id="carBoardLocs" class="cb-locs"></div>
+      <div id="carBoardSummary" class="cb-summary"></div>
+    </div>
+    <div id="carBoardBody"></div>
   </div>
 </div>
 
@@ -1025,11 +1040,11 @@
 </div>
 
 <!-- FIREBASE SDK -->
-<script src="app-safety.js?v=v216-2026-11-27"></script>
-<script src="leave-calculation.js?v=v216-2026-11-27"></script>
-<script type="module" src="app-module.js?v=v216-2026-11-27"></script>
+<script src="app-safety.js?v=v217-2026-12-01"></script>
+<script src="leave-calculation.js?v=v217-2026-12-01"></script>
+<script type="module" src="app-module.js?v=v217-2026-12-01"></script>
 
-<script defer src="app-pages.js?v=v216-2026-11-27"></script>
+<script defer src="app-pages.js?v=v217-2026-12-01"></script>
 
 <!-- XLSX + JSZip: 보험 미결 탭 첫 진입 시 지연 로드 -->
 <script>
@@ -1049,7 +1064,7 @@
   };
 })();
 </script>
-<script defer src="app-insurance.js?v=v216-2026-11-27"></script>
+<script defer src="app-insurance.js?v=v217-2026-12-01"></script>
 
 
 <section id="page-bizlookup" class="page"><div class="main">
@@ -2582,11 +2597,12 @@
   </div>
 </div>
 
-<script src="work-codes-data.js?v=v216-2026-11-27"></script>
-<script defer src="app-maintenance.js?v=v216-2026-11-27"></script>
-<script defer src="app-features.js?v=v216-2026-11-27"></script>
-<script defer src="app-workcodes-ui.js?v=v216-2026-11-27"></script>
-<script defer src="app-labor-search.js?v=v216-2026-11-27"></script>
-<script defer src="app-biz-lookup.js?v=v216-2026-11-27"></script>
+<script src="work-codes-data.js?v=v217-2026-12-01"></script>
+<script defer src="app-maintenance.js?v=v217-2026-12-01"></script>
+<script defer src="app-features.js?v=v217-2026-12-01"></script>
+<script defer src="app-workcodes-ui.js?v=v217-2026-12-01"></script>
+<script defer src="app-labor-search.js?v=v217-2026-12-01"></script>
+<script defer src="app-biz-lookup.js?v=v217-2026-12-01"></script>
+<script defer src="app-carboard.js?v=v217-2026-12-01"></script>
 </body>
 </html>

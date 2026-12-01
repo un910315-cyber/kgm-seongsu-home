@@ -1,0 +1,78 @@
+// 차량 현황판: 입고 중인 차량을 위치별 색 구역에 카드로 보여 준다. 보기 전용(저장·수정 없음).
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const esc=s=>window.esc?window.esc(s):String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ // 위 → 아래 층 순서. 색은 design-refresh.css의 --loc-* 토큰을 data-loc로 연결한다.
+ const LOCS=[
+  {loc:'5층',floor:'5층'},{loc:'도장대기중',floor:'5층'},
+  {loc:'도장',floor:'3층'},
+  {loc:'판금',floor:'2층'},{loc:'조립대기중',floor:'2층'},{loc:'조립중',floor:'2층'},
+  {loc:'정비',floor:'1층'},{loc:'1층',floor:'1층'},
+  {loc:'지하',floor:'지하'},
+  {loc:'',floor:'',label:'위치 없음'}
+ ];
+ const KNOWN=LOCS.filter(l=>l.loc).map(l=>l.loc);
+ const STATUSES=['입고','수리대기','수리중','금일 출고예정','수리완료','전손처리'];
+ let locFilter='',statusFilter='';
+ const locOf=r=>{const l=(r.location||'').trim();return KNOWN.includes(l)?l:'';};
+ function days(inDate){
+  if(!inDate)return '';
+  const t=window.KgmSafety&&window.KgmSafety.date?window.KgmSafety.date():'';
+  const a=new Date(inDate+'T00:00:00'),b=new Date(t+'T00:00:00');
+  if(isNaN(a)||isNaN(b))return '';
+  return 'D+'+Math.max(0,Math.round((b-a)/864e5));
+ }
+ function md(d){if(!d)return '-';const x=new Date(d);return isNaN(x)?'-':(x.getMonth()+1)+'/'+x.getDate();}
+ function card(r){
+  const st=String(r.status||'').replace(/\s/g,'');
+  const bl=window._getBlacklistEntry&&window._getBlacklistEntry(r.carNum)?'<span class="cb-black">블랙</span>':'';
+  const ins=(r.insDaemul||r.insJacha)
+   ?(r.insDaemul?'<span class="cb-ins"><i>대물</i>'+esc(r.insDaemul)+'</span>':'')+(r.insJacha?'<span class="cb-ins"><i>자차</i>'+esc(r.insJacha)+'</span>':'')
+   :'<span class="cb-ins none">보험 정보 없음</span>';
+  return '<button type="button" class="cb-card" data-loc="'+esc(locOf(r))+'" data-st="'+esc(st)+'" onclick="openDetailModal(\''+esc(r.id)+'\')">'
+   +'<div class="cb-top"><b class="cb-num">'+esc(r.carNum||'-')+'</b>'+bl+'<span class="cb-status">'+esc(r.status||'')+'</span></div>'
+   +'<div class="cb-model">'+esc(r.carModel||'-')+'</div>'
+   +'<div class="cb-repair">'+esc(r.repair||'수리내용 없음')+'</div>'
+   +'<div class="cb-ins-row">'+ins+'</div>'
+   +'<div class="cb-foot"><span>입고 '+md(r.inDate)+' <em>'+days(r.inDate)+'</em></span>'+(r.outDate?'<span>출고예정 '+md(r.outDate)+'</span>':'')+'</div>'
+   +'</button>';
+ }
+ function render(){
+  const box=$('carBoardBody');if(!box)return;
+  const all=(window._carBoardList?window._carBoardList():[]).filter(r=>r.status!=='출고'&&r.status!=='미수리 출고');
+  const q=(($('carBoardSearch')||{}).value||'').toLowerCase().trim();
+  const base=all.filter(r=>!q||[r.carNum,r.carModel,r.name,r.repair,r.rent].some(v=>String(v||'').toLowerCase().includes(q)));
+  // 위치 칩 (위치별 대수, 누르면 그 위치만)
+  const lc=$('carBoardLocs');
+  if(lc){
+   const byStatus=base.filter(r=>!statusFilter||r.status===statusFilter);
+   lc.innerHTML='<button type="button" class="cb-lchip'+(locFilter===''&&!locFilter?' on':'')+'" data-l="__all"><b>'+byStatus.length+'</b>전체</button>'
+    +LOCS.map(l=>{const n=byStatus.filter(r=>locOf(r)===l.loc).length;if(!n&&locFilter!==l.loc)return '';
+     return '<button type="button" class="cb-lchip'+(locFilter===(l.loc||'__none')?' on':'')+'" data-loc="'+esc(l.loc)+'" data-l="'+esc(l.loc||'__none')+'"><i></i>'+esc(l.loc||l.label)+'<b>'+n+'</b></button>';}).join('');
+   if(locFilter===''){lc.firstChild.classList.add('on');}
+  }
+  const sc=$('carBoardSummary');
+  if(sc){
+   const byLoc=base.filter(r=>!locFilter||(locFilter==='__none'?locOf(r)==='':locOf(r)===locFilter));
+   sc.innerHTML='<button type="button" class="cb-chip'+(statusFilter?'':' on')+'" data-s=""><b>'+byLoc.length+'</b>전체 상태</button>'
+    +STATUSES.map(s=>'<button type="button" class="cb-chip'+(statusFilter===s?' on':'')+'" data-st="'+esc(s.replace(/\s/g,''))+'" data-s="'+esc(s)+'"><b>'+byLoc.filter(r=>r.status===s).length+'</b>'+esc(s)+'</button>').join('');
+  }
+  const rows=base.filter(r=>(!statusFilter||r.status===statusFilter)&&(!locFilter||(locFilter==='__none'?locOf(r)==='':locOf(r)===locFilter)));
+  const html=LOCS.map(l=>{
+   const list=rows.filter(r=>locOf(r)===l.loc).sort((a,b)=>String(a.inDate||'').localeCompare(String(b.inDate||'')));
+   if(!list.length)return '';
+   return '<section class="cb-group" data-loc="'+esc(l.loc)+'"><header><i></i><h3>'+esc(l.loc||l.label)+'</h3>'+(l.floor&&l.floor!==l.loc?'<span class="cb-floor">'+esc(l.floor)+'</span>':'')+'<b>'+list.length+'대</b></header><div class="cb-grid">'+list.map(card).join('')+'</div></section>';
+  }).join('');
+  box.innerHTML=html||'<div class="cb-empty">'+(q||statusFilter||locFilter?'조건에 맞는 차량이 없습니다':'입고 중인 차량이 없습니다')+'</div>';
+ }
+ window._renderCarBoard=function(){try{render();}catch(e){console.error('carboard:',e);}};
+ document.addEventListener('click',e=>{
+  const t=e.target.closest?e.target:null;if(!t)return;
+  const l=t.closest('#carBoardLocs .cb-lchip');
+  if(l){const v=l.dataset.l;locFilter=(v==='__all'||locFilter===v)?'':v;render();return;}
+  const c=t.closest('#carBoardSummary .cb-chip');
+  if(c){statusFilter=c.dataset.s||'';render();}
+ });
+ document.addEventListener('input',e=>{if(e.target&&e.target.id==='carBoardSearch')render();});
+})();

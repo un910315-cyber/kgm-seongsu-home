@@ -228,9 +228,9 @@
 
   // 역할��� 접근 가능 메뉴
   const ROLE_MENUS = {
-    admin: ['dashboard','list','status','complete','out','migyeol','leave','board','estimate','insurance','vendors','sales','reservation','opscalendar','usermgmt','repairguide','bizlookup'],
-    staff: ['status','complete','leave','board','estimate','insurance','vendors','bizlookup'],
-    viewer: ['status','complete','leave','board','vendors']
+    admin: ['dashboard','list','status','carboard','complete','out','migyeol','leave','board','estimate','insurance','vendors','sales','reservation','opscalendar','usermgmt','repairguide','bizlookup'],
+    staff: ['status','carboard','complete','leave','board','estimate','insurance','vendors','bizlookup'],
+    viewer: ['status','carboard','complete','leave','board','vendors']
   };
   window._requireRole=function(...roles){if(roles.includes(window._userRole)&&window._userEmail)return true;showNotif('접근 권한이 없습니다.',true);return false;};
   window._canAccessPage=function(name){return (ROLE_MENUS[window._userRole]||[]).includes(name)||(name==='blacklist'&&window._userRole==='admin');};
@@ -1911,6 +1911,7 @@
   function getList() {
     return Object.entries(records).map(([id, val]) => ({ id, ...val }));
   }
+  window._carBoardList = getList;
 
   // Calendar reads the existing admission subscription; all edits use the existing form.
   window.KgmOpsCalendarBridge = {
@@ -1949,6 +1950,7 @@
   function refreshAll() {
     try { if(_activePage()==='opscalendar'&&window._renderOpsCalendar)window._renderOpsCalendar(); } catch(e) { console.error('ops calendar:',e); }
     try { renderDashboard(); } catch(e) { console.error('renderDashboard error:', e); }
+    try { if(_activePage()==='carboard'&&window._renderCarBoard)window._renderCarBoard(); } catch(e) { console.error('carboard:',e); }
     try { renderList(); } catch(e) { console.error('renderList error:', e); }
     try { renderComplete(); } catch(e) {
       // 에러 발생 시 화면에 직접 표시

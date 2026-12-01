@@ -1,0 +1,59 @@
+/* 차량 현황판 — 위치 색은 design-refresh.css의 --loc-* 토큰을 그대로 쓴다 */
+#page-carboard .main{max-width:none}
+#page-carboard{
+  --cb-loc:var(--loc-b1,#a3afc0);
+}
+#page-carboard [data-loc="1층"]{--cb-loc:var(--loc-1f,#a99bf0)}
+#page-carboard [data-loc="판금"]{--cb-loc:var(--loc-panel,#ec8fb6)}
+#page-carboard [data-loc="도장"]{--cb-loc:var(--loc-paint,#f0985c)}
+#page-carboard [data-loc="정비"]{--cb-loc:var(--loc-mech,#4cc79a)}
+#page-carboard [data-loc="도장대기중"]{--cb-loc:var(--loc-paint-wait,#e6b54f)}
+#page-carboard [data-loc="조립대기중"]{--cb-loc:var(--loc-asm-wait,#44c5c0)}
+#page-carboard [data-loc="조립중"]{--cb-loc:var(--loc-asm,#a7cf55)}
+#page-carboard [data-loc="5층"]{--cb-loc:var(--loc-5f,#72a8ec)}
+#page-carboard [data-loc="지하"]{--cb-loc:var(--loc-b1,#a3afc0)}
+#page-carboard [data-loc=""]{--cb-loc:#8a8f98}
+
+.cb-bar{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.cb-bar input{width:260px;max-width:100%;padding:8px 12px;font-size:13px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.cb-locs,.cb-summary{display:flex;flex-wrap:wrap;gap:6px}
+.cb-lchip,.cb-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.cb-lchip b,.cb-chip b{font-size:15px}
+.cb-lchip i{width:10px;height:10px;border-radius:50%;background:var(--cb-loc)}
+.cb-lchip[data-loc]{border-color:color-mix(in srgb,var(--cb-loc) 55%,var(--border))}
+.cb-lchip.on{background:color-mix(in srgb,var(--cb-loc,#888) 22%,var(--surface2));border-color:var(--cb-loc,var(--text));font-weight:700}
+.cb-lchip[data-l="__all"].on,.cb-chip.on{border-color:var(--text);font-weight:700}
+.cb-chip{--cb-st:var(--st-in,#a9b4c3)}
+.cb-chip[data-st]{border-left:4px solid var(--cb-st)}
+.cb-chip[data-st="수리대기"]{--cb-st:var(--st-wait,#e0b25a)}
+.cb-chip[data-st="수리중"]{--cb-st:var(--st-work,#7aa7e8)}
+.cb-chip[data-st="수리완료"],.cb-chip[data-st="금일출고예정"]{--cb-st:var(--st-done,#5fc196)}
+.cb-chip[data-st="전손처리"]{--cb-st:var(--st-loss,#e47c7c)}
+
+.cb-group{margin-bottom:18px;border-radius:10px;border:1px solid color-mix(in srgb,var(--cb-loc) 45%,var(--border));background:color-mix(in srgb,var(--cb-loc) 6%,transparent);overflow:hidden}
+.cb-group>header{display:flex;align-items:center;gap:10px;padding:9px 14px;background:color-mix(in srgb,var(--cb-loc) 20%,var(--surface2));border-bottom:1px solid color-mix(in srgb,var(--cb-loc) 45%,var(--border))}
+.cb-group>header i{width:12px;height:12px;border-radius:50%;background:var(--cb-loc)}
+.cb-group h3{margin:0;font-size:16px}
+.cb-floor{font-size:12px;color:var(--text-dim)}
+.cb-group>header>b{margin-left:auto;font-size:15px}
+.cb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:12px}
+.cb-card{text-align:left;font:inherit;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:10px 12px 9px;border:1px solid var(--border);border-top:4px solid var(--cb-loc);border-radius:8px;background:var(--surface2)}
+.cb-card:hover{border-color:var(--cb-loc)}
+.cb-card[data-st="금일출고예정"]{box-shadow:inset 0 0 0 2px var(--st-today,#5fc196)}
+.cb-top{display:flex;align-items:center;gap:6px}
+.cb-num{font-size:17px}
+.cb-status{margin-left:auto;font-size:11px;font-weight:600;white-space:nowrap;padding:1px 7px;border-radius:999px;border:1px solid var(--border);color:var(--text-dim)}
+.cb-card[data-st="수리대기"] .cb-status{color:var(--st-wait,#e0b25a);border-color:currentColor}
+.cb-card[data-st="수리중"] .cb-status{color:var(--st-work,#7aa7e8);border-color:currentColor}
+.cb-card[data-st="수리완료"] .cb-status,.cb-card[data-st="금일출고예정"] .cb-status{color:var(--st-done,#5fc196);border-color:currentColor}
+.cb-card[data-st="전손처리"] .cb-status{color:var(--st-loss,#e47c7c);border-color:currentColor}
+.cb-black{font-size:10px;padding:1px 5px;border-radius:4px;background:#222;color:#fff}
+.cb-model{font-size:13px;color:var(--text-dim)}
+.cb-repair{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;word-break:keep-all}
+.cb-ins-row{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px}
+.cb-ins i{font-style:normal;color:var(--text-dim);margin-right:4px}
+.cb-ins.none{color:var(--text-dim)}
+.cb-foot{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-dim);border-top:1px dashed var(--border);padding-top:5px}
+.cb-foot em{font-style:normal;color:var(--text)}
+.cb-empty{padding:40px;text-align:center;color:var(--text-dim)}
+@media(max-width:600px){.cb-grid{grid-template-columns:1fr}}
