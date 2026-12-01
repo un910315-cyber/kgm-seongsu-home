@@ -230,7 +230,7 @@
   const ROLE_MENUS = {
     admin: ['dashboard','list','status','carboard','complete','out','migyeol','leave','board','estimate','insurance','vendors','sales','reservation','opscalendar','usermgmt','repairguide','bizlookup'],
     staff: ['status','carboard','complete','leave','board','estimate','insurance','vendors','bizlookup'],
-    viewer: ['status','carboard','complete','leave','board','vendors']
+    viewer: ['leave','board']
   };
   window._requireRole=function(...roles){if(roles.includes(window._userRole)&&window._userEmail)return true;showNotif('접근 권한이 없습니다.',true);return false;};
   window._canAccessPage=function(name){return (ROLE_MENUS[window._userRole]||[]).includes(name)||(name==='blacklist'&&window._userRole==='admin');};
@@ -513,7 +513,7 @@
 
   // 사용자 관리 (역할 라벨/설명/색상)
   var _RL={'admin':' 관리자','staff':' Staff 1단계','viewer':' Staff 2단계'};
-  var _RD={'admin':'전체 메뉴','staff':'대시보드, 수리완료, 연차, 게시판·일정, 견적','viewer':'대시보드, 수리완료, 연차, 게시판·일정'};
+  var _RD={'admin':'전체 메뉴','staff':'대시보드, 수리완료, 연차, 게시판·일정, 견적','viewer':'연차(본인 것만), 공지·게시판'};
   var _RC={'admin':'var(--accent)','staff':'var(--blue)','viewer':'var(--text-dim)'};
 
   window.loadUserMgmt = async function(){
