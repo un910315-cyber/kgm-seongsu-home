@@ -2278,7 +2278,7 @@
     const resultEl = document.getElementById('dashSearchResult');
 
     const show = list.filter(r => {
-      if (r.status === '출고' || r.status === '미수리 출고') return false;
+      if (r.status === '출고' || r.status === '미수리 출고' || r.status === '전손처리') return false;  // 전손처리는 현황목록에서 숨김(입출고 목록·현황판엔 그대로)
       const mq = !dq || (r.carNum||'').toLowerCase().includes(dq) || (r.name||'').toLowerCase().includes(dq) || (r.phone||'').includes(dq) || (r.repair||'').toLowerCase().includes(dq) || (r.rent||'').toLowerCase().includes(dq);
       const ml = !dLoc || (r.location||'') === dLoc;
       const ms = !dSt || r.status === dSt;
