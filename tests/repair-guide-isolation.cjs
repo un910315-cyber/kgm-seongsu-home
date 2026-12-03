@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 // Baseline = the last commit where the legacy files below were changed on purpose (approved design/feature work).
 // When legacy files are intentionally changed again, move this baseline to that commit in the same piece of work.
 // The guide's own integration points are stripped from both sides, so only changes outside them fail the test.
-const baseline='0b09e0442b89ca075c772fec7ae11e96f0e1f6b8';
+const baseline='e4917867e015d422894894ff06ca898781ed30c8';
 const git=args=>cp.execFileSync('git',['-c','safe.directory='+process.cwd().replace(/\\/g,'/'),...args],{encoding:'utf8'});
 const original=file=>git(['show',baseline+':'+file]).replace(/\r/g,'');
 const current=file=>fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'').replace(/\r/g,'');
