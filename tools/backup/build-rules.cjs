@@ -51,6 +51,8 @@ for(const key of ['salesDaily','monthlyDeposit','kgmDailyCount','monthlyTarget',
 // 화면이 읽지 않는 권한 표(이메일별 역할·직원 연결)는 관리자만 읽기. 규칙 안의 root.child(...) 조회는 영향 없음.
 rules.allowedEmails['.read']=approved+' && '+admin;
 rules.leaveAccess['.read']=approved+' && '+admin;
+// 2026-12-03 작업 진행 체크(UN·BOLT·AOS 단계): 관리자만 읽고 쓴다. carProgress/<records id>/<단계키> = {done, at, by}
+rules.carProgress={'.read':approved+' && '+admin,'$id':{'.write':approved+' && '+admin,'$step':{'.validate':"newData.hasChildren(['done','at','by']) && newData.child('done').isBoolean() && newData.child('by').val() == auth.token.email"}}};
 // 게시판: 누구나 글을 쓰되 작성자 이메일은 본인 것만, 수정·삭제는 본인 글만 (관리자는 전부).
 const mine="auth.token.email.toLowerCase()";
 rules.board={'.read':approved,'$id':{'.write':approved+" && ("+admin+" || ((!data.exists() || data.child('authorEmail').val().toLowerCase() == "+mine+") && (!newData.exists() || newData.child('authorEmail').val().toLowerCase() == "+mine+")))"}};

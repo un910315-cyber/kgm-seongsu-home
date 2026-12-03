@@ -228,7 +228,7 @@
 
   // 역할��� 접근 가능 메뉴
   const ROLE_MENUS = {
-    admin: ['dashboard','list','status','carboard','complete','out','migyeol','leave','board','estimate','insurance','vendors','sales','reservation','opscalendar','usermgmt','repairguide','bizlookup'],
+    admin: ['dashboard','list','status','carboard','carprogress','complete','out','migyeol','leave','board','estimate','insurance','vendors','sales','reservation','opscalendar','usermgmt','repairguide','bizlookup'],
     staff: ['status','carboard','complete','leave','board','insurance','vendors'],
     viewer: ['leave','board']
   };
@@ -819,6 +819,23 @@
     depositMap = snap.val() || {};
     if (typeof renderSalesWidget === 'function') { try { renderSalesWidget(); } catch(e){} }
   }, (err) => { console.warn('deposit subscribe', err); }, ['admin']);
+
+  // 작업 진행 체크 (관리자 전용) — carProgress/<records id>/<단계키> = { done, at, by }. 화면·window.unProgress는 app-car-progress.js
+  let carProgressData = {};
+  window._getCarProgress = function(){ return carProgressData; };
+  authReadyOnValue(ref(db, 'carProgress'), (snap) => {
+    carProgressData = snap.val() || {};
+    try { if (window._renderCarProgress) window._renderCarProgress(); } catch(e) { console.error('car progress:', e); }
+  }, (err) => { console.warn('carProgress subscribe', err); }, ['admin']);
+  window._saveCarProgress = async function(id, key, done) {
+    if (window._userRole !== 'admin' || !window._userEmail) throw new Error('관리자 로그인이 필요합니다.');
+    if (!id || !records[id]) throw new Error('차량 기록이 없습니다.');
+    if (!/^[A-Za-z]+$/.test(String(key || ''))) throw new Error('단계 키가 올바르지 않습니다.');
+    const v = { done: !!done, at: new Date().toISOString(), by: window._userEmail };
+    await set(ref(db, `carProgress/${id}/${key}`), v);
+    carProgressData = Object.assign({}, carProgressData, { [id]: Object.assign({}, carProgressData[id], { [key]: v }) });
+    return v;
+  };
 
   // 월별 목표 (KGM 입고 대수) — { 'YYYY-MM': number }
   let monthlyTargetMap = {};
@@ -1951,6 +1968,7 @@
     try { if(_activePage()==='opscalendar'&&window._renderOpsCalendar)window._renderOpsCalendar(); } catch(e) { console.error('ops calendar:',e); }
     try { renderDashboard(); } catch(e) { console.error('renderDashboard error:', e); }
     try { if(_activePage()==='carboard'&&window._renderCarBoard)window._renderCarBoard(); } catch(e) { console.error('carboard:',e); }
+    try { if(_activePage()==='carprogress'&&window._renderCarProgress)window._renderCarProgress(); } catch(e) { console.error('car progress:',e); }
     try { renderList(); } catch(e) { console.error('renderList error:', e); }
     try { renderComplete(); } catch(e) {
       // 에러 발생 시 화면에 직접 표시

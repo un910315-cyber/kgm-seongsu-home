@@ -47,6 +47,10 @@ const labor=structuredClone(base);labor.laborCodes={meta:{count:1},chunks:['0001
 assert(!check('laborCodes',null,'staff@test',labor),'staff cannot replace labor codes');assert(!check('laborCodes',null,'admin@test',labor),'admin cannot replace labor codes from the page');
 assert(!check('allowedEmails',null,'staff@test',null,true));assert(check('allowedEmails',null,'admin@test',null,true));
 assert(!check('leaveAccess',null,'rep@test',null,true));assert(check('leaveAccess',null,'admin@test',null,true));
+// 작업 진행 체크: 관리자만 읽고 쓴다.
+assert(!check('carProgress',null,'staff@test',null,true),'staff cannot read progress');assert(!check('carProgress',null,'rep@test',null,true));assert(check('carProgress',null,'admin@test',null,true));
+const prog=structuredClone(base);prog.carProgress={car:{esti:{done:true,at:'2026-12-03T00:00:00Z',by:'admin@test'}}};
+assert(!check('carProgress','car','staff@test',prog),'staff cannot write progress');assert(check('carProgress','car','admin@test',prog));
 // 게시판: 본인 이름으로만 쓰고, 남의 글은 지우지 못한다 (관리자는 가능)
 const post=(email)=>{const s=structuredClone(base);s.board={p:{text:'메모',authorEmail:email}};return s;};
 assert(check('board','p','staff@test',post('staff@test')),'own post');
@@ -57,4 +61,4 @@ const checkFrom=(email,before,after)=>{const saved=structuredClone(base);Object.
 assert(!checkFrom('staff@test',withPost,removed),'cannot delete another person post');
 assert(checkFrom('rep@test',withPost,removed),'can delete own post');
 assert(checkFrom('admin@test',withPost,removed),'admin can delete any post');
-console.log('PASS: approved membership, admin data controls, approver roles/teams, atomic approval rules, usage protection, trash permissions, vendor visibility by location, admin-only contact writes, admin-only sales/claims data, staff+ read-only labor codes,private permission tables, own board posts');
+console.log('PASS: approved membership, admin data controls, approver roles/teams, atomic approval rules, usage protection, trash permissions, vendor visibility by location, admin-only contact writes, admin-only sales/claims data, staff+ read-only labor codes,private permission tables, own board posts, admin-only car progress');
