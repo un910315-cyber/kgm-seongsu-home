@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),Module=re
 const documents=new Map(),objects=new Map(),clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));let lock=Promise.resolve();
 const get=key=>({exists:documents.has(key),data:()=>clone(documents.get(key))});
 const db={collection(name){return {doc(id){const key=name+'/'+id;return {key,collection:sub=>db.collection(key+'/'+sub),get:async()=>get(key),set:async value=>documents.set(key,clone(value))};},async get(){return {docs:[...documents].filter(([k])=>k.startsWith(name+'/')).map(([k,v])=>({id:k.split('/')[1],data:()=>clone(v)}))};},orderBy(){return {limit(){return {get:async()=>({docs:[...documents].filter(([k])=>k.startsWith(name+'/')).map(([,v])=>({data:()=>clone(v)}))})};}};}};},runTransaction(fn){const task=lock.then(async()=>{const writes=[];const result=await fn({get:async ref=>get(ref.key),create:(ref,v)=>writes.push(()=>{assert(!documents.has(ref.key));documents.set(ref.key,clone(v));}),set:(ref,v)=>writes.push(()=>documents.set(ref.key,clone(v))),update:(ref,v)=>writes.push(()=>documents.set(ref.key,{...documents.get(ref.key),...clone(v)}))});writes.forEach(f=>f());return result;});lock=task.catch(()=>{});return task;}};
-const admission={carNum:'12가3456',carModel:'토레스',name:'가상 고객',phone:'01000000000',inDate:'2026-10-16'};
+const admission={carNum:'12가3456',carModel:'토레스',name:'가상 고객',phone:'01000000000',inDate:'2026-10-16',insJacha:'가상 화재'};
 const mocks={
  'firebase-functions/v2/https':{onRequest:(options,fn)=>{assert.equal(options.maxInstances,2);return fn;}},
  'firebase-functions/params':{defineSecret:()=>({value:()=> 'unit-test-secret-not-a-real-secret'})},
@@ -76,9 +76,12 @@ test('connected staff and mobile customer UI complete a test send and confirmati
   const page=await browser.newPage({viewport:{width:1366,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/fixture');const frame=page.frameLocator('#staff');await frame.locator('#rg-search').fill('3456');await frame.locator('[data-admission]').click();
   await frame.locator('#rg-upload').setInputFiles({name:'견적서.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\nUI test')});
   const count=documents.size;await frame.locator('#rg-preview').click();await frame.locator('#rg-preview-body [data-confirm]').click();assert.equal(documents.size,count);
+  assert(await frame.locator('#rg-eta-ranges').isHidden());assert(await frame.locator('#rg-eta-date-wrap').isHidden());assert.equal(await frame.locator('#rg-date').inputValue(),'','no default expected date');
+  await frame.locator('#rg-send').click();assert.match(await frame.locator('#staff-error').innerText(),/예상 출고/);assert.equal(documents.size,count,'repair needs an expected delivery choice');
+  await frame.locator('[data-eta-mode="date"]').click();assert(await frame.locator('#rg-date').isVisible());await frame.locator('[data-eta-mode="range"]').click();await frame.locator('[data-range="1~2주"]').click();
   await frame.locator('#rg-send').click();await frame.locator('#rg-sent-open').waitFor();const newest=[...documents].filter(([k])=>k.startsWith('sends/')).map(([,v])=>v).sort((a,b)=>b.created-a.created)[0];
-  assert.equal(newest.mode,'test');await frame.locator('#rg-send').click();await frame.locator('#rg-send').isEnabled();
-  const customer=await browser.newPage({viewport:{width:390,height:844}});customer.on('pageerror',e=>errors.push(e.message));await customer.goto(base+'/repair-guide/?id='+newest.id+'#token='+d.tokenFor(newest.id,'unit-test-secret-not-a-real-secret'));await customer.locator('[data-confirm]').click();await customer.getByText(/확인 일시:/).waitFor();assert(await customer.locator('[data-confirm]').isDisabled());assert.equal(new URL(customer.url()).hash,'');await customer.reload();await customer.getByText(/확인 일시:/).waitFor();assert(await customer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  assert.equal(newest.mode,'test');assert.equal(newest.snapshot.expectedDeliveryRange,'1~2주');assert.equal(newest.snapshot.expectedDeliveryDate,'');await frame.locator('#rg-send').click();await frame.locator('#rg-send').isEnabled();
+  const customer=await browser.newPage({viewport:{width:390,height:844}});customer.on('pageerror',e=>errors.push(e.message));await customer.goto(base+'/repair-guide/?id='+newest.id+'#token='+d.tokenFor(newest.id,'unit-test-secret-not-a-real-secret'));await customer.locator('[data-confirm]').click();await customer.getByText(/확인 일시:/).waitFor();assert(await customer.locator('[data-confirm]').isDisabled());assert.equal(new URL(customer.url()).hash,'');await customer.reload();await customer.getByText(/확인 일시:/).waitFor();assert.match(await customer.locator('.rg-date').innerText(),/예상 출고\s+약 1~2주 \(\d+월 \d+일 안내 기준\)/);assert(await customer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await frame.locator('[data-tab="history"]').click();await frame.getByRole('button',{name:'보기',exact:true}).first().click();await frame.locator('#rg-detail').waitFor();assert.match(await frame.locator('#rg-detail').innerText(),/고객 확인 기록/);assert.deepEqual(errors,[]);
   await frame.locator('[data-tab="send"]').click();await frame.locator('.staff-kind [data-kind="deductible"]').click();
   assert(await frame.locator('#rg-repair-fields').isHidden());assert(await frame.locator('#rg-message-button').isHidden());
@@ -118,6 +121,25 @@ test('connected staff and mobile customer UI complete a test send and confirmati
   await frame.locator('[data-tab="history"]').click();await frame.locator('#rg-history-kind').selectOption('vat');await frame.getByRole('button',{name:'보기',exact:true}).first().click();await frame.getByRole('heading',{name:/부가세 안내/}).waitFor();
   assert.match(await frame.locator('#rg-detail').innerText(),/90,909원/);assert.equal(await frame.locator('#rg-open-link,#rg-cancel').count(),0);
   await frame.locator('[data-tab="send"]').click();await frame.locator('#rg-reset').click();assert.equal(await frame.locator('#rg-amount').inputValue(),'');await frame.locator('.staff-kind [data-kind="repair"]').click();assert(await frame.locator('#rg-upload').isVisible());assert(await frame.locator('#rg-amount').isHidden());
+  await frame.locator('#rg-search').fill('3456');await frame.locator('[data-admission]').click();await frame.locator('.staff-kind [data-kind="delay"]').click();
+  assert(await frame.locator('#rg-eta-fields').isVisible());assert(await frame.locator('#rg-repair-fields').isHidden());assert(await frame.locator('#rg-deductible-fields').isHidden());assert(await frame.locator('#rg-message-button').isHidden());assert.match(await frame.locator('#rg-message-extra').innerText(),/운영시간/);
+  const beforeDelay=documents.size;await frame.locator('#rg-send').click();assert.match(await frame.locator('#staff-error').innerText(),/예상 출고/);assert.equal(documents.size,beforeDelay);
+  await frame.locator('[data-eta-mode="range"]').click();await frame.locator('[data-range="2~3주"]').click();assert.match(await frame.locator('#rg-message').innerText(),/■ 변경된 예상 출고: 약 2~3주/);
+  await frame.locator('#rg-preview').click();assert.match(await frame.locator('#rg-preview-body').innerText(),/출고 지연 안내 미리보기/);assert.equal(documents.size,beforeDelay);await frame.locator('#rg-preview-dialog > .rg-close').click();
+  await frame.locator('#rg-send').click();await frame.getByText(/고객 안내 화면의 예상 출고도 약 2~3주/).waitFor();assert.equal(await frame.locator('#rg-sent-open').count(),0);
+  const delayRow=[...documents.values()].find(r=>r.kind==='delay');assert.equal(delayRow.snapshot.expectedDeliveryRange,'2~3주');assert.equal(delayRow.message.text,await frame.locator('#rg-message').innerText());assert.equal(delayRow.message.templateId,'KA01TP261203040927641ErIvGOGwOvv');
+  await customer.reload();assert.match(await customer.locator('.rg-date').innerText(),/약 2~3주/);assert.match(await customer.locator('.rg-date').innerText(),/출고 일정이 변경되어/);
+  await frame.locator('.staff-kind [data-kind="release"]').click();assert(await frame.locator('#rg-release-fields').isVisible());assert(await frame.locator('#rg-eta-fields').isHidden());assert(await frame.locator('#rg-jacha-shortcut').isVisible());assert.match(await frame.locator('#rg-jacha-shortcut').innerText(),/가상 화재/);
+  const beforeRelease=documents.size;await frame.locator('#rg-send').click();assert.match(await frame.locator('#staff-error').innerText(),/출고일/);assert.equal(documents.size,beforeRelease);
+  await frame.locator('#rg-release-date').fill('2026-12-05');assert.equal(await frame.locator('#rg-release-text').inputValue(),'12월 5일(토)');assert.match(await frame.locator('#rg-message').innerText(),/■ 출고 예정일: 12월 5일\(토\)/);
+  await frame.locator('#rg-release-text').fill('12월 5일(토) 오후');assert.match(await frame.locator('#rg-message').innerText(),/■ 출고 예정일: 12월 5일\(토\) 오후/);
+  for(const width of [390,844]){await page.setViewportSize({width,height:1000});assert(await frame.locator('body').evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'release overflow '+width);}await page.setViewportSize({width:1366,height:1000});
+  await frame.locator('#rg-send').click();await frame.getByText('테스트 발송 기록을 저장했습니다.',{exact:true}).waitFor();
+  const releaseRow=[...documents.values()].find(r=>r.kind==='release');assert.equal(releaseRow.snapshot.releaseText,'12월 5일(토) 오후');assert.equal(releaseRow.message.text,await frame.locator('#rg-message').innerText());assert.equal(releaseRow.message.sms,null);
+  await frame.locator('body').screenshot({path:path.join(output,'release-guide-desktop.png')});
+  await frame.locator('[data-tab="history"]').click();await frame.locator('#rg-history-kind').selectOption('release');await frame.getByRole('button',{name:'보기',exact:true}).first().click();await frame.getByRole('heading',{name:/출고 안내/}).waitFor();assert.match(await frame.locator('#rg-detail').innerText(),/12월 5일\(토\) 오후/);assert.doesNotMatch(await frame.locator('#rg-detail').innerText(),/자기부담금/);
+  await frame.locator('#rg-history-kind').selectOption('delay');await frame.getByRole('button',{name:'보기',exact:true}).first().click();await frame.getByRole('heading',{name:/출고 지연 안내/}).waitFor();assert.match(await frame.locator('#rg-detail').innerText(),/약 2~3주/);
+  await frame.locator('[data-tab="send"]').click();await frame.locator('#rg-to-deductible').click();assert.equal(await frame.locator('.staff-kind [data-kind="deductible"]').getAttribute('aria-checked'),'true');assert(await frame.locator('#rg-amount').isVisible());assert.match(await frame.locator('#rg-message').innerText(),new RegExp(admission.carNum));assert.deepEqual(errors,[]);
   liveUi=true;await page.reload();await frame.getByRole('button',{name:'알림톡 발송',exact:true}).waitFor();assert(await frame.locator('#rg-scenario').isHidden());assert.match(await frame.locator('#rg-mode-badge').innerText(),/실제 알림톡 발송/);assert.deepEqual(errors,[]);
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 });
@@ -198,4 +220,50 @@ test('vat notice stores supply amount and VAT, no files/link/confirmation, and r
  assert.equal((await call('/api/staff/sends',{method:'POST',token:'staff',body:{...input,requestKey:'vat-staff-0000001'}})).code,403);
  const resend=(await call('/api/staff/sends',{method:'POST',body:{admissionId:input.admissionId,resendOf:row.id,requestKey:'vat-resend-0000001',scenario:'failed'}})).value;
  assert.notEqual(resend.id,row.id);assert.equal(resend.kind,'vat');assert.deepEqual(resend.message,row.message);assert.equal(resend.snapshot.vat,100000);
+});
+test('release and delay notices: approved templates, no link/fallback, validation, delivery update for customer page, provider error shown',async()=>{
+ const m=require('../message.cjs'),base={mode:'test',admissionId:'admission-a',phone:'01000000000',scenario:'delivered',files:[]};
+ const send=body=>call('/api/staff/sends',{method:'POST',body});
+ // 입고 및 수리 안내: 기간 저장, 날짜·기간 동시·없는 기간은 거부, 예전처럼 날짜만도 그대로
+ assert.equal((await send(payload('repair-both-0000001',{expectedDeliveryRange:'1~2주'}))).code,400);
+ assert.equal((await send(payload('repair-badrange-001',{expectedDeliveryDate:'',expectedDeliveryRange:'5주'}))).code,400);
+ const repair=(await send(payload('repair-range-000001',{expectedDeliveryDate:'',expectedDeliveryRange:'부품 입고 후 안내'}))).value;
+ assert.equal(repair.snapshot.expectedDeliveryRange,'부품 입고 후 안내');assert.equal(repair.message.text,m.text(repair.snapshot));
+ const dated=(await send(payload('repair-date-0000001'))).value;assert.equal(dated.snapshot.expectedDeliveryDate,'2026-10-22');assert.equal(dated.snapshot.expectedDeliveryRange,'');
+ const view=async row=>(await call('/api/customer/sends/'+row.id,{token:token(row)})).value.snapshot;
+ let v=await view(repair);assert.equal(v.deliveryBasis,repair.created);assert.equal(v.deliveryChanged,undefined);assert.equal(v.expectedDeliveryRange,'부품 입고 후 안내');
+ // 출고 안내
+ const release=(await send({...base,kind:'release',releaseText:'12월 5일(토)',requestKey:'release-request-00001'})).value;
+ assert.equal(release.kind,'release');assert.equal(release.message.templateId,'KA01TP261203040800509QuIY2QeOcVZ');assert.equal(release.message.templateVersion,'KA01TP261203040800509QuIY2QeOcVZ-20261203');
+ assert.deepEqual(release.message.variables,{'#{차량번호}':admission.carNum,'#{차종}':admission.carModel,'#{출고일}':'12월 5일(토)'});
+ assert(release.message.text.includes('■ 출고 예정일: 12월 5일(토)'));assert(!release.message.text.includes('#{'));assert.equal(release.message.sms,null);
+ assert.equal(release.message.title,'KGM성수서비스센터 입니다.');assert.equal(release.message.subtitle,'안녕하세요');assert.equal(release.message.extra,'운영시간\n평일 ( 오전 8:30 ~ 오후 6:00 )\n주말 . 공휴일 ( 휴 무 )');
+ assert.equal(release.link,null);assert.equal(release.version,null);assert.equal(release.response,'not_required');assert.equal(release.expires,null);assert.equal(release.snapshot.files.length,0);
+ for(const [k,patch] of [['a',{releaseText:''}],['b',{releaseText:'x'.repeat(41)}],['c',{releaseText:'#{출고일}'}],['d',{releaseText:undefined}],['e',{files:[{name:'a.pdf',type:'application/pdf',data:Buffer.from('%PDF-1.4').toString('base64')}]}]])assert.equal((await send({...base,kind:'release',releaseText:'12월 5일(토)',requestKey:'release-bad-000000'+k,...patch})).code,400,'release bad '+k);
+ assert.equal((await call('/api/staff/sends',{method:'POST',token:'staff',body:{...base,kind:'release',releaseText:'12월 5일',requestKey:'release-staff-000001'}})).code,403);
+ const resend=(await send({admissionId:'admission-a',resendOf:release.id,requestKey:'release-resend-00001',scenario:'delivered'})).value;assert.equal(resend.kind,'release');assert.deepEqual(resend.message,release.message);
+ // 출고 지연 안내: 기간 또는 날짜 하나 필수
+ for(const [k,patch] of [['a',{}],['b',{expectedDeliveryRange:'1~2주',expectedDeliveryDate:'2026-12-10'}],['c',{expectedDeliveryRange:'곧'}],['d',{expectedDeliveryDate:'2026-02-30'}]])assert.equal((await send({...base,kind:'delay',requestKey:'delay-bad-00000000'+k,...patch})).code,400,'delay bad '+k);
+ await new Promise(r=>setTimeout(r,5));
+ const delay=(await send({...base,kind:'delay',expectedDeliveryRange:'3~4주',requestKey:'delay-request-0000001'})).value;
+ assert.equal(delay.message.templateId,'KA01TP261203040927641ErIvGOGwOvv');assert.deepEqual(delay.message.variables,{'#{차량번호}':admission.carNum,'#{차종}':admission.carModel,'#{예상출고}':'약 3~4주'});assert(delay.message.text.includes('■ 변경된 예상 출고: 약 3~4주'));assert.equal(delay.message.sms,null);assert.equal(delay.link,null);
+ v=await view(repair);assert.equal(v.expectedDeliveryRange,'3~4주');assert.equal(v.expectedDeliveryDate,'');assert.equal(v.deliveryChanged,true);assert.equal(v.deliveryBasis>repair.created,true);
+ v=await view(dated);assert.equal(v.expectedDeliveryRange,'3~4주','older repair notices of the same car show the new expectation');
+ // 발송 실패한 지연 안내는 고객 화면을 바꾸지 않는다
+ await send({...base,kind:'delay',expectedDeliveryDate:'2026-12-24',requestKey:'delay-failed-00000001',scenario:'failed'});v=await view(repair);assert.equal(v.expectedDeliveryRange,'3~4주');
+ // 날짜로 바꾸면 날짜 표시
+ await new Promise(r=>setTimeout(r,5));const byDate=(await send({...base,kind:'delay',expectedDeliveryDate:'2026-12-24',requestKey:'delay-date-000000001'})).value;assert(byDate.message.text.includes('■ 변경된 예상 출고: 12월 24일(목)'));
+ v=await view(repair);assert.equal(v.expectedDeliveryDate,'2026-12-24');assert.equal(v.expectedDeliveryRange,'');
+ // 지연 안내 뒤에 새로 보낸 수리 안내는 자기 값을 보여 준다
+ await new Promise(r=>setTimeout(r,5));const fresh=(await send(payload('repair-after-delay-1',{expectedDeliveryDate:'',expectedDeliveryRange:'1주 이내'}))).value;v=await view(fresh);assert.equal(v.expectedDeliveryRange,'1주 이내');assert.equal(v.deliveryChanged,undefined);
+ // 실제 발송: 대체 문자 없이 보내고, 솔라피 오류(예: 승인 전)는 메시지를 그대로 기록, 고객 화면은 안 바뀜
+ const originalFetch=global.fetch;const seen=[];
+ global.fetch=async(url,options)=>{if(String(url).includes('/messages/v4/send-many/detail')){const request=JSON.parse(options.body),msg=request.messages[0];seen.push(msg);assert.equal(msg.replacements,undefined);assert.equal(msg.kakaoOptions.disableSms,true);
+  if(msg.kakaoOptions.templateId===m.delayTemplate.id)return {ok:false,status:400,json:async()=>({errorCode:'NotApprovedTemplate',errorMessage:'검수 중인 템플릿입니다'})};
+  return {ok:true,json:async()=>({messageList:[{messageId:'RELEASE_LIVE'}],failedMessageList:[],groupInfo:{groupId:'RELEASE_GROUP'}})};}return originalFetch(url,options);};
+ try{
+  const live=(await send({...base,mode:'live',kind:'release',releaseText:'12월 5일(토)',requestKey:'release-live-0000001'})).value;assert.equal(live.delivery,'requested');assert.equal(live.provider.fallbackEnabled,false);assert.equal(seen[0].kakaoOptions.templateId,m.releaseTemplate.id);assert.deepEqual(seen[0].kakaoOptions.variables,release.message.variables);
+  const rejected=(await send({...base,mode:'live',kind:'delay',expectedDeliveryRange:'1~2주',requestKey:'delay-live-000000001'})).value;assert.equal(rejected.delivery,'unknown');assert.deepEqual(rejected.providerError,{code:'NotApprovedTemplate',message:'검수 중인 템플릿입니다'});
+  assert.equal((documents.get('deliveryUpdates/'+d.hash('admission-a'))||{}).live,undefined,'rejected live delay does not change the customer page');
+ }finally{global.fetch=originalFetch;}
 });

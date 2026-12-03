@@ -31,3 +31,16 @@ test('vat notice payload uses only its approved template, car number, model, sup
  assert(m.text.includes('■ 수리비(공급가액): 1,000,000원\n■ 부가세: 100,000원'));assert(!m.text.includes('#{'));assert(m.replacements[0].text.includes('운영시간'));
  assert.throws(()=>p.payload({...r,message:{...r.message,templateId:message.deductibleTemplate.id}},'01033883466'));
 });
+test('release and delay payloads use their own templates and never attach a fallback text',()=>{
+ for(const [kind,extra,id] of [['release',{releaseText:'12월 5일(금)'},'KA01TP261203040800509QuIY2QeOcVZ'],['delay',{expectedDeliveryRange:'부품 입고 후 안내'},'KA01TP261203040927641ErIvGOGwOvv']]){
+  const snapshot={kind,...extra,vehicle:{carNum:'12가3456',carModel:'토레스',phone:'01000000000'}};
+  const r={...row(),kind,snapshot,response:'not_required',confirmation:null,message:message.build(snapshot)};
+  const m=p.payload(r,'01033883466').messages[0];assert.equal(m.kakaoOptions.templateId,id);assert.equal(m.kakaoOptions.pfId,message.approvedTemplate.pfId);assert.equal(m.replacements,undefined);assert(!m.text.includes('#{'));
+  assert.throws(()=>p.payload({...r,message:{...r.message,templateId:message.vatTemplate.id}},'01033883466'));
+ }
+ assert.equal(message.etaText({expectedDeliveryRange:'1~2주'}),'약 1~2주');assert.equal(message.etaText({expectedDeliveryRange:'3일 이내'}),'3일 이내');assert.equal(message.etaText({expectedDeliveryDate:'2026-12-05'}),'12월 5일(토)');assert.equal(message.rangeText('없는 값'),'');
+});
+test('existing four templates are unchanged',()=>{
+ const sha=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,16);
+ assert.deepEqual([message.approvedTemplate,message.deductibleTemplate,message.accidentTemplate,message.vatTemplate].map(t=>t.id+':'+t.version+':'+sha(t.content)+':'+sha(String(t.extra))),["KA01TP261015065614722rRtJoCbLTyH:KA01TP261015065614722rRtJoCbLTyH-20261016:c55155263daefe14:eb045d78d2731073","KA01TP261019092629941aRA99IN7rgE:KA01TP261019092629941aRA99IN7rgE-20261020:9deb2c438d3c3abf:b6c55afe5d045503","KA01TP261118050621649Ctkgu0sOpEX:KA01TP261118050621649Ctkgu0sOpEX-20261118:e80dada064d5a25d:b6c55afe5d045503","KA01TP261124002618715TuwL0I9iwZo:KA01TP261124002618715TuwL0I9iwZo-20261125:7a4e2795d205c2a7:b6c55afe5d045503"]);
+});

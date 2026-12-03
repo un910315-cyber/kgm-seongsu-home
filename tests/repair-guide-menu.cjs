@@ -14,7 +14,8 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://loc
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({channel:'msedge',headless:true});try{
  const page=await browser.newPage({viewport:{width:1366,height:1000}}),errors=[],apiRequests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().includes('/api/'))apiRequests.push(r.url());});
  await page.goto(base+'/un/');await page.locator('[data-repair-entry]').click();const staff=page.frameLocator('#repairGuideFrame');await staff.locator('#rg-connection-note').waitFor({state:'visible'});assert(await staff.locator('#rg-send').isDisabled());assert(await staff.locator('#rg-manual-save').isDisabled());
- await staff.locator('#rg-search').fill('1234');assert.equal(await staff.locator('[data-admission]').first().getAttribute('data-admission'),'intake-current');await staff.locator('[data-admission="intake-current"]').click();assert.equal(await staff.locator('#rg-phone').inputValue(),'01000001234');assert.equal(await staff.locator('#rg-date').inputValue(),'2026-10-22');
+ await staff.locator('#rg-search').fill('1234');assert.equal(await staff.locator('[data-admission]').first().getAttribute('data-admission'),'intake-current');await staff.locator('[data-admission="intake-current"]').click();assert.equal(await staff.locator('#rg-phone').inputValue(),'01000001234');assert.equal(await staff.locator('#rg-date').inputValue(),'','v225: 예상 출고는 기본값 없이 직원이 기간 또는 날짜를 고른다');
+ await staff.locator('[data-eta-mode="date"]').click();await staff.locator('#rg-date').fill('2026-10-22');
  await staff.locator('#rg-upload').setInputFiles({name:'견적서.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5wAAAABJRU5ErkJggg==','base64')});await staff.locator('#rg-manual').selectOption('parts');await staff.locator('#rg-notice').fill('이 고객에게만 보낼 미리보기 안내');await staff.locator('#rg-preview').click();await staff.locator('#rg-preview-dialog').waitFor({state:'visible'});assert.match(await staff.locator('#rg-preview-body').innerText(),/이 고객에게만/);assert.match(await staff.locator('#rg-preview-body').innerText(),/2026년 10월 22일/);assert.equal(await staff.locator('#rg-preview-body [data-choice], #rg-preview-body input[type=checkbox]').count(),0);assert.equal(await staff.locator('#rg-preview-body [data-confirm]').innerText(),'확인');await staff.locator('#rg-preview-body [data-confirm]').click();assert(await staff.locator('#rg-preview-dialog').isHidden());
  await staff.locator('#rg-files [data-view]').click();assert(await staff.locator('dialog[open] img').evaluate(image=>image.complete&&image.naturalWidth>0));await staff.locator('dialog[open] > .rg-close').click();
  console.log('Image preview passed; creating PDF');const pdfPage=await browser.newPage();await pdfPage.setContent('<h1>KGM 견적서 미리보기</h1><p>PDF attachment rendered in Edge.</p><div style="break-before:page"><h1>Second page</h1></div>');const pdf=await pdfPage.pdf({timeout:10000});await pdfPage.close();
@@ -46,6 +47,7 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://loc
  await staff.locator('#rg-search').fill('123');await staff.locator('[data-admission="intake-current"]').click();
  await staff.locator('#rg-notice').fill('이 고객만의 안내');
  await staff.locator('#rg-upload').setInputFiles({name:'estimate.pdf',mimeType:'application/pdf',buffer:pdf});
+ await staff.locator('[data-eta-mode="range"]').click();await staff.locator('[data-range="1~2주"]').click();
  await staff.locator('#rg-send').click();await page.waitForFunction(()=>document.getElementById('repairGuideFrame').contentDocument.getElementById('rg-reset').disabled);
  while(!releaseSend)await new Promise(r=>setTimeout(r,10));
  assert(await staff.locator('#rg-reset').isDisabled());
@@ -64,8 +66,9 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://loc
  await page.evaluate(()=>window._mountRepairGuide());assert(await staff.locator('#rg-selected').isHidden());
  await staff.locator('#rg-search').fill('123');await staff.locator('[data-admission="intake-old"]').click();
  await staff.locator('#rg-upload').setInputFiles({name:'next.pdf',mimeType:'application/pdf',buffer:pdf});
+ assert.equal(await staff.locator('[data-eta-mode][aria-checked="true"]').count(),0,'choosing a car clears the expected delivery choice');await staff.locator('[data-eta-mode="range"]').click();await staff.locator('[data-range="부품 입고 후 안내"]').click();
  releaseSend=null;await staff.locator('#rg-send').click();while(!releaseSend)await new Promise(r=>setTimeout(r,10));
- assert.notEqual(sentPayloads[0].requestKey,sentPayloads[1].requestKey);assert.equal(sentPayloads[1].admissionId,'intake-old');
+ assert.notEqual(sentPayloads[0].requestKey,sentPayloads[1].requestKey);assert.equal(sentPayloads[1].admissionId,'intake-old');assert.equal(sentPayloads[0].expectedDeliveryRange,'1~2주');assert.equal(sentPayloads[0].expectedDeliveryDate,'');assert.equal(sentPayloads[1].expectedDeliveryRange,'부품 입고 후 안내');
  assert.equal(sentPayloads[1].notice,'저장된 기본 안내문');assert.equal(sentPayloads[1].files[0].name,'next.pdf');
  releaseSend();await staff.locator('#rg-sent-open').waitFor();
  assert.deepEqual(errors,[]);

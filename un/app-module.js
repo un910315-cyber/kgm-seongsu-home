@@ -1945,7 +1945,7 @@
     config:window.KGM_REPAIR_CONFIG||{enabled:false,apiBase:''},selection:null,
     get role(){return window._userRole;},
     getToken:async function(){if(!auth.currentUser||window._userRole!=='admin')throw new Error('직원 로그인이 필요합니다.');return auth.currentUser.getIdToken();},
-    getRecords:function(){if(window._userRole!=='admin')return [];return getList().map(function(r){return {id:r.id,carNum:r.carNum,carModel:r.carModel,name:r.name,phone:r.phone,inDate:r.inDate,outDate:r.outDate,status:r.status};});}
+    getRecords:function(){if(window._userRole!=='admin')return [];return getList().map(function(r){return {id:r.id,carNum:r.carNum,carModel:r.carModel,name:r.name,phone:r.phone,inDate:r.inDate,outDate:r.outDate,status:r.status,insJacha:r.insJacha||''};});}
   };
 
   function recordTimeValue(r) {

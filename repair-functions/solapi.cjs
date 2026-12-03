@@ -7,14 +7,14 @@ function payload(row,from){
  if(!/^0\d{8,10}$/.test(from))throw Error('Registered sender required');
  const template=messages.templateFor(row.kind);if(row.message.templateId!==template.id)throw Error('Unregistered template');
  const customFields={kgmSendId:row.id},sms={to:row.snapshot.vehicle.phone,from,type:'LMS',text:row.message.sms,customFields};
- return {messages:[{to:row.snapshot.vehicle.phone,from,type:'ATA',text:row.message.text,customFields,kakaoOptions:{pfId:template.pfId,templateId:template.id,disableSms:true,variables:row.message.variables},replacements:[sms]}],allowDuplicates:false,showMessageList:true};
+ return {messages:[{to:row.snapshot.vehicle.phone,from,type:'ATA',text:row.message.text,customFields,kakaoOptions:{pfId:template.pfId,templateId:template.id,disableSms:true,variables:row.message.variables},...(row.message.sms?{replacements:[sms]}:{})}],allowDuplicates:false,showMessageList:true};
 }
 function client({key,secret,fetcher=fetch,allowDispatch=false}){
  async function request(route,{method='GET',body}={}){
   if(method!=='GET'&&(!allowDispatch||route!=='/messages/v4/send-many/detail'))throw Error('Live dispatch is locked');
   const date=new Date().toISOString(),salt=crypto.randomBytes(24).toString('hex'),signature=crypto.createHmac('sha256',secret).update(date+salt).digest('hex');
   const response=await fetcher('https://api.solapi.com'+route,{method,headers:{Authorization:`HMAC-SHA256 apiKey=${key}, date=${date}, salt=${salt}, signature=${signature}`,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
-  const result=await response.json();if(!response.ok){const error=Error('솔라피 연결 오류 ('+response.status+')');error.providerCode=String(result.errorCode||'UNKNOWN').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);throw error;}return result;
+  const result=await response.json();if(!response.ok){const error=Error('솔라피 연결 오류 ('+response.status+')');error.providerCode=String(result.errorCode||'UNKNOWN').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);error.providerMessage=String(result.errorMessage||'').replace(/[\x00-\x1f\x7f]/g,' ').slice(0,300);throw error;}return result;
  }
  return {request,send:(row,from)=>request('/messages/v4/send-many/detail',{method:'POST',body:payload(row,from)}),async readiness(kind){const template=messages.templateFor(kind);const [templates,senders]=await Promise.all([request('/kakao/v2/templates/?templateId='+template.id+'&limit=10'),request('/senderid/v1/numbers')]);const found=(templates.templateList||templates.templates||[]).find(x=>x.templateId===template.id||x._id===template.id);return {authenticated:true,templateId:template.id,templateApproved:found?.status==='APPROVED',senderActive:(senders.senderIds||[]).some(x=>x.phoneNumber==='01033883466'&&x.status==='ACTIVE'),liveEnabled:allowDispatch};}};
 }

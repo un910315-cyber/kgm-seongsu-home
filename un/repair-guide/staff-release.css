@@ -1,0 +1,17 @@
+/* v225: 출고 안내·출고 지연 안내, 예상 출고(기간/날짜) 고르기. 기존 staff.css 뒤에 읽어 덧씌운다. */
+/* 알림톡 종류 6개: 넓은 화면은 3열 2줄 (900px 이하 2열·500px 이하 1열은 staff.css 그대로) */
+@media(min-width:901px){.staff-kind{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.staff-eta-modes,.staff-eta-ranges{display:flex;flex-wrap:wrap;gap:8px}
+.staff-eta-ranges{margin-top:10px}
+.staff-eta-modes button,.staff-eta-ranges button{padding:9px 14px;border:1px solid #3c485b;border-radius:8px;background:#1d2633;color:#dce5f3;font-size:14px;font-weight:600;cursor:pointer}
+.staff-eta-modes button{flex:1 1 140px}
+.staff-eta-modes button:hover,.staff-eta-ranges button:hover{border-color:#55657c;background:#222c3b}
+.staff-eta-modes button[aria-checked=true],.staff-eta-ranges button[aria-checked=true]{background:#2c2541;border-color:#7955cf;color:#f2edff;box-shadow:inset 3px 0 #aa8af5}
+#rg-eta-date-wrap{margin-top:10px}
+#rg-eta-fields[hidden],#rg-release-fields[hidden],#rg-eta-ranges[hidden],#rg-eta-date-wrap[hidden],#rg-jacha-shortcut[hidden]{display:none!important}
+#rg-release-text{margin-top:8px;font-size:18px;font-weight:700}
+
+.staff-shortcut{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 14px;border:1px solid #344153;border-left:3px solid #e0b25a;border-radius:8px;background:#1d2633;color:#dce3ed;font-size:13px}
+.staff-shortcut b{font-weight:600;color:#a1adbe}
+.staff-shortcut button{padding:8px 12px;font-size:13px}
