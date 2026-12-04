@@ -15,3 +15,14 @@
 .staff-shortcut{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 14px;border:1px solid #344153;border-left:3px solid #e0b25a;border-radius:8px;background:#1d2633;color:#dce3ed;font-size:13px}
 .staff-shortcut b{font-weight:600;color:#a1adbe}
 .staff-shortcut button{padding:8px 12px;font-size:13px}
+
+/* v227: 알림톡 종류 카드 번호(1 사고 접수 · 2 입고 및 수리 · 3 자기부담금 · 4 부가세 · 5 출고 지연 · 6 출고). 표시만, 기능·순서 값은 그대로. */
+.staff-kind button{position:relative;padding-right:46px}
+.staff-kind button::before{position:absolute;top:12px;right:12px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border:1px solid #55657c;border-radius:50%;background:#151c27;color:#c4cede;font-size:13px;font-weight:700;line-height:1}
+.staff-kind button[aria-checked=true]::before{border-color:#aa8af5;background:#7955cf;color:#fff}
+.staff-kind button[data-kind=accident]::before{content:"1"}
+.staff-kind button[data-kind=repair]::before{content:"2"}
+.staff-kind button[data-kind=deductible]::before{content:"3"}
+.staff-kind button[data-kind=vat]::before{content:"4"}
+.staff-kind button[data-kind=delay]::before{content:"5"}
+.staff-kind button[data-kind=release]::before{content:"6"}
