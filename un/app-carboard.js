@@ -15,7 +15,7 @@
  // 실제 위치 → 현황판 구역. 조립중은 판금, 정비는 1층, 도장·조립 대기중은 위치 없음으로 묶어 본다(저장된 위치는 그대로).
  const GROUP_OF={'조립중':'판금','정비':'1층','도장대기중':'','조립대기중':''};
  const KNOWN=['5층','도장','판금','1층','지하'];
- const STATUSES=['입고','수리대기','수리중','금일 출고예정','수리완료','전손처리'];
+ const STATUSES=['입고','수리대기','수리중','금일 출고예정','수리완료'];
  let locFilter='',statusFilter='';
  const locOf=r=>{const l=(r.location||'').trim();if(l in GROUP_OF)return GROUP_OF[l];return KNOWN.includes(l)?l:'';};
  function days(inDate){
@@ -45,7 +45,7 @@
  }
  function render(){
   const box=$('carBoardBody');if(!box)return;
-  const all=(window._carBoardList?window._carBoardList():[]).filter(r=>r.status!=='출고'&&r.status!=='미수리 출고');
+  const all=(window._carBoardList?window._carBoardList():[]).filter(r=>r.status!=='출고'&&r.status!=='미수리 출고'&&r.status!=='전손처리');
   const q=(($('carBoardSearch')||{}).value||'').toLowerCase().trim();
   const base=all.filter(r=>!q||[r.carNum,r.carModel,r.name,r.repair,r.rent].some(v=>String(v||'').toLowerCase().includes(q)));
   // 위치 칩 (위치별 대수, 누르면 그 위치만)
