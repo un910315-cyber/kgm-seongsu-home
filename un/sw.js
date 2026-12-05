@@ -1,7 +1,7 @@
 // KGM 성수 내부 페이지 — Service Worker
 // /un/ 경로만 가로챔. un-v2/ 테스트 환경과 캐시 분리.
 
-const CACHE_VERSION = 'v227-2026-12-04';
+const CACHE_VERSION = 'v228-2026-12-05';
 const CACHE_NAME = `kgm-seongsu-un-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -27,6 +27,9 @@ const APP_SHELL = [
   './app-car-progress.js',
   './car-progress.css',
   './sidebar-refresh.css',
+  './ui-refresh.theme.css',
+  './theme-switch.js',
+  './kgm-logo.png',
   './labor-search.css',
   './repair-guide-config.js',
   './app-repair-guide.js',
@@ -35,6 +38,7 @@ const APP_SHELL = [
   './repair-guide/presets.js',
   './repair-guide/staff.css',
   './repair-guide/staff-release.css',
+  './repair-guide/staff-theme.css',
   './work-codes-data.js',
   './manifest.webmanifest',
   './icons/icon-192.png',

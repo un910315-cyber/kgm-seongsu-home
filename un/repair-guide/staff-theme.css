@@ -1,0 +1,89 @@
+/* 입고 및 수리 안내(직원 화면) 새 디자인: 라이트(기본) / 다크. 부모 화면 스위치(localStorage kgmTheme)와 연동.
+   html.rg-light / html.rg-dark 클래스는 index.html 머리의 작은 스크립트가 붙인다. 표시 전용 — 발송·저장 로직 무관.
+   이 파일 링크만 빼면 이전 모양(다크 단일)으로 돌아간다. 고객용 미리보기 대화상자(#rg-preview-body .rg-customer)는 건드리지 않는다. */
+
+/* ───── 공통 구조: 둥근 패널, 알약 탭, 로고 이미지, 보라 포인트 ───── */
+html.rg-light, html.rg-dark { --rg-accent: #7b6cf0; }
+html.rg-light .staff-framehead strong, html.rg-dark .staff-framehead strong {
+  display: block; width: 96px; height: 20px; font-size: 0; color: transparent;
+  background: url(../kgm-logo.png) no-repeat -10px -14px / 120px auto; letter-spacing: 0;
+}
+html.rg-light .staff-panel, html.rg-dark .staff-panel { border-radius: 18px; padding: 24px; }
+html.rg-light .staff-tabs, html.rg-dark .staff-tabs { border-radius: 999px; padding: 4px; }
+html.rg-light .staff-tabs button, html.rg-dark .staff-tabs button { border-radius: 999px; box-shadow: none !important; }
+html.rg-light .staff-kind button, html.rg-dark .staff-kind button { border-radius: 14px; }
+html.rg-light .staff-title h1, html.rg-dark .staff-title h1 { font-size: 28px; letter-spacing: -.8px; }
+html.rg-light .rg-primary, html.rg-dark .rg-primary { background: linear-gradient(135deg, #9484f7, #6f5ae0); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(111, 90, 224, .30); }
+html.rg-light .rg-primary:hover, html.rg-dark .rg-primary:hover { background: linear-gradient(135deg, #a094f9, #7a66e8); border-color: transparent; }
+html.rg-light .rg-primary:disabled, html.rg-dark .rg-primary:disabled { box-shadow: none; opacity: .55; }
+
+/* ───── 라이트 ───── */
+html.rg-light { color-scheme: light; --rg-bg: #eef0fb; --rg-paper: #ffffff; --rg-ink: #14102f; --rg-sub: #5f5a85; --rg-border: #e1dcf2; --rg-navy: #5a47c9; --rg-red: #7b6cf0; --rg-soft: #f4f2ff; background: #eef0fb; }
+html.rg-light body { background: linear-gradient(180deg, #e6e2fb 0, #eef0fb 320px, #f1f0fb 100%) fixed; color: #14102f; }
+html.rg-light .staff-framehead { background: #ffffff; border-bottom: 1px solid #e1dcf2; }
+html.rg-light .staff-framehead strong { mix-blend-mode: multiply; }
+html.rg-light .staff-framehead span { color: #5f5a85; }
+html.rg-light .staff-title h1 { color: #14102f; }
+html.rg-light .staff-title p { color: #5f5a85; }
+html.rg-light .staff-title > .rg-badge { color: #11805a; background: #dff5ea; border: 1px solid #b9e5d0; }
+html.rg-light .staff-tabs { background: #ffffff; border-color: #e1dcf2; box-shadow: 0 4px 14px rgba(60, 45, 130, .06); }
+html.rg-light .staff-tabs button { color: #3b3560; }
+html.rg-light .staff-tabs button:hover { background: #f1eeff; color: #14102f; }
+html.rg-light .staff-tabs button[aria-selected=true] { background: linear-gradient(135deg, #9484f7, #6f5ae0); color: #fff; box-shadow: 0 4px 12px rgba(111, 90, 224, .28) !important; }
+html.rg-light .staff-panel { background: #ffffff; border-color: #ebe7f7; box-shadow: 0 1px 2px rgba(60, 45, 130, .05), 0 12px 32px rgba(60, 45, 130, .08); }
+html.rg-light .staff-panel h2 { color: #14102f; }
+html.rg-light .staff-panel label, html.rg-light .staff-label { color: #3b3560; }
+html.rg-light .staff-panel input:not([type=checkbox]), html.rg-light .staff-panel textarea, html.rg-light .staff-panel select { background: #eeebfb; color: #14102f; border: 1px solid transparent; }
+html.rg-light .staff-panel input::placeholder, html.rg-light .staff-panel textarea::placeholder { color: #8c86b3; }
+html.rg-light .staff-panel input:focus, html.rg-light .staff-panel textarea:focus, html.rg-light .staff-panel select:focus { background: #fff; border-color: #7b6cf0; box-shadow: 0 0 0 3px rgba(123, 108, 240, .18); }
+html.rg-light .staff-panel input[type=file] { background: #f6f4ff; border: 1px dashed #cfc6f5; }
+html.rg-light .staff-panel input::file-selector-button { background: #ffffff; color: #4a3aa8; border: 1px solid #d6d0ee; }
+html.rg-light button { background: #ffffff; border-color: #d6d0ee; color: #4a3aa8; }
+html.rg-light button:hover { background: #f1eeff; border-color: #b9aef2; }
+html.rg-light button:focus-visible, html.rg-light a:focus-visible { outline: 2px solid #7b6cf0; }
+html.rg-light .staff-kind button { background: #ffffff; border: 1px solid #e1dcf2; color: #14102f; }
+html.rg-light .staff-kind button small { color: #5f5a85; }
+html.rg-light .staff-kind button:hover { background: #f6f4ff; border-color: #b9aef2; }
+html.rg-light .staff-kind button[aria-checked=true] { background: #ece9ff; border-color: #7b6cf0; color: #2c2566; box-shadow: inset 0 0 0 1px #7b6cf0; }
+html.rg-light .staff-kind button[aria-checked=true] small { color: #4f4390; }
+html.rg-light .staff-kind button::before { border-color: #cfc6f5; background: #f4f2ff; color: #5a47c9; }
+html.rg-light .staff-kind button[aria-checked=true]::before { border-color: transparent; background: #7b6cf0; color: #fff; }
+html.rg-light .staff-eta-modes button, html.rg-light .staff-eta-ranges button { background: #ffffff; border-color: #e1dcf2; color: #3b3560; }
+html.rg-light .staff-eta-modes button:hover, html.rg-light .staff-eta-ranges button:hover { background: #f6f4ff; border-color: #b9aef2; }
+html.rg-light .staff-eta-modes button[aria-checked=true], html.rg-light .staff-eta-ranges button[aria-checked=true] { background: #ece9ff; border-color: #7b6cf0; color: #2c2566; box-shadow: inset 0 0 0 1px #7b6cf0; }
+html.rg-light .staff-selected { background: #f4f2ff; border: 1px solid #e1dcf2; border-left: 3px solid #7b6cf0; color: #14102f; }
+html.rg-light .staff-car { border-color: #ebe7f7; }
+html.rg-light .staff-car button { color: #14102f; background: transparent; border: 0; }
+html.rg-light .staff-car .rg-badge, html.rg-light .staff-message > .rg-badge { background: #ece9ff; color: #4a3aa8; border: 1px solid #e1dcf2; }
+html.rg-light .staff-message { background: #f7f5ff; border: 1px solid #e1dcf2; }
+html.rg-light .staff-bubble { background: #ffffff; border: 1px solid #e1dcf2; }
+html.rg-light .staff-bubble h3 { background: #fbe9a8; color: #5b4a10; border-bottom: 1px solid #efd98a; }
+html.rg-light .staff-bubble pre { color: #14102f; }
+html.rg-light .staff-bubble footer { background: #f4f2ff; border-color: #e1dcf2; color: #4a3aa8; }
+html.rg-light .staff-emphasis { color: #14102f; }
+html.rg-light .staff-message-extra { color: #5f5a85; border-top-color: #e1dcf2; }
+html.rg-light .staff-error { color: #b4281f; }
+html.rg-light .staff-success { color: #11805a; }
+html.rg-light .staff-scroll { border-color: #e1dcf2; }
+html.rg-light th { background: #ece9ff; color: #4f4390; }
+html.rg-light td { color: #14102f; border-bottom-color: #ebe7f7; }
+html.rg-light tbody tr:nth-child(even) { background: #faf9ff; }
+html.rg-light .staff-detail pre { background: #f7f5ff; border-color: #e1dcf2; color: #14102f; }
+html.rg-light .staff-manual-grid aside button { background: #ffffff; border-color: #e1dcf2; }
+html.rg-light .staff-shortcut { background: #fff7e6; border-color: #f0dca8; border-left-color: #e0b25a; color: #14102f; }
+html.rg-light .staff-shortcut b { color: #6b5a2a; }
+html.rg-light dialog { background: #ffffff; border-color: #e1dcf2; color: #14102f; box-shadow: 0 24px 60px rgba(40, 28, 110, .25); }
+html.rg-light dialog::backdrop { background: rgba(20, 16, 47, .5); }
+html.rg-light .rg-pdf-viewport { background: #f4f2ff; border-color: #e1dcf2; }
+html.rg-light .rg-sub, html.rg-light .staff-note, html.rg-light .staff-risk { color: #5f5a85; }
+
+/* ───── 다크: 기존 남색 계열 유지, 로고·알약 탭·보라 선택만 새 구조로 ───── */
+html.rg-dark .staff-framehead strong { filter: invert(1) hue-rotate(180deg) brightness(1.35) saturate(1.1); mix-blend-mode: screen; }
+html.rg-dark .staff-tabs button[aria-selected=true] { background: linear-gradient(135deg, #a58af2, #6f52da); color: #fff; box-shadow: 0 6px 16px rgba(111, 82, 218, .38) !important; }
+html.rg-dark .staff-kind button[aria-checked=true], html.rg-dark .staff-eta-modes button[aria-checked=true], html.rg-dark .staff-eta-ranges button[aria-checked=true] { background: #2a2548; border-color: #9877ed; box-shadow: inset 0 0 0 1px #9877ed; }
+html.rg-dark .staff-title > .rg-badge { border-radius: 999px; }
+
+@media (max-width: 500px) { html.rg-light .staff-title h1, html.rg-dark .staff-title h1 { font-size: 23px; } html.rg-light .staff-panel, html.rg-dark .staff-panel { padding: 18px; border-radius: 14px; } }
+
+/* 부모 화면의 오른쪽 위 테마 스위치(고정)에 머리 문구가 가려지지 않게 */
+@media (min-width: 901px) { html.rg-light .staff-framehead, html.rg-dark .staff-framehead { padding-right: 200px; } }
