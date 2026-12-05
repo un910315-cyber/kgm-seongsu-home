@@ -614,3 +614,191 @@
 
 /* 긴급 정비 접수 메뉴 숨김 (안 쓰는 메뉴). 화면(page-maintenance)·코드·데이터는 그대로 보존 — 이 한 줄만 지우면 다시 보인다. */
 html body.ui-next #tab-maintenance, html body.ui-next .nav-tab[onclick*="'maintenance'"] { display: none !important; }
+
+/* ═════════ v229 보정: 실제 데이터가 들어와야 보이는 곳의 라이트/다크 가독성 ═════════
+   (미리보기 가짜 데이터로는 안 보이던 곳. 라이트에서 어두운 바탕·연한 글자가 남던 것을 정리) */
+@media screen {
+  /* ── 월별 통계 아래 인사이트 카드(12월 입고·출고 등): 라이트 바탕 + 검은 글자 ── */
+  html body.ui-next:not(.ui-dark) #page-dashboard .monthly-insight-item {
+    background: color-mix(in srgb, var(--insight-color, #7b6cf0) 9%, #ffffff) !important;
+    border: 1px solid color-mix(in srgb, var(--insight-color, #7b6cf0) 32%, #ffffff) !important;
+  }
+  html body.ui-next:not(.ui-dark) #page-dashboard .monthly-insight-item::before { box-shadow: none !important; }
+  html body.ui-next:not(.ui-dark) #page-dashboard .monthly-insight-item :is(span, em) { color: #4a4470 !important; }
+  html body.ui-next:not(.ui-dark) #page-dashboard .monthly-insight-item strong { color: #14102f !important; }
+  html body.ui-next:not(.ui-dark) #page-dashboard .monthly-insight-item.forecast.achieved { background: #e3f6ec !important; border-color: #b9e5d0 !important; }
+  html body.ui-next:not(.ui-dark) #page-dashboard .monthly-insight-item.forecast.achieved :is(span, em, strong) { color: #0f6b47 !important; }
+  html body.ui-next:not(.ui-dark) #page-dashboard .monthly-insight-bar { border-top-color: #e1dcf2 !important; }
+
+  /* ── AOS 미수금 총계 띠: 금액은 핑크 대신 진한 보라, 분류 칸은 보이게 ── */
+  html body.ui-next:not(.ui-dark) .dash-aos-strip { background: #ffffff !important; border: 1px solid #ebe7f7 !important; border-radius: 18px; box-shadow: 0 1px 2px rgba(60, 45, 130, .05), 0 12px 32px rgba(60, 45, 130, .08); overflow: hidden; }
+  html body.ui-next:not(.ui-dark) .das-total-label { color: #5f5a85 !important; }
+  html body.ui-next:not(.ui-dark) .das-summary-note { color: #5f5a85 !important; }
+  html body.ui-next:not(.ui-dark) .das-total-amt { color: #4a3aa8 !important; }
+  html body.ui-next:not(.ui-dark) .das-cat { background: #f7f5ff !important; border: 1px solid #e1dcf2 !important; }
+  html body.ui-next:not(.ui-dark) .das-cat-name { color: #14102f !important; }
+  html body.ui-next:not(.ui-dark) .das-cat-amt { color: #14102f !important; }
+  html body.ui-next:not(.ui-dark) .das-cat-cnt { color: #5f5a85 !important; }
+  html body.ui-next:not(.ui-dark) .das-bar-amt { color: #0f6b47 !important; }
+  html body.ui-next.ui-dark .das-total-amt { color: #c9bbff !important; }
+  html body.ui-next:not(.ui-dark) .dash-received { background: #e8f1ff !important; border-color: #bcd3f7 !important; }
+  html body.ui-next:not(.ui-dark) .dash-received span { color: #1d4ed8 !important; }
+  html body.ui-next:not(.ui-dark) .dash-received strong { color: #0b2f73 !important; }
+  /* 보험 미결·AOS 미수금 합계(미수=붉은 계열은 유지하되 진하게) */
+  html body.ui-next:not(.ui-dark) :is(.aos-amt.owed, .aos-bigtotal.owed .aos-bigtotal-amt, .aos-group-sum, .aos-summary-amt) { color: #b4281f !important; }
+  html body.ui-next:not(.ui-dark) :is(.aos-amt.paid, .aos-bigtotal.paid .aos-bigtotal-amt) { color: #0f6b47 !important; }
+  html body.ui-next:not(.ui-dark) .cum-week-amt { color: #4a4470 !important; }
+
+  /* ── 입출고 목록·출고 목록: 검색창·상태 선택창, 상태 칸(입고·수리중·출고) ── */
+  html body.ui-next:not(.ui-dark) :is(#page-list, #page-out, #page-complete, #page-status) :is(.search-box, .filter-select, .form-input) {
+    background: #eeebfb !important; color: #14102f !important; border: 1px solid transparent !important; min-height: 40px;
+  }
+  html body.ui-next:not(.ui-dark) :is(#page-list, #page-out) :is(.search-box, .filter-select):focus { background: #fff !important; border-color: #7b6cf0 !important; box-shadow: 0 0 0 3px rgba(123, 108, 240, .18) !important; }
+  html body.ui-next:not(.ui-dark) :is(#page-list, #page-out) .search-box::placeholder { color: #8c86b3 !important; }
+  html body.ui-next:not(.ui-dark) .badge {
+    background: color-mix(in srgb, var(--st) 14%, #ffffff);
+    border: 1px solid color-mix(in srgb, var(--st) 38%, #ffffff);
+    color: var(--st);
+  }
+  html body.ui-next:not(.ui-dark) :is(.badge-out, .badge-out-norepair) { color: #5f6b7e !important; }
+  html body.ui-next:not(.ui-dark) :is(.badge-pickup-today) { background: var(--st-today) !important; color: #ffffff !important; border-color: transparent !important; }
+  html body.ui-next:not(.ui-dark) .status-pick-btn {
+    background: color-mix(in srgb, var(--st) 12%, #ffffff) !important; border-color: color-mix(in srgb, var(--st) 42%, #ffffff) !important; color: var(--st) !important;
+  }
+  html body.ui-next.ui-dark .badge-out, html body.ui-next.ui-dark .badge-out-norepair { color: #a1adbe !important; }
+
+  /* ── 입출고 실적 달력: 글자를 진하게 ── */
+  html body.ui-next:not(.ui-dark) #page-opscalendar :is(.oc-heading p, .oc-stat small, .oc-stat p, .oc-week span, .oc-car-peek, .oc-detail-heading > span, .oc-record p, .oc-note, .oc-empty) { color: #3b3560 !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-heading h2, html body.ui-next:not(.ui-dark) #page-opscalendar .oc-stat strong, html body.ui-next:not(.ui-dark) #page-opscalendar .oc-day-number, html body.ui-next:not(.ui-dark) #page-opscalendar .oc-record strong { color: #14102f !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-in { color: #1d4ed8 !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-out { color: #047857 !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-plan { color: #b45309 !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-active { color: #5a47c9 !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-week span:first-child { color: #c0262d !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-week span:last-child { color: #1d4ed8 !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-day-number small, html body.ui-next:not(.ui-dark) #page-opscalendar .oc-today .oc-day-number { color: #5a47c9 !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-chip { background: #ffffff !important; font-weight: 700; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-day.oc-selected { background: #ece9ff !important; box-shadow: inset 0 0 0 2px #7b6cf0 !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-day.oc-blank { background: #f1eefc !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-day:hover { background: #f6f4ff !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar input[type=month] { color-scheme: light; background: #eeebfb !important; color: #14102f !important; border-color: transparent !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-stat, html body.ui-next:not(.ui-dark) #page-opscalendar .oc-calendar, html body.ui-next:not(.ui-dark) #page-opscalendar .oc-detail { background: #ffffff !important; border-color: #e1dcf2 !important; }
+  html body.ui-next:not(.ui-dark) #page-opscalendar .oc-day { border-color: #e9e5f6 !important; }
+
+  /* ── 거래처 연락처: 전화번호 칩(연두 → 진한 보라), 노출 범위 배지 ── */
+  html body.ui-next .vendor-card a[href^="tel:"], html body.ui-next #vendor-list a[href^="tel:"] {
+    background: #ece9ff !important; border: 1px solid #cfc6f5 !important; color: #3b2d8f !important;
+  }
+  html body.ui-next.ui-dark .vendor-card a[href^="tel:"], html body.ui-next.ui-dark #vendor-list a[href^="tel:"] {
+    background: rgba(152, 119, 237, .16) !important; border-color: rgba(152, 119, 237, .42) !important; color: #d8ceff !important;
+  }
+  html body.ui-next:not(.ui-dark) .vendor-card a[href^="tel:"]:hover { background: #e0dbff !important; }
+
+  /* ── 견적검색(작업코드·공임) 라이트 ── */
+  html body.ui-next:not(.ui-dark) .lab-searchbar input { background: #ffffff !important; border-color: #cfc6f5 !important; color: #14102f !important; }
+  html body.ui-next:not(.ui-dark) .lab-searchbar input::placeholder { color: #8c86b3 !important; }
+  html body.ui-next:not(.ui-dark) .lab-searchbar input:focus { border-color: #7b6cf0 !important; box-shadow: 0 0 0 3px rgba(123, 108, 240, .18) !important; }
+  html body.ui-next:not(.ui-dark) .lab-clear { color: #5f5a85 !important; }
+  html body.ui-next:not(.ui-dark) .lab-clear:hover { background: #ece9ff !important; color: #14102f !important; }
+  html body.ui-next:not(.ui-dark) .lab-cats button { border-color: #d6d0ee !important; color: #3b3560 !important; background: #fff !important; }
+  html body.ui-next:not(.ui-dark) .lab-cats button:hover { background: #f1eeff !important; color: #14102f !important; }
+  html body.ui-next:not(.ui-dark) .lab-cats button.active { background: #ece9ff !important; border-color: #7b6cf0 !important; color: #2c2566 !important; }
+  html body.ui-next:not(.ui-dark) .lab-toggle { color: #3b3560 !important; }
+  html body.ui-next:not(.ui-dark) .lab-results { background: #ffffff !important; border-color: #e1dcf2 !important; }
+  html body.ui-next:not(.ui-dark) .lab-results:has(.lab-empty) { background: transparent !important; }
+  html body.ui-next:not(.ui-dark) .lab-row { border-bottom-color: #ebe7f7 !important; color: #14102f; }
+  html body.ui-next:not(.ui-dark) .lab-row:not(.lab-row-head):hover { background: #f6f4ff !important; }
+  html body.ui-next:not(.ui-dark) .lab-row-head { background: #ece9ff !important; color: #4f4390 !important; }
+  html body.ui-next:not(.ui-dark) .lab-row.is-off { color: #8c86b3 !important; }
+  html body.ui-next:not(.ui-dark) .lab-code { color: #8a5a00 !important; }
+  html body.ui-next:not(.ui-dark) .lab-code:hover { background: #fff4d6 !important; border-color: #f0dca8 !important; }
+  html body.ui-next:not(.ui-dark) .lab-name { color: #14102f !important; }
+  html body.ui-next:not(.ui-dark) .lab-row.is-off .lab-name { color: #5f5a85 !important; }
+  html body.ui-next:not(.ui-dark) .lab-name mark, html body.ui-next:not(.ui-dark) .lab-code mark { background: #fde68a !important; }
+  html body.ui-next:not(.ui-dark) .lab-tag { color: #3b3560 !important; border-color: #d6d0ee !important; }
+  html body.ui-next:not(.ui-dark) .lab-tag.is-off { color: #b4281f !important; border-color: #f2c4bf !important; }
+  html body.ui-next:not(.ui-dark) .lab-cat { color: #3b3560 !important; }
+  html body.ui-next:not(.ui-dark) .lab-num small { color: #5f5a85 !important; }
+  html body.ui-next:not(.ui-dark) .lab-none { color: #8c86b3 !important; }
+  html body.ui-next:not(.ui-dark) .lab-empty b { color: #4a3aa8 !important; }
+  html body.ui-next:not(.ui-dark) .lab-hint button { background: #fff !important; border-color: #d6d0ee !important; color: #3b3560 !important; }
+  html body.ui-next:not(.ui-dark) .lab-hint button:hover { border-color: #7b6cf0 !important; color: #2c2566 !important; }
+  html body.ui-next:not(.ui-dark) .lab-hint small, html body.ui-next:not(.ui-dark) .lab-note { color: #5f5a85 !important; }
+
+  /* ── 인라인으로 박힌 연한 파스텔 글자색(다크 전용 색) → 라이트에서 진한 색 ── */
+  html body.ui-next:not(.ui-dark) :is(.page, .modal) :is([style*="color:#86efac"], [style*="color: #86efac"], [style*="color:#4ade80"], [style*="color: #4ade80"], [style*="color:#34d399"], [style*="color: #34d399"], [style*="color:#6ee7b7"], [style*="color: #6ee7b7"]):not(button):not(.btn) { color: #0f6b47 !important; }
+  html body.ui-next:not(.ui-dark) :is(.page, .modal) :is([style*="color:#fbbf24"], [style*="color: #fbbf24"], [style*="color:#fcd34d"], [style*="color: #fcd34d"], [style*="color:#fde68a"], [style*="color: #fde68a"]):not(button):not(.btn) { color: #8a5a00 !important; }
+  html body.ui-next:not(.ui-dark) :is(.page, .modal) :is([style*="color:#fca5a5"], [style*="color: #fca5a5"], [style*="color:#f87171"], [style*="color: #f87171"], [style*="color:#fda4af"], [style*="color: #fda4af"]):not(button):not(.btn) { color: #b4281f !important; }
+  html body.ui-next:not(.ui-dark) :is(.page, .modal) :is([style*="color:#93c5fd"], [style*="color: #93c5fd"], [style*="color:#60a5fa"], [style*="color: #60a5fa"], [style*="color:#bae6fd"], [style*="color: #bae6fd"]):not(button):not(.btn) { color: #1d4ed8 !important; }
+  html body.ui-next:not(.ui-dark) :is(.page, .modal) :is([style*="color:#c4b5fd"], [style*="color: #c4b5fd"], [style*="color:#a78bfa"], [style*="color: #a78bfa"], [style*="color:#d8caff"], [style*="color: #d8caff"]):not(button):not(.btn) { color: #5a47c9 !important; }
+  /* 거래처 노출 범위 배지 같은 연한 색 바탕 칩 */
+  html body.ui-next:not(.ui-dark) .vendor-card span[title][style*="rgba(251,191,36"] { background: #fff1c9 !important; }
+  html body.ui-next:not(.ui-dark) .vendor-card span[title][style*="rgba(239,68,68"] { background: #fde2e0 !important; }
+
+  /* ── 사업자 조회: 가운데 정렬 + 네이버 같은 큰 검색창 ── */
+  html body.ui-next #page-bizlookup .main {
+    max-width: none !important; width: auto !important; margin: 0 0 0 184px !important; padding: 0 24px 10vh !important;
+    min-height: calc(100vh - 8px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  html body.ui-next #page-bizlookup .main > h2 { margin: 0 0 10px !important; font-size: 34px !important; font-weight: 800; letter-spacing: -1px; color: #2c2566; }
+  html body.ui-next #page-bizlookup .biz-sub { margin: 0 0 30px; color: #5f5a85; font-size: 15px; }
+  html body.ui-next #page-bizlookup .biz-form {
+    width: min(660px, 100%); height: 64px; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 28px;
+    background: #ffffff; border: 2px solid #7b6cf0; border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(111, 90, 224, .18); transition: box-shadow .2s ease, border-color .2s ease;
+  }
+  html body.ui-next #page-bizlookup .biz-form:focus-within { border-color: #5a47c9; box-shadow: 0 14px 38px rgba(111, 90, 224, .30), 0 0 0 4px rgba(123, 108, 240, .18); }
+  html body.ui-next #page-bizlookup #bizInput {
+    flex: 1; min-width: 0; height: 100% !important; border: 0 !important; outline: 0 !important; background: transparent !important; box-shadow: none !important;
+    padding: 0 !important; font-size: 22px !important; font-weight: 700; letter-spacing: .06em; color: #14102f !important; text-align: left;
+  }
+  html body.ui-next #page-bizlookup #bizInput::placeholder { color: #9a94c2 !important; font-weight: 500; letter-spacing: 0; font-size: 18px; }
+  html body.ui-next #page-bizlookup #bizBtn {
+    position: relative; flex: none; width: 48px; height: 48px !important; padding: 0 !important; border-radius: 50% !important; font-size: 0 !important; color: transparent !important;
+    background: linear-gradient(135deg, #9484f7, #6f5ae0) !important; border: 0 !important; box-shadow: 0 6px 16px rgba(111, 90, 224, .35) !important; cursor: pointer;
+  }
+  html body.ui-next #page-bizlookup #bizBtn::before {
+    content: ""; position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; background: #fff;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.ui-next #page-bizlookup #bizBtn:hover { filter: brightness(1.08); }
+  html body.ui-next #page-bizlookup #bizBtn:disabled { opacity: .6; cursor: progress; }
+  html body.ui-next #page-bizlookup #bizResult { width: min(660px, 100%); text-align: left; }
+  html body.ui-next #page-bizlookup .biz-card { border-radius: 20px; padding: 22px 24px; background: #ffffff; border: 1px solid #e1dcf2; box-shadow: 0 1px 2px rgba(60, 45, 130, .05), 0 12px 32px rgba(60, 45, 130, .08); color: #14102f; }
+  html body.ui-next #page-bizlookup .biz-card.biz-warn { background: #fff8e8; border-color: #f0dca8; }
+  html body.ui-next #page-bizlookup .biz-title { font-size: 24px; letter-spacing: .02em; color: #14102f; }
+  html body.ui-next #page-bizlookup .biz-badge { background: #ece9ff; color: #2c2566; font-size: 15px; }
+  html body.ui-next #page-bizlookup .biz-badge.biz-simple { background: #fff1d6; color: #7a4b00; }
+  html body.ui-next #page-bizlookup .biz-badge.biz-bad { background: #fde2e2; color: #8a1c1c; }
+  html body.ui-next #page-bizlookup .biz-row { color: #14102f; border-top-color: #ebe7f7; }
+  html body.ui-next #page-bizlookup .biz-note { color: #5f5a85; }
+  /* 다크 */
+  html body.ui-next.ui-dark #page-bizlookup .main > h2 { color: #f2f5fa; }
+  html body.ui-next.ui-dark #page-bizlookup .biz-sub { color: #a1adbe; }
+  html body.ui-next.ui-dark #page-bizlookup .biz-form { background: #171e29; border-color: #9877ed; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+  html body.ui-next.ui-dark #page-bizlookup .biz-form:focus-within { border-color: #b6a3ff; box-shadow: 0 14px 38px rgba(0, 0, 0, .55), 0 0 0 4px rgba(152, 119, 237, .25); }
+  html body.ui-next.ui-dark #page-bizlookup #bizInput { color: #f2f5fa !important; }
+  html body.ui-next.ui-dark #page-bizlookup #bizInput::placeholder { color: #7f8ba0 !important; }
+  html body.ui-next.ui-dark #page-bizlookup .biz-card { background: #171e29; border-color: #303b4b; color: #f2f5fa; box-shadow: 0 12px 32px rgba(0, 0, 0, .4); }
+  html body.ui-next.ui-dark #page-bizlookup .biz-card.biz-warn { background: #2a2416; border-color: #5a4a22; }
+  html body.ui-next.ui-dark #page-bizlookup .biz-title, html body.ui-next.ui-dark #page-bizlookup .biz-row { color: #f2f5fa; }
+  html body.ui-next.ui-dark #page-bizlookup .biz-badge { background: #2a2548; color: #e0d7ff; }
+  html body.ui-next.ui-dark #page-bizlookup .biz-note { color: #a1adbe; }
+}
+@media screen and (max-width: 900px) {
+  html body.ui-next #page-bizlookup .main { margin-left: 0 !important; min-height: calc(100vh - 140px); padding: 0 14px 6vh !important; }
+  html body.ui-next #page-bizlookup .main > h2 { font-size: 26px !important; }
+  html body.ui-next #page-bizlookup .biz-form { height: 56px; padding-left: 20px; }
+  html body.ui-next #page-bizlookup #bizInput { font-size: 19px !important; }
+  html body.ui-next #page-bizlookup #bizBtn { width: 42px; height: 42px !important; }
+}
+
+/* 실적 달력: 오른쪽 위 "+ 차량 등록"이 테마 스위치에 가려지지 않게 머리를 아래로 */
+@media screen and (min-width: 901px) {
+  html body.ui-next #page-opscalendar .oc-wrap { padding-top: 64px !important; }
+}
+/* 입출고·출고 목록 검색창 폭(안내 글자가 잘리지 않게) */
+@media screen {
+  html body.ui-next :is(#page-list, #page-out) .toolbar .search-box { flex: 1 1 320px; min-width: 240px; max-width: 460px; }
+}
