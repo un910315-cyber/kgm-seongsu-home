@@ -3256,33 +3256,24 @@
     }
     renderMonthlyInsightBar(monthlyData, { year, selMonth, isMonthly, allList: list });
 
-    // 월별 테이블
+    // 월별 테이블 — 가로형: 열=월(그래프와 같은 방향), 행=차량 구분 4가지
     const tbody = document.getElementById('stats-tbody');
     if (!tbody) return;
     const curMonth2 = new Date().toISOString().slice(0,7);
-    let rows = monthlyData.map(d=>{
-      const isCur = d.prefix===curMonth2;
-      return `<tr style="${isCur ? 'background:rgba(139,92,246,0.06);' : ''}">
-        <td style="font-weight:700;${isCur ? 'color:var(--c-kgm, var(--accent));' : ''}">${d.m}월${isCur ? ' ◆' : ''}</td>
-        <td><span style="color:var(--c-kgm, var(--accent));font-weight:700;">${d.mKgm || '-'}</span></td>
-        <td><span style="color:var(--c-dom, var(--blue));">${d.mDom || '-'}</span></td>
-        <td><span style="color:var(--c-for, var(--red));">${d.mFor || '-'}</span></td>
-        <td><span style="color:var(--c-hy, #f59e0b);">${d.mHy || '-'}</span></td>
-      </tr>`;
-    }).join('');
-    tbody.innerHTML = rows;
-
-    // 연간 합계 행
+    const curCls = (d) => d.prefix === curMonth2 ? ' class="cur-month"' : '';
+    const detailThead = tbody.closest('table')?.querySelector('thead');
+    if (detailThead) detailThead.innerHTML = '<tr><th>구분</th>' + monthlyData.map(d => '<th' + curCls(d) + '>' + d.m + '월</th>').join('') + '<th>합계</th></tr>';
+    const typeRows = [
+      { label: 'KGM', key: 'mKgm', total: tKgm, color: 'var(--c-kgm, var(--accent))' },
+      { label: '국산차', key: 'mDom', total: tDom, color: 'var(--c-dom, var(--blue))' },
+      { label: '외산차', key: 'mFor', total: tFor, color: 'var(--c-for, var(--red))' },
+      { label: '현대해상', key: 'mHy', total: tHy, color: 'var(--c-hy, #f59e0b)' }
+    ];
+    tbody.innerHTML = typeRows.map(r => '<tr><td class="type-name" style="color:' + r.color + ';">' + r.label + '</td>'
+      + monthlyData.map(d => '<td' + curCls(d) + '>' + (d[r.key] || '-') + '</td>').join('')
+      + '<td class="type-total">' + r.total + '</td></tr>').join('');
     const tfoot = document.getElementById('stats-tfoot');
-    if(tfoot){
-      tfoot.innerHTML = `<tr style="background:rgba(139,92,246,0.08);border-top:2px solid var(--c-kgm, var(--accent));">
-        <td style="font-weight:900;color:var(--c-kgm, var(--accent));font-size:13px;">연간 합계</td>
-        <td style="font-weight:900;color:var(--c-kgm, var(--accent));font-size:15px;">${tKgm}</td>
-        <td style="font-weight:700;color:var(--c-dom, var(--blue));font-size:14px;">${tDom}</td>
-        <td style="font-weight:700;color:var(--c-for, var(--red));font-size:14px;">${tFor}</td>
-        <td style="font-weight:700;color:var(--c-hy, #f59e0b);font-size:14px;">${tHy}</td>
-      </tr>`;
-    }
+    if (tfoot) tfoot.innerHTML = '';
 
     // 비율 바 (선택 월/연간 기준)
     const bar = document.getElementById('stats-bar');

@@ -1064,7 +1064,12 @@ body > div[style*="position:fixed;top:0;"] {
 /* 월별 상세(차량 구분별 입고대수 표)는 대시보드에서도 보인다 */
 #page-dashboard .monthly-stats-card .monthly-detail-head { margin-top: 18px; }
 #page-dashboard .monthly-stats-card .monthly-detail-table th,
-#page-dashboard .monthly-stats-card .monthly-detail-table td { padding: 7px 10px; font-size: 12.5px; text-align: center; white-space: nowrap; }
+#page-dashboard .monthly-stats-card .monthly-detail-table td { padding: 8px 4px; font-size: 12px; text-align: center; white-space: nowrap; }
+#page-dashboard .monthly-stats-card .monthly-detail-table { overflow-x: auto !important; }
+#page-dashboard .monthly-stats-card .monthly-detail-table table { min-width: 560px; }
+#page-dashboard .monthly-stats-card .monthly-detail-table .cur-month { background: rgba(139,92,246,.10); font-weight: 800; }
+#page-dashboard .monthly-stats-card .monthly-detail-table .type-name { font-weight: 800; padding-left: 10px; }
+#page-dashboard .monthly-stats-card .monthly-detail-table .type-total { font-weight: 800; }
 #page-dashboard .monthly-stats-card .monthly-detail-table th:first-child,
 #page-dashboard .monthly-stats-card .monthly-detail-table td:first-child { text-align: left; }
 
