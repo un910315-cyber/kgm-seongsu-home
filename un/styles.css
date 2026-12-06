@@ -1055,11 +1055,17 @@ body > div[style*="position:fixed;top:0;"] {
   padding-bottom: 8px;
 }
 
-#page-dashboard .monthly-stats-card .chart-header:nth-of-type(n+3),
-#page-dashboard .monthly-stats-card #stats-bar,
-#page-dashboard .monthly-stats-card .table-wrap {
+#page-dashboard .monthly-stats-card .chart-header:nth-of-type(n+3):not(.monthly-detail-head),
+#page-dashboard .monthly-stats-card #stats-bar {
   display: none;
 }
+
+/* 월별 상세(차량 구분별 입고대수 표)는 대시보드에서도 보인다 */
+#page-dashboard .monthly-stats-card .monthly-detail-head { margin-top: 18px; }
+#page-dashboard .monthly-stats-card .monthly-detail-table th,
+#page-dashboard .monthly-stats-card .monthly-detail-table td { padding: 7px 10px; font-size: 12.5px; text-align: center; white-space: nowrap; }
+#page-dashboard .monthly-stats-card .monthly-detail-table th:first-child,
+#page-dashboard .monthly-stats-card .monthly-detail-table td:first-child { text-align: left; }
 
 #page-dashboard .monthly-stats-card div[style*="background:rgba(255,255,255,.02)"] {
   margin-bottom: 0 !important;
