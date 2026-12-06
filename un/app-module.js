@@ -3320,6 +3320,29 @@
         tmBar.innerHTML = `<div style="font-size:11px;color:var(--text-dim);text-align:center;padding:6px 0;">이번 달 입고 데이터 없음</div>`;
       }
     }
+
+    // 공장 운영 요약 카드 맨 아래 빈 자리: 선택한 연도의 차량 구분 비중 (자리가 모자라면 CSS가 숨김)
+    const yearTypeBox = document.getElementById('opsYearType');
+    if (yearTypeBox) {
+      const yTot = yearData.length;
+      if (yTot > 0) {
+        const yK = yearData.filter(r => r.carType === 'KGM').length;
+        const yD = yearData.filter(r => r.carType === '국산차').length;
+        const yF = yearData.filter(r => r.carType === '외산차').length;
+        const yH = yearData.filter(r => r.carType === '현대해상').length;
+        const yP = (n) => Math.round(n / yTot * 100);
+        yearTypeBox.innerHTML = '<div class="ops-location-title">' + year + '년 차량 구분 비중 · 총 ' + yTot + '대</div>'
+          + _ratioBarHtml([
+            { label: 'KGM', count: yK, pct: yP(yK), color: 'var(--c-kgm, var(--accent))' },
+            { label: '국산', count: yD, pct: yP(yD), color: 'var(--c-dom, var(--blue))' },
+            { label: '외산', count: yF, pct: yP(yF), color: 'var(--c-for, var(--red))' },
+            { label: '현대해상', count: yH, pct: yP(yH), color: 'var(--c-hy, #f59e0b)' },
+            { label: '미분류', count: yTot - yK - yD - yF - yH, pct: Math.max(0, 100 - yP(yK) - yP(yD) - yP(yF) - yP(yH)), color: 'var(--border)' }
+          ], 24);
+      } else {
+        yearTypeBox.innerHTML = '';
+      }
+    }
   }
   // 차량 구분 비율 막대: 칸이 넓을 때만 안에 글씨를 쓰고(좁은 칸에서 "현대해상" 등이 잘리던 문제),
   // 모든 구분은 아래 범례에 대수·비율을 함께 적는다. 0대인 구분은 막대·범례에서 뺀다. (label은 코드의 고정 문구)

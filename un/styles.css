@@ -3011,13 +3011,25 @@ body:has(#page-dashboard.active) #page-dashboard .ops-location-track i {
 }
 
 body:has(#page-dashboard.active) #page-dashboard .ops-location-title {
-  margin: auto 0 9px;
+  margin: 0 0 9px;
   padding-top: 13px;
   border-top: 1px solid rgba(148, 163, 184, .11);
   color: #8d99ad;
   font-size: 11px;
   font-weight: 900;
 }
+
+/* 운영 요약 카드 맨 아래 남는 자리만 채우는 칸: 크기 0으로 계산돼 카드 높이를 늘리지 않고, 자리가 모자라면 안쪽을 숨김 */
+body:has(#page-dashboard.active) #page-dashboard .ops-type-fill {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 14px;
+  container-type: size;
+  overflow: hidden;
+}
+body:has(#page-dashboard.active) #page-dashboard .ops-type-inner { padding-top: 13px; border-top: 1px solid rgba(148, 163, 184, .11); }
+body:has(#page-dashboard.active) #page-dashboard .ops-type-inner .ops-location-title { margin: 0 0 9px; padding-top: 0; border-top: 0; }
+@container (max-height: 96px) { .ops-type-inner { visibility: hidden; } }
 
 body:has(#page-dashboard.active) #page-dashboard .ops-location-list {
   display: grid;
