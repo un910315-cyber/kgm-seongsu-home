@@ -3262,17 +3262,12 @@
     const curMonth2 = new Date().toISOString().slice(0,7);
     let rows = monthlyData.map(d=>{
       const isCur = d.prefix===curMonth2;
-      const kgmPct = d.total>0 ? Math.round(d.mKgm/d.total*100)+'%' : '-';
       return `<tr style="${isCur ? 'background:rgba(139,92,246,0.06);' : ''}">
         <td style="font-weight:700;${isCur ? 'color:var(--c-kgm, var(--accent));' : ''}">${d.m}월${isCur ? ' ◆' : ''}</td>
         <td><span style="color:var(--c-kgm, var(--accent));font-weight:700;">${d.mKgm || '-'}</span></td>
         <td><span style="color:var(--c-dom, var(--blue));">${d.mDom || '-'}</span></td>
         <td><span style="color:var(--c-for, var(--red));">${d.mFor || '-'}</span></td>
         <td><span style="color:var(--c-hy, #f59e0b);">${d.mHy || '-'}</span></td>
-        <td style="color:var(--text-dim);">${d.mUn || '-'}</td>
-        <td><span style="font-weight:800;font-size:14px;">${d.total || '-'}</span></td>
-        <td><span style="color:var(--green);font-weight:600;">${d.mOut || '-'}</span></td>
-        <td style="font-size:11px;color:var(--text-dim);">${kgmPct}</td>
       </tr>`;
     }).join('');
     tbody.innerHTML = rows;
@@ -3280,17 +3275,12 @@
     // 연간 합계 행
     const tfoot = document.getElementById('stats-tfoot');
     if(tfoot){
-      const yPct = tTotal>0 ? Math.round(tKgm/tTotal*100)+'%' : '-';
       tfoot.innerHTML = `<tr style="background:rgba(139,92,246,0.08);border-top:2px solid var(--c-kgm, var(--accent));">
         <td style="font-weight:900;color:var(--c-kgm, var(--accent));font-size:13px;">연간 합계</td>
         <td style="font-weight:900;color:var(--c-kgm, var(--accent));font-size:15px;">${tKgm}</td>
         <td style="font-weight:700;color:var(--c-dom, var(--blue));font-size:14px;">${tDom}</td>
         <td style="font-weight:700;color:var(--c-for, var(--red));font-size:14px;">${tFor}</td>
         <td style="font-weight:700;color:var(--c-hy, #f59e0b);font-size:14px;">${tHy}</td>
-        <td style="color:var(--text-dim);font-weight:600;">${tUn}</td>
-        <td style="font-weight:900;font-size:16px;">${tTotal}</td>
-        <td style="font-weight:700;color:var(--green);font-size:14px;">${tOut}</td>
-        <td style="font-weight:700;color:var(--c-kgm, var(--accent));">${yPct}</td>
       </tr>`;
     }
 

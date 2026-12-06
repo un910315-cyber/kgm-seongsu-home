@@ -1056,7 +1056,8 @@ body > div[style*="position:fixed;top:0;"] {
 }
 
 #page-dashboard .monthly-stats-card .chart-header:nth-of-type(n+3):not(.monthly-detail-head),
-#page-dashboard .monthly-stats-card #stats-bar {
+#page-dashboard .monthly-stats-card #stats-bar,
+#page-dashboard .monthly-stats-card .stats-datacheck {
   display: none;
 }
 
