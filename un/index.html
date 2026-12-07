@@ -8,7 +8,7 @@
 // 배포 직후 이 페이지를 맡은 서비스워커가 옛 버전이면, 새 서비스워커로 바뀐 뒤 한 번만 새로고침한다.
 // (옛 서비스워커가 저장해 둔 옛 JS와 새 HTML이 섞이는 것을 막음. 버전당 한 번, 로그인 전 시점)
 (function(){
-  var PAGE_VERSION = 'v233-2026-12-07';
+  var PAGE_VERSION = 'v234-2026-12-07';
   if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
   var key = 'kgm-sw-reloaded-' + PAGE_VERSION;
   try { if (sessionStorage.getItem(key)) return; } catch (e) { return; }
@@ -37,20 +37,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=v233-2026-12-07">
-<link rel="stylesheet" href="ops-calendar.css?v=v233-2026-12-07">
-<script defer src="app-ops-calendar.js?v=v233-2026-12-07"></script>
-<link rel="stylesheet" href="design-refresh.css?v=v233-2026-12-07" media="screen">
-<link rel="stylesheet" href="labor-search.css?v=v233-2026-12-07" media="screen">
-<link rel="stylesheet" href="biz-lookup.css?v=v233-2026-12-07" media="screen">
-<link rel="stylesheet" href="carboard.css?v=v233-2026-12-07" media="screen">
-<link rel="stylesheet" href="car-progress.css?v=v233-2026-12-07" media="screen">
-<link rel="stylesheet" href="sidebar-refresh.css?v=v233-2026-12-07" media="screen">
+<link rel="stylesheet" href="styles.css?v=v234-2026-12-07">
+<link rel="stylesheet" href="ops-calendar.css?v=v234-2026-12-07">
+<script defer src="app-ops-calendar.js?v=v234-2026-12-07"></script>
+<link rel="stylesheet" href="design-refresh.css?v=v234-2026-12-07" media="screen">
+<link rel="stylesheet" href="labor-search.css?v=v234-2026-12-07" media="screen">
+<link rel="stylesheet" href="biz-lookup.css?v=v234-2026-12-07" media="screen">
+<link rel="stylesheet" href="carboard.css?v=v234-2026-12-07" media="screen">
+<link rel="stylesheet" href="car-progress.css?v=v234-2026-12-07" media="screen">
+<link rel="stylesheet" href="sidebar-refresh.css?v=v234-2026-12-07" media="screen">
 <style>body:not(.repair-guide-enabled) [data-repair-entry]{display:none!important}#repairGuideFrame{width:100%;min-height:750px;border:0;display:block;background:#f2f4f7}#page-repairguide .main{padding:16px}</style>
 <style>/* 로그인 하단 문구: 카드(backdrop-filter) 안에서는 fixed가 카드 기준이 되어 버튼과 겹치므로 카드 맨 아래에 둔다 */#loginScreen .login-foot{position:static!important;transform:none!important;justify-content:center;flex-wrap:wrap;gap:8px!important;margin-top:28px;white-space:nowrap}@media (max-width:480px){#loginScreen .login-foot>span:nth-child(4){display:none}#loginScreen .login-foot>span:nth-child(5){flex-basis:100%;text-align:center}}</style>
-<script src="repair-guide-config.js?v=v233-2026-12-07"></script>
-<script defer src="app-repair-guide.js?v=v233-2026-12-07"></script>
-<link rel="stylesheet" href="ui-refresh.theme.css?v=v233-2026-12-07" media="screen">
+<script src="repair-guide-config.js?v=v234-2026-12-07"></script>
+<script defer src="app-repair-guide.js?v=v234-2026-12-07"></script>
+<link rel="stylesheet" href="ui-refresh.theme.css?v=v234-2026-12-07" media="screen">
 </head>
 <body>
 <script>(function(){var b=document.body;b.classList.add('ui-next');try{if(localStorage.getItem('kgmTheme')==='dark')b.classList.add('ui-dark');}catch(e){}})();</script>
@@ -1048,11 +1048,11 @@
 </div>
 
 <!-- FIREBASE SDK -->
-<script src="app-safety.js?v=v233-2026-12-07"></script>
-<script src="leave-calculation.js?v=v233-2026-12-07"></script>
-<script type="module" src="app-module.js?v=v233-2026-12-07"></script>
+<script src="app-safety.js?v=v234-2026-12-07"></script>
+<script src="leave-calculation.js?v=v234-2026-12-07"></script>
+<script type="module" src="app-module.js?v=v234-2026-12-07"></script>
 
-<script defer src="app-pages.js?v=v233-2026-12-07"></script>
+<script defer src="app-pages.js?v=v234-2026-12-07"></script>
 
 <!-- XLSX + JSZip: 보험 미결 탭 첫 진입 시 지연 로드 -->
 <script>
@@ -1072,7 +1072,7 @@
   };
 })();
 </script>
-<script defer src="app-insurance.js?v=v233-2026-12-07"></script>
+<script defer src="app-insurance.js?v=v234-2026-12-07"></script>
 
 
 <section id="page-bizlookup" class="page"><div class="main">
@@ -2606,14 +2606,14 @@
   </div>
 </div>
 
-<script src="work-codes-data.js?v=v233-2026-12-07"></script>
-<script defer src="app-maintenance.js?v=v233-2026-12-07"></script>
-<script defer src="app-features.js?v=v233-2026-12-07"></script>
-<script defer src="app-workcodes-ui.js?v=v233-2026-12-07"></script>
-<script defer src="app-labor-search.js?v=v233-2026-12-07"></script>
-<script defer src="app-biz-lookup.js?v=v233-2026-12-07"></script>
-<script defer src="app-carboard.js?v=v233-2026-12-07"></script>
-<script defer src="app-car-progress.js?v=v233-2026-12-07"></script>
-<script src="theme-switch.js?v=v233-2026-12-07"></script>
+<script src="work-codes-data.js?v=v234-2026-12-07"></script>
+<script defer src="app-maintenance.js?v=v234-2026-12-07"></script>
+<script defer src="app-features.js?v=v234-2026-12-07"></script>
+<script defer src="app-workcodes-ui.js?v=v234-2026-12-07"></script>
+<script defer src="app-labor-search.js?v=v234-2026-12-07"></script>
+<script defer src="app-biz-lookup.js?v=v234-2026-12-07"></script>
+<script defer src="app-carboard.js?v=v234-2026-12-07"></script>
+<script defer src="app-car-progress.js?v=v234-2026-12-07"></script>
+<script src="theme-switch.js?v=v234-2026-12-07"></script>
 </body>
 </html>

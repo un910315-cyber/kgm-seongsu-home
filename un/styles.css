@@ -1788,13 +1788,36 @@ body:has(.page.active) .page.active > .main {
 #page-status th:nth-child(5),
 #page-status td:nth-child(4),
 #page-status td:nth-child(5) {
-  min-width: 112px;
+  min-width: 92px;
+}
+
+/* 현황목록 가로 공간 절약: 칸 안쪽 여백·위치/상태 칩을 줄이고, 관리 버튼은 글자가 세로로 쪼개지지 않게 한다 */
+#page-status th,
+#page-status td {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+#page-status td:nth-child(4) .ops-chip,
+#page-status td:nth-child(5) .ops-chip {
+  min-width: 80px;
+}
+#page-status td:nth-child(9),
+#page-status td:nth-child(12) {
+  white-space: nowrap;
+}
+#page-status td:nth-child(12) .btn {
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+}
+#page-status td:nth-child(12) .btn + .btn {
+  margin-top: 4px;
 }
 
 /* 현황목록: 수리내용 칸을 넉넉히(30자까지 보임), 차종은 단어 중간에서 끊지 않음 */
 #page-status th:nth-child(8),
 #page-status td:nth-child(8) {
-  min-width: 280px;
+  min-width: 200px;
   word-break: keep-all;
 }
 #page-status td:nth-child(2) {
