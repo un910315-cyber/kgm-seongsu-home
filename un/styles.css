@@ -1801,7 +1801,9 @@ body:has(.page.active) .page.active > .main {
 #page-status td:nth-child(5) .ops-chip {
   min-width: 80px;
 }
+#page-status td:nth-child(8),
 #page-status td:nth-child(9),
+#page-status td:nth-child(10),
 #page-status td:nth-child(12) {
   white-space: nowrap;
 }
@@ -1815,8 +1817,8 @@ body:has(.page.active) .page.active > .main {
 }
 
 /* 현황목록: 수리내용 칸을 넉넉히(30자까지 보임), 차종은 단어 중간에서 끊지 않음 */
-#page-status th:nth-child(8),
-#page-status td:nth-child(8) {
+#page-status th:nth-child(11),
+#page-status td:nth-child(11) {
   min-width: 200px;
   word-break: keep-all;
 }
@@ -5055,3 +5057,17 @@ body :is(#dashboard-tbody,#list-tbody,#complete-tbody) .hyundai-partner-badge { 
 /* 입고처(다른 KGM 센터에서 보낸 차량) 꼬리표 */
 .src-shop-tag { display:block; width:max-content; margin-top:5px; padding:2px 8px; border-radius:5px; background:rgba(59,130,246,.14); color:#2563eb; font-size:11px; font-weight:700; line-height:1.4; white-space:nowrap; }
 body.ui-dark .src-shop-tag { background:rgba(96,165,250,.18); color:#93c5fd; }
+
+/* 현황목록: 관리(수정) 칸은 오른쪽에 고정 — 옆으로 밀어도 수정 버튼이 항상 보임 */
+#page-status th:nth-child(12),
+#page-status td:nth-child(12) {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: var(--surface, #fff);
+  box-shadow: -6px 0 8px -6px rgba(15, 23, 42, .18);
+}
+body.ui-dark #page-status th:nth-child(12),
+body.ui-dark #page-status td:nth-child(12) {
+  background: var(--surface, #172033);
+}

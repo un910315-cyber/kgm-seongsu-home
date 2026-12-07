@@ -2336,10 +2336,10 @@
         <td>${statusQuickCell(r.id, r.status)}</td>
         <td>${insBadge(r.insDaemul,'대물')}</td>
         <td>${insBadge(r.insJacha,'자차')}</td>
-        <td>${repairCell(r.repair, 30)}</td>
         <td>${r.rent ? `<span style="background:rgba(251,146,60,0.12);color:#fb923c;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:600;"> ${esc(r.rent)}</span>` : '-'}</td>
         <td>${fmt(r.inDate)}</td>
         <td>${fmt(r.outDate)}</td>
+        <td>${repairCell(r.repair, 30)}</td>
         <td><button class="btn btn-ghost btn-sm" onclick="window._openModal('${esc(r.id)}')">수정</button>${window._repairGuideButton?window._repairGuideButton(r.id):''}</td>
       </tr>`).join('');
     _renderPager('dashboard-pager', 'dashboard', pg.page, pg.totalPages, pg.total, 'renderDashboard');
