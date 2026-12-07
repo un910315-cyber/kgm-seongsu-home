@@ -2012,22 +2012,23 @@
   }
   function fmt(d) { if (!d) return '-'; const x = new Date(d); return `${x.getMonth()+1}/${x.getDate()}`; }
   function fmtCost(v) { return (!v || v==0) ? '-' : Number(v).toLocaleString()+'원'; }
-  function repairCell(text, id) {
+  function repairCell(text, limit) {
     if (!text) return '-';
+    const max = limit || 20;
     const escaped = esc(text);
-    const short = text.length > 20 ? esc(text.substring(0,20))+'…' : escaped;
-    const hasMore = text.length > 20;
+    const short = text.length > max ? esc(text.substring(0,max))+'…' : escaped;
+    const hasMore = text.length > max;
     if (!hasMore) return `<span style="font-size:13px;">${escaped}</span>`;
-    return `<span class="repair-cell" onclick="toggleRepair(this)" data-full="${escaped}" data-short="${short}" style="cursor:pointer;font-size:13px;color:var(--text);">${short}<span style="margin-left:5px;font-size:10px;color:#f5a623;background:rgba(245,166,35,0.12);padding:1px 6px;border-radius:4px;border:1px solid rgba(245,166,35,0.3);">더보기</span></span>`;
+    return `<span class="repair-cell" onclick="toggleRepair(this)" data-full="${escaped}" data-short="${short}" style="cursor:pointer;font-size:13px;color:var(--text);">${short}<span style="margin-left:5px;font-size:10px;white-space:nowrap;color:#f5a623;background:rgba(245,166,35,0.12);padding:1px 6px;border-radius:4px;border:1px solid rgba(245,166,35,0.3);">더보기</span></span>`;
   }
   window.toggleRepair = function(el) {
     const isFull = el.dataset.expanded === 'true';
     if (isFull) {
-      el.innerHTML = el.dataset.short + `<span style="margin-left:5px;font-size:10px;color:#f5a623;background:rgba(245,166,35,0.12);padding:1px 6px;border-radius:4px;border:1px solid rgba(245,166,35,0.3);">더보기</span>`;
+      el.innerHTML = el.dataset.short + `<span style="margin-left:5px;font-size:10px;white-space:nowrap;color:#f5a623;background:rgba(245,166,35,0.12);padding:1px 6px;border-radius:4px;border:1px solid rgba(245,166,35,0.3);">더보기</span>`;
       el.dataset.expanded = 'false';
       el.style.whiteSpace = '';
     } else {
-      el.innerHTML = el.dataset.full + `<span style="margin-left:5px;font-size:10px;color:var(--text-dim);background:rgba(124,130,150,0.12);padding:1px 6px;border-radius:4px;border:1px solid rgba(124,130,150,0.3);">접기</span>`;
+      el.innerHTML = el.dataset.full + `<span style="margin-left:5px;font-size:10px;white-space:nowrap;color:var(--text-dim);background:rgba(124,130,150,0.12);padding:1px 6px;border-radius:4px;border:1px solid rgba(124,130,150,0.3);">접기</span>`;
       el.dataset.expanded = 'true';
       el.style.whiteSpace = 'pre-wrap';
     }
@@ -2335,7 +2336,7 @@
         <td>${statusQuickCell(r.id, r.status)}</td>
         <td>${insBadge(r.insDaemul,'대물')}</td>
         <td>${insBadge(r.insJacha,'자차')}</td>
-        <td>${repairCell(r.repair)}</td>
+        <td>${repairCell(r.repair, 30)}</td>
         <td>${r.rent ? `<span style="background:rgba(251,146,60,0.12);color:#fb923c;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:600;"> ${esc(r.rent)}</span>` : '-'}</td>
         <td>${fmt(r.inDate)}</td>
         <td>${fmt(r.outDate)}</td>

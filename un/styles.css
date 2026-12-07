@@ -1791,6 +1791,19 @@ body:has(.page.active) .page.active > .main {
   min-width: 112px;
 }
 
+/* 현황목록: 수리내용 칸을 넉넉히(30자까지 보임), 차종은 단어 중간에서 끊지 않음 */
+#page-status th:nth-child(8),
+#page-status td:nth-child(8) {
+  min-width: 280px;
+  word-break: keep-all;
+}
+#page-status td:nth-child(2) {
+  word-break: keep-all;
+}
+#page-status td:nth-child(3) {
+  white-space: nowrap;
+}
+
 .ops-chip {
   position: relative;
   display: inline-flex;
