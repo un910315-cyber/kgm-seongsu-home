@@ -26,3 +26,4 @@
 .staff-kind button[data-kind=vat]::before{content:"4"}
 .staff-kind button[data-kind=delay]::before{content:"5"}
 .staff-kind button[data-kind=release]::before{content:"6"}
+.staff-kind button[data-kind=plaza]::before{content:"7"}

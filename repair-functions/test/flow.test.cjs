@@ -140,6 +140,25 @@ test('connected staff and mobile customer UI complete a test send and confirmati
   await frame.locator('[data-tab="history"]').click();await frame.locator('#rg-history-kind').selectOption('release');await frame.getByRole('button',{name:'보기',exact:true}).first().click();await frame.getByRole('heading',{name:/출고 안내/}).waitFor();assert.match(await frame.locator('#rg-detail').innerText(),/12월 5일\(토\) 오후/);assert.doesNotMatch(await frame.locator('#rg-detail').innerText(),/자기부담금/);
   await frame.locator('#rg-history-kind').selectOption('delay');await frame.getByRole('button',{name:'보기',exact:true}).first().click();await frame.getByRole('heading',{name:/출고 지연 안내/}).waitFor();assert.match(await frame.locator('#rg-detail').innerText(),/약 2~3주/);
   await frame.locator('[data-tab="send"]').click();await frame.locator('#rg-to-deductible').click();assert.equal(await frame.locator('.staff-kind [data-kind="deductible"]').getAttribute('aria-checked'),'true');assert(await frame.locator('#rg-amount').isVisible());assert.match(await frame.locator('#rg-message').innerText(),new RegExp(admission.carNum));assert.deepEqual(errors,[]);
+  // 7번 프라자 입고 안내: 고객 번호 자동입력 없음, 견적금액·프라자명·견적서·출고예정 입력, 고객 확인 버튼 없음
+  await frame.locator('.staff-kind [data-kind="plaza"]').click();assert.equal(await frame.locator('.staff-kind [data-kind="plaza"]').getAttribute('aria-checked'),'true');
+  assert(await frame.locator('#rg-plaza-fields').isVisible());assert(await frame.locator('#rg-notice-block').isHidden());assert(await frame.locator('#rg-eta-fields').isVisible());assert(await frame.locator('#rg-deductible-fields').isHidden());
+  assert.equal(await frame.locator('#rg-phone').inputValue(),'','plaza must not default to the customer phone');
+  assert.match(await frame.locator('#rg-template-status').innerText(),/승인 전 초안/);assert.equal((await frame.locator('#rg-message-button').innerText()).trim(),'견적서 확인');
+  const beforePlaza=documents.size;await frame.locator('#rg-send').click();assert.match(await frame.locator('#staff-error').innerText(),/프라자명/);assert.equal(documents.size,beforePlaza);
+  await frame.locator('#rg-plaza-name').fill('성북프라자');await frame.locator('#rg-send').click();assert.match(await frame.locator('#staff-error').innerText(),/견적금액/);
+  await frame.locator('#rg-plaza-amount').fill('1320000');await frame.locator('#rg-phone').fill('010-1111-2222');await frame.locator('#rg-send').click();assert.match(await frame.locator('#staff-error').innerText(),/견적서/);
+  await frame.locator('#rg-upload').setInputFiles([{name:'견적서1.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\nplaza one')},{name:'견적서2.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\nplaza two')}]);
+  await frame.locator('#rg-send').click();assert.match(await frame.locator('#staff-error').innerText(),/예상 출고/);assert.equal(documents.size,beforePlaza);
+  await frame.locator('[data-eta-mode="range"]').click();await frame.locator('[data-range="1~2주"]').click();
+  const plazaText=await frame.locator('#rg-message').innerText();assert.match(plazaText,/안녕하세요, 성북프라자 담당자님./);assert.match(plazaText,/견적금액: 1,320,000원 .부가세 포함./);assert.match(plazaText,/출고 예정: 약 1~2주/);
+  await frame.locator('#rg-preview').click();assert.match(await frame.locator('#rg-preview-body').innerText(),/프라자 입고 안내/);assert.equal(await frame.locator('#rg-preview-body [data-confirm]').count(),0);assert.equal(documents.size,beforePlaza);await frame.locator('#rg-preview-dialog > .rg-close').click();
+  await frame.locator('#rg-send').click();await frame.getByText('테스트 발송 기록을 저장했습니다.',{exact:true}).waitFor();await frame.locator('#rg-sent-open').waitFor();
+  const plazaRow=[...documents].filter(([k])=>k.startsWith('sends/')).map(([,v])=>v).filter(r=>r.kind==='plaza').sort((a,b)=>b.created-a.created)[0];assert.equal(plazaRow.snapshot.files.length,2);assert.equal(plazaRow.snapshot.vehicle.phone,'01011112222');assert.equal(plazaRow.snapshot.amount,1320000);
+  const plazaPage=await browser.newPage({viewport:{width:390,height:844}});plazaPage.on('pageerror',e=>errors.push(e.message));await plazaPage.goto(base+'/repair-guide/?id='+plazaRow.id+'#token='+d.tokenFor(plazaRow.id,'unit-test-secret-not-a-real-secret'));await plazaPage.locator('.rg-file').first().waitFor();
+  assert.equal(await plazaPage.locator('.rg-file').count(),2);assert.equal(await plazaPage.locator('[data-confirm]').count(),0);const plazaBody=await plazaPage.locator('body').innerText();assert.match(plazaBody,/프라자 입고 안내/);assert.match(plazaBody,/1,320,000원/);assert.match(plazaBody,/성북프라자 담당자님/);assert(!plazaBody.includes(admission.name),'customer name must not appear on plaza page');assert(await plazaPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await frame.locator('[data-tab="history"]').click();await frame.locator('#rg-history-kind').selectOption('plaza');await frame.getByRole('button',{name:'보기',exact:true}).first().click();await frame.getByRole('heading',{name:/프라자 입고 안내/}).first().waitFor();assert.match(await frame.locator('#rg-detail').innerText(),/성북프라자/);assert.match(await frame.locator('#rg-detail').innerText(),/1,320,000원/);assert.equal(await frame.locator('#rg-detail-files button').count(),2);assert.deepEqual(errors,[]);
+  await frame.locator('[data-tab="send"]').click();
   liveUi=true;await page.reload();await frame.getByRole('button',{name:'알림톡 발송',exact:true}).waitFor();assert(await frame.locator('#rg-scenario').isHidden());assert.match(await frame.locator('#rg-mode-badge').innerText(),/실제 알림톡 발송/);assert.deepEqual(errors,[]);
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 });
@@ -266,4 +285,29 @@ test('release and delay notices: approved templates, no link/fallback, validatio
   const rejected=(await send({...base,mode:'live',kind:'delay',expectedDeliveryRange:'1~2주',requestKey:'delay-live-000000001'})).value;assert.equal(rejected.delivery,'unknown');assert.deepEqual(rejected.providerError,{code:'NotApprovedTemplate',message:'검수 중인 템플릿입니다'});
   assert.equal((documents.get('deliveryUpdates/'+d.hash('admission-a'))||{}).live,undefined,'rejected live delay does not change the customer page');
  }finally{global.fetch=originalFetch;}
+});
+test('plaza notice: own template draft, estimate link with files, no customer confirm, validation, live dispatch locked until template id is registered',async()=>{
+ const m=require('../message.cjs'),solapi=require('../solapi.cjs'),send=body=>call('/api/staff/sends',{method:'POST',body});
+ const base=(key,extra={})=>payload(key,{kind:'plaza',plazaName:'성북프라자',amount:'1320000',phone:'010-9999-8888',expectedDeliveryDate:'',expectedDeliveryRange:'1~2주',...extra});
+ const row=(await send(base('plaza-request-0000001'))).value;
+ assert.equal(row.kind,'plaza');assert.equal(row.snapshot.plazaName,'성북프라자');assert.equal(row.snapshot.amount,1320000);assert.equal(row.snapshot.expectedDeliveryRange,'1~2주');assert.equal(row.snapshot.vehicle.phone,'01099998888');assert.equal(row.snapshot.notice,'');
+ assert.equal(row.message.templateId,'');assert.equal(row.message.approved,false);assert.equal(row.message.sms,null);assert.equal(row.response,'not_required');
+ assert.equal(row.message.text,m.text(row.snapshot));assert(row.message.text.startsWith('안녕하세요, 성북프라자 담당자님.'));assert(row.message.text.includes('■ 견적금액: 1,320,000원 (부가세 포함)'));assert(row.message.text.includes('■ 출고 예정: 약 1~2주'));assert(!row.message.text.includes('#{'));
+ assert.equal(row.message.button.name,'견적서 확인');assert.equal(row.message.button.url,row.link);assert(row.link.startsWith('https://kgm-seongsu.co.kr/repair-guide/?id='+row.id+'#token='));
+ assert.equal(row.message.variables['#{견적서링크}'],row.link.replace('https://kgm-seongsu.co.kr/',''));assert(!row.message.variables['#{견적서링크}'].startsWith('http'));
+ assert.deepEqual(Object.keys(row.message.variables),['#{프라자명}','#{차량번호}','#{차종}','#{입고일}','#{견적금액}','#{출고예정}','#{견적서링크}']);
+ // 고객(프라자) 화면: 견적서 파일 모두 보이고 고객 이름은 내려가지 않는다
+ const two=(await send(base('plaza-request-0000002',{files:[0,1].map(i=>({name:'견적서'+i+'.pdf',type:'application/pdf',data:Buffer.from('%PDF-1.4\nplaza '+i).toString('base64')}))}))).value;
+ const view=(await call('/api/customer/sends/'+two.id,{token:token(two)})).value;assert.equal(view.snapshot.kind,'plaza');assert.equal(view.snapshot.files.length,2);assert.equal(view.snapshot.plazaName,'성북프라자');
+ assert.equal((await call('/api/customer/sends/'+two.id+'/file',{token:token(two),query:{id:two.snapshot.files[1].id}})).code,200);
+ assert.equal((await call('/api/customer/sends/'+two.id,{token:'x'.repeat(43)})).code,404);
+ // 검증
+ for(const [k,patch] of [['a',{plazaName:''}],['b',{plazaName:'a#{b}'}],['c',{amount:'0'}],['d',{amount:'12.5'}],['e',{expectedDeliveryRange:'',expectedDeliveryDate:''}],['f',{files:[]}],['g',{phone:'123'}]])assert.equal((await send(base('plaza-bad-0000000'+k,patch))).code,400,'plaza bad '+k);
+ assert.equal((await call('/api/staff/sends',{method:'POST',token:'staff',body:base('plaza-staff-000000001')})).code,403);
+ // 실제 발송은 템플릿 id 등록 전에는 서버가 막는다(솔라피로 나가지 않음)
+ let dispatched=0;const originalFetch=global.fetch;global.fetch=async(url,o)=>{if(String(url).includes('api.solapi.com'))dispatched++;return originalFetch(url,o);};
+ try{const live=await send(base('plaza-live-00000000001',{mode:'live'}));assert.equal(live.code,409);assert.equal(dispatched,0);assert.equal((await send({mode:'live',admissionId:'admission-a',resendOf:row.id,requestKey:'plaza-resend-live-0001',kind:'plaza'})).code,409);}finally{global.fetch=originalFetch;}
+ assert.throws(()=>solapi.payload({mode:'live',kind:'plaza',id:'x',snapshot:row.snapshot,message:row.message},'0212345678'),/Unregistered template/);
+ // 테스트 재발송은 같은 문구
+ const again=(await send({admissionId:'admission-a',resendOf:row.id,requestKey:'plaza-resend-000000001',scenario:'delivered',kind:'plaza'})).value;assert.equal(again.kind,'plaza');assert.equal(again.message.text,row.message.text);assert.notEqual(again.id,row.id);
 });

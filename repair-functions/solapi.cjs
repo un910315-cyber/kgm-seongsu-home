@@ -5,7 +5,7 @@ function state(code){code=String(code);if(code==='4000')return 'delivered';if(['
 function payload(row,from){
  if(row.mode!=='live')throw Error('Test records cannot be dispatched');
  if(!/^0\d{8,10}$/.test(from))throw Error('Registered sender required');
- const template=messages.templateFor(row.kind);if(row.message.templateId!==template.id)throw Error('Unregistered template');
+ const template=messages.templateFor(row.kind);if(!template.id||row.message.templateId!==template.id)throw Error('Unregistered template');
  const customFields={kgmSendId:row.id},sms={to:row.snapshot.vehicle.phone,from,type:'LMS',text:row.message.sms,customFields};
  return {messages:[{to:row.snapshot.vehicle.phone,from,type:'ATA',text:row.message.text,customFields,kakaoOptions:{pfId:template.pfId,templateId:template.id,disableSms:true,variables:row.message.variables},...(row.message.sms?{replacements:[sms]}:{})}],allowDuplicates:false,showMessageList:true};
 }
