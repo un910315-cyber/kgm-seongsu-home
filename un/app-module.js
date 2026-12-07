@@ -2311,7 +2311,7 @@
       recentTbody.innerHTML = recent.length ? recent.map(r => `
         <tr>
           <td>${fmt(r.inDate)}</td>
-          <td><span class="car-num" tabindex="0" role="button" onclick="openDetailModal('${esc(r.id)}')" style="cursor:pointer;" title="클릭하여 상세보기">${esc(r.carNum)}</span>${blacklistTag(r.carNum)}</td>
+          <td><span class="car-num" tabindex="0" role="button" onclick="openDetailModal('${esc(r.id)}')" style="cursor:pointer;" title="클릭하여 상세보기">${esc(r.carNum)}</span>${blacklistTag(r.carNum)}${srcTag(r)}</td>
           <td>${esc(r.carModel)||'-'}</td>
           <td>${statusQuickCell(r.id, r.status)}</td>
         </tr>`).join('') : `<tr><td colspan="4" class="empty" style="padding:22px">최근 입고 차량이 없습니다</td></tr>`;
@@ -2329,7 +2329,7 @@
     const pg = _paginate('dashboard', show, dq + '|' + dLoc + '|' + dSt);
     tbody.innerHTML = pg.pageData.map(r => `
       <tr class="${r.carType === '현대해상' ? 'hyundai-partner-row' : ''}">
-        <td><span class="car-num" tabindex="0" role="button" onclick="openDetailModal('${esc(r.id)}')" style="cursor:pointer;" title="클릭하여 상세보기"> ${esc(r.carNum)}</span>${r.carType === '현대해상' ? '<span class="hyundai-partner-badge">현대해상</span>' : ''}${blacklistTag(r.carNum)}</td>
+        <td><span class="car-num" tabindex="0" role="button" onclick="openDetailModal('${esc(r.id)}')" style="cursor:pointer;" title="클릭하여 상세보기"> ${esc(r.carNum)}</span>${r.carType === '현대해상' ? '<span class="hyundai-partner-badge">현대해상</span>' : ''}${blacklistTag(r.carNum)}${srcTag(r)}</td>
         <td>${esc(r.carModel)||'-'}</td>
         <td>${phoneCell(r.phone)}</td>
         <td>${locationQuickCell(r.id, r.location, r.status)}</td>
@@ -2624,6 +2624,9 @@
   };
 
   // 검색어가 렌트카 업체명과 맞은 줄에만, 렌트카 열이 없는 목록에서 업체명을 보여 준다
+  function srcTag(r) {
+    return r && r.sourceShop ? '<span class="src-shop-tag" title="입고처(보낸 곳)">' + esc(r.sourceShop) + '</span>' : '';
+  }
   function rentMatchTag(rent, q) {
     q = (q||'').trim();
     if (!q || !rent || !String(rent).toLowerCase().includes(q)) return '';
@@ -2636,7 +2639,7 @@
     const q = (document.getElementById('searchInput')?.value||'').toLowerCase();
     const fs = document.getElementById('filterStatus')?.value||'';
     let data = getList().filter(r => {
-      const m = !q || (r.carNum||'').toLowerCase().includes(q) || (r.name||'').toLowerCase().includes(q) || (r.phone||'').includes(q) || (r.rent||'').toLowerCase().includes(q);
+      const m = !q || (r.carNum||'').toLowerCase().includes(q) || (r.name||'').toLowerCase().includes(q) || (r.phone||'').includes(q) || (r.rent||'').toLowerCase().includes(q) || (r.sourceShop||'').toLowerCase().includes(q);
       return m && (!fs || r.status===fs);
     }).sort(sortByInDateNewestRegistered);
     _setExcelRows('list', data, q, 'listExcelBtn');
@@ -2648,7 +2651,7 @@
     const pg = _paginate('list', data, q + '|' + fs);
     tbody.innerHTML = pg.pageData.map(r => `
       <tr class="${r.carType === '현대해상' ? 'hyundai-partner-row' : ''}">
-        <td><span class="car-num" tabindex="0" role="button" onclick="openDetailModal('${esc(r.id)}')" style="cursor:pointer;" title="클릭하여 상세보기">${esc(r.carNum)}</span>${r.carType === '현대해상' ? '<span class="hyundai-partner-badge">현대해상</span>' : ''}${blacklistTag(r.carNum)}</td>
+        <td><span class="car-num" tabindex="0" role="button" onclick="openDetailModal('${esc(r.id)}')" style="cursor:pointer;" title="클릭하여 상세보기">${esc(r.carNum)}</span>${r.carType === '현대해상' ? '<span class="hyundai-partner-badge">현대해상</span>' : ''}${blacklistTag(r.carNum)}${srcTag(r)}</td>
         <td>${esc(r.carModel)||'-'}${rentMatchTag(r.rent, q)}</td>
         <td>${phoneCell(r.phone)}</td>
         <td>${locationBadge(r.location, r.status)}</td>
@@ -2690,7 +2693,7 @@
     const pg = _paginate('out', data, q + '|' + month);
     tbody.innerHTML = pg.pageData.map(r => `
       <tr>
-        <td><span class="car-num" tabindex="0" role="button" onclick="openDetailModal('${esc(r.id)}')" style="cursor:pointer;" title="클릭하여 상세보기"> ${esc(r.carNum)}</span>${blacklistTag(r.carNum)}</td>
+        <td><span class="car-num" tabindex="0" role="button" onclick="openDetailModal('${esc(r.id)}')" style="cursor:pointer;" title="클릭하여 상세보기"> ${esc(r.carNum)}</span>${blacklistTag(r.carNum)}${srcTag(r)}</td>
         <td>${esc(r.carModel)||'-'}${rentMatchTag(r.rent, q)}</td>
         <td>${phoneCell(r.phone)}</td>
         <td>${insBadge(r.insDaemul,'대물')}</td>
@@ -2719,7 +2722,7 @@
     empty.style.display='none';
     tbody.innerHTML = data.map(r => `
       <tr class="${r.carType === '현대해상' ? 'hyundai-partner-row' : ''}">
-        <td><span class="car-num" tabindex="0" role="button" onclick="openDetailModal('${esc(r.id)}')" style="cursor:pointer;" title="클릭하여 상세보기"> ${esc(r.carNum)}</span>${r.carType === '현대해상' ? '<span class="hyundai-partner-badge">현대해상</span>' : ''}${blacklistTag(r.carNum)}</td>
+        <td><span class="car-num" tabindex="0" role="button" onclick="openDetailModal('${esc(r.id)}')" style="cursor:pointer;" title="클릭하여 상세보기"> ${esc(r.carNum)}</span>${r.carType === '현대해상' ? '<span class="hyundai-partner-badge">현대해상</span>' : ''}${blacklistTag(r.carNum)}${srcTag(r)}</td>
         <td>${esc(r.carModel)||'-'}</td>
         <td>${phoneCell(r.phone)}</td>
         <td>${locationQuickCell(r.id, r.location, r.status)}</td>
@@ -2741,6 +2744,10 @@
 
   window.renderComplete = renderComplete;
   // ---- MODAL ----
+  window._pickSourceShop = function(v) {
+    var i = document.getElementById('f-source-shop');
+    i.value = (i.value.trim() === v) ? '' : v;
+  };
   window.openModal = function() { _openModal(null); };
   window._openModal = function(id) {
     if(!window._requireRole('admin','staff','viewer'))return;
@@ -2760,6 +2767,7 @@
       document.getElementById('f-ins-daemul').value = r.insDaemul||'';
       document.getElementById('f-ins-jacha').value = r.insJacha||'';
       document.getElementById('f-carmodel').value = r.carModel||'';
+      document.getElementById('f-source-shop').value = r.sourceShop||'';
       document.getElementById('f-daemul-receipt').value = r.daemulReceipt||'';
       document.getElementById('f-daemul-manager').value = r.daemulManager||'';
       document.getElementById('f-jacha-receipt').value = r.jachaReceipt||'';
@@ -2768,7 +2776,7 @@
       document.querySelectorAll('input[name="carType"]').forEach(el => { el.checked = el.value === (r.carType||''); });
       document.getElementById('f-memo').value = r.memo||'';
     } else {
-      ['f-carnum','f-phone','f-outdate','f-repair','f-cost','f-km','f-rent','f-ins-daemul','f-ins-jacha','f-memo','f-carmodel','f-daemul-receipt','f-daemul-manager','f-jacha-receipt','f-jacha-manager'].forEach(id=>document.getElementById(id).value='');
+      ['f-carnum','f-phone','f-outdate','f-repair','f-cost','f-km','f-rent','f-ins-daemul','f-ins-jacha','f-memo','f-carmodel','f-source-shop','f-daemul-receipt','f-daemul-manager','f-jacha-receipt','f-jacha-manager'].forEach(id=>document.getElementById(id).value='');
       document.querySelectorAll('input[name="location"]').forEach(el => el.checked = false);
       document.querySelectorAll('input[name="carType"]').forEach(el => el.checked = false);
       document.getElementById('f-status').value = '입고';
@@ -2838,6 +2846,7 @@
       insDaemul: document.getElementById('f-ins-daemul').value.trim(),
       insJacha: document.getElementById('f-ins-jacha').value.trim(),
       carModel: document.getElementById('f-carmodel').value.trim(),
+      sourceShop: document.getElementById('f-source-shop').value.trim(),
       daemulReceipt: document.getElementById('f-daemul-receipt').value.trim(),
       daemulManager: document.getElementById('f-daemul-manager').value.trim(),
       jachaReceipt: document.getElementById('f-jacha-receipt').value.trim(),
@@ -3414,6 +3423,7 @@
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;">
         ${detailRow(' 차종', esc(r.carModel)||'-')}
+        ${detailRow(' 입고처', esc(r.sourceShop)||'-')}
         ${detailRow(' 연락처', esc(r.phone)||'-')}
         ${detailRow(' 입고일', esc(r.inDate)||'-')}
         ${detailRow(' 출고(예정)일', esc(r.outDate)||'-')}

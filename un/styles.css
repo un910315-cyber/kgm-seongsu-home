@@ -5051,3 +5051,7 @@ body :is(#dashboard-tbody,#list-tbody,#complete-tbody) tr.hyundai-partner-row > 
 body :is(#dashboard-tbody,#list-tbody,#complete-tbody) .hyundai-partner-badge { display:block;width:max-content;margin-top:5px;padding:3px 8px;border-radius:5px;background:#f59e0b;color:#172033;font-size:11px;font-weight:800;line-height:1.4;white-space:nowrap; }
 
 .badge-total-loss { background:rgba(239,68,68,.16);color:#f87171;border:1px solid #ef4444;font-weight:800; }
+
+/* 입고처(다른 KGM 센터에서 보낸 차량) 꼬리표 */
+.src-shop-tag { display:block; width:max-content; margin-top:5px; padding:2px 8px; border-radius:5px; background:rgba(59,130,246,.14); color:#2563eb; font-size:11px; font-weight:700; line-height:1.4; white-space:nowrap; }
+body.ui-dark .src-shop-tag { background:rgba(96,165,250,.18); color:#93c5fd; }
