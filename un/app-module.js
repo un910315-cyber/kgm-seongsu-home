@@ -2635,6 +2635,7 @@
   // ---- LIST ----
   function renderList() {
     const trashBtn=document.getElementById('recordTrashBtn');if(trashBtn)trashBtn.style.display=window._userRole==='admin'?'':'none';
+    const shopSel=document.getElementById('filterSourceShop');if(shopSel){shopSel.style.display=window._userRole==='admin'?'':'none';if(window._userRole!=='admin')shopSel.value='';}
     const q = (document.getElementById('searchInput')?.value||'').toLowerCase();
     const fs = document.getElementById('filterStatus')?.value||'';
     const shop = document.getElementById('filterSourceShop')?.value||'';
