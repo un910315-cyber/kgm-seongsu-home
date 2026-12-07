@@ -2637,9 +2637,10 @@
     const trashBtn=document.getElementById('recordTrashBtn');if(trashBtn)trashBtn.style.display=window._userRole==='admin'?'':'none';
     const q = (document.getElementById('searchInput')?.value||'').toLowerCase();
     const fs = document.getElementById('filterStatus')?.value||'';
+    const shop = document.getElementById('filterSourceShop')?.value||'';
     let data = getList().filter(r => {
       const m = !q || (r.carNum||'').toLowerCase().includes(q) || (r.name||'').toLowerCase().includes(q) || (r.phone||'').includes(q) || (r.rent||'').toLowerCase().includes(q) || (r.sourceShop||'').toLowerCase().includes(q);
-      return m && (!fs || r.status===fs);
+      return m && (!fs || r.status===fs) && (!shop || (r.sourceShop||'').trim()===shop);
     }).sort(sortByInDateNewestRegistered);
     _setExcelRows('list', data, q, 'listExcelBtn');
 
@@ -2647,7 +2648,7 @@
     const empty = document.getElementById('list-empty');
     if (!data.length) { tbody.innerHTML=''; empty.style.display='block'; _renderPager('list-pager','list',1,1,0,'renderList'); return; }
     empty.style.display='none';
-    const pg = _paginate('list', data, q + '|' + fs);
+    const pg = _paginate('list', data, q + '|' + fs + '|' + shop);
     tbody.innerHTML = pg.pageData.map(r => `
       <tr class="${r.carType === '현대해상' ? 'hyundai-partner-row' : ''}">
         <td><span class="car-num" tabindex="0" role="button" onclick="openDetailModal('${esc(r.id)}')" style="cursor:pointer;" title="클릭하여 상세보기">${esc(r.carNum)}</span>${r.carType === '현대해상' ? '<span class="hyundai-partner-badge">현대해상</span>' : ''}${blacklistTag(r.carNum)}${srcTag(r)}</td>

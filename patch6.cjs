@@ -1,0 +1,10 @@
+const fs=require('fs');
+function patch(f,fn){let s=fs.readFileSync(f,'utf8');const crlf=s.includes('\r\n');if(crlf)s=s.split('\r\n').join('\n');const o=s;s=fn(s);if(s===o)throw Error('nochange '+f);if(crlf)s=s.split('\n').join('\r\n');fs.writeFileSync(f,s);console.log('patched',f);}
+function rep(s,a,b){const n=s.split(a).length-1;if(n!==1)throw Error('count '+n+' '+a.slice(0,60));return s.split(a).join(b);}
+patch('index.html',s=>rep(s,'        <option value="출고">출고</option>\n      </select>\n      <button class="btn btn-primary" onclick="openModal()">+ 차량 등록</button>',
+'        <option value="출고">출고</option>\n      </select>\n      <select class="filter-select" id="filterSourceShop" onchange="renderList()" title="다른 KGM 센터에서 입고된 차량만 보기">\n        <option value="">전체 입고처</option>\n        <option value="KGM 성북프라자">성북프라자</option>\n        <option value="KGM 중랑프라자">중랑프라자</option>\n        <option value="KGM 노원프라자">노원프라자</option>\n      </select>\n      <button class="btn btn-primary" onclick="openModal()">+ 차량 등록</button>'));
+patch('app-module.js',s=>{
+ s=rep(s,"    const fs = document.getElementById('filterStatus')?.value||'';\n    let data = getList().filter(r => {\n      const m = !q || (r.carNum||'').toLowerCase().includes(q) || (r.name||'').toLowerCase().includes(q) || (r.phone||'').includes(q) || (r.rent||'').toLowerCase().includes(q) || (r.sourceShop||'').toLowerCase().includes(q);\n      return m && (!fs || r.status===fs);",
+ "    const fs = document.getElementById('filterStatus')?.value||'';\n    const shop = document.getElementById('filterSourceShop')?.value||'';\n    let data = getList().filter(r => {\n      const m = !q || (r.carNum||'').toLowerCase().includes(q) || (r.name||'').toLowerCase().includes(q) || (r.phone||'').includes(q) || (r.rent||'').toLowerCase().includes(q) || (r.sourceShop||'').toLowerCase().includes(q);\n      return m && (!fs || r.status===fs) && (!shop || (r.sourceShop||'').trim()===shop);");
+ return rep(s,"const pg = _paginate('list', data, q + '|' + fs);","const pg = _paginate('list', data, q + '|' + fs + '|' + shop);");
+});
