@@ -35,6 +35,7 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://loc
  await page.route('**/mock/api/staff/**',async route=>{
   const endpoint=new URL(route.request().url()).pathname.split('/').pop();
   if(endpoint==='config')return route.fulfill({json:{mode:'live',liveEnabled:true}});
+  if(endpoint==='plaza-contacts')return route.fulfill({json:{'성북프라자':'','중랑프라자':'','노원프라자':''}});
   if(endpoint==='manuals')return route.fulfill({json:[{id:'standard',title:'기본 안내',body:'저장된 기본 안내문'}]});
   if(endpoint==='sends'&&route.request().method()==='POST'){
    sentPayloads.push(route.request().postDataJSON());
