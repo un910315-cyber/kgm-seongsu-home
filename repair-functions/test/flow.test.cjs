@@ -288,6 +288,11 @@ test('release and delay notices: approved templates, no link/fallback, validatio
 });
 test('plaza notice: own template draft, estimate link with files, no customer confirm, validation, live dispatch locked until template id is registered',async()=>{
  const m=require('../message.cjs'),solapi=require('../solapi.cjs'),send=body=>call('/api/staff/sends',{method:'POST',body});
+ assert.equal((await call('/api/staff/plaza-contacts',{method:'PUT',token:'staff',body:{name:'성북프라자',phone:'010-1234-5678'}})).code,403);
+ assert.equal((await call('/api/staff/plaza-contacts',{method:'PUT',body:{name:'다른곳',phone:'010-1234-5678'}})).code,400);
+ assert.equal((await call('/api/staff/plaza-contacts',{method:'PUT',body:{name:'성북프라자',phone:'123'}})).code,400);
+ const saved=await call('/api/staff/plaza-contacts',{method:'PUT',body:{name:'성북프라자',phone:'010-1234-5678'}});assert.equal(saved.code,200);assert.equal(saved.value['성북프라자'],'01012345678');assert.equal(saved.value['중랑프라자'],'');
+ assert.equal((await call('/api/staff/plaza-contacts')).value['성북프라자'],'01012345678');
  const base=(key,extra={})=>payload(key,{kind:'plaza',plazaName:'성북프라자',amount:'1320000',phone:'010-9999-8888',expectedDeliveryDate:'',expectedDeliveryRange:'1~2주',...extra});
  const row=(await send(base('plaza-request-0000001'))).value;
  assert.equal(row.kind,'plaza');assert.equal(row.snapshot.plazaName,'성북프라자');assert.equal(row.snapshot.amount,1320000);assert.equal(row.snapshot.expectedDeliveryRange,'1~2주');assert.equal(row.snapshot.vehicle.phone,'01099998888');assert.equal(row.snapshot.notice,'');
