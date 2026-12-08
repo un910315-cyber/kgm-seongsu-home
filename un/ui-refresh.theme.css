@@ -144,7 +144,8 @@
   html body.ui-next :is(#page-list,#page-status,#page-complete,#page-out) tbody tr:hover { background: #f6f9ff !important; }
   html body.ui-next :is(#page-list,#page-status,#page-complete,#page-out) tbody tr:last-child td { border-bottom: 0 !important; }
   html body.ui-next .page .car-num { color: var(--ui-ink) !important; font-weight: 800 !important; }
-  html body.ui-next .table-wrap { overflow: hidden; }
+  /* v242: overflow:hidden이 휴대폰에서 표 옆으로 밀기를 막았음 → 가로만 스크롤 */
+  html body.ui-next .table-wrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
   html body.ui-next .page .section-header { padding: 14px 16px !important; }
 
   /* 차트 선·면: 보라 → 파랑 (SVG 속성 선택자) */
