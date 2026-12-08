@@ -10,6 +10,7 @@
 #page-carboard [data-loc="도장대기중"]{--cb-loc:var(--loc-paint-wait,#e6b54f)}
 #page-carboard [data-loc="조립대기중"]{--cb-loc:var(--loc-asm-wait,#44c5c0)}
 #page-carboard [data-loc="조립중"]{--cb-loc:var(--loc-asm,#a7cf55)}
+#page-carboard [data-loc="4층"]{--cb-loc:var(--loc-4f,#c9a27e)}
 #page-carboard [data-loc="5층"]{--cb-loc:var(--loc-5f,#72a8ec)}
 #page-carboard [data-loc="지하"]{--cb-loc:var(--loc-b1,#a3afc0)}
 #page-carboard [data-loc=""]{--cb-loc:#8a8f98}

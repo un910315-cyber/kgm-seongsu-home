@@ -8,7 +8,7 @@
 // 배포 직후 이 페이지를 맡은 서비스워커가 옛 버전이면, 새 서비스워커로 바뀐 뒤 한 번만 새로고침한다.
 // (옛 서비스워커가 저장해 둔 옛 JS와 새 HTML이 섞이는 것을 막음. 버전당 한 번, 로그인 전 시점)
 (function(){
-  var PAGE_VERSION = 'v240-2026-12-07';
+  var PAGE_VERSION = 'v241-2026-12-08';
   if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
   var key = 'kgm-sw-reloaded-' + PAGE_VERSION;
   try { if (sessionStorage.getItem(key)) return; } catch (e) { return; }
@@ -37,20 +37,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=v240-2026-12-07">
-<link rel="stylesheet" href="ops-calendar.css?v=v240-2026-12-07">
-<script defer src="app-ops-calendar.js?v=v240-2026-12-07"></script>
-<link rel="stylesheet" href="design-refresh.css?v=v240-2026-12-07" media="screen">
-<link rel="stylesheet" href="labor-search.css?v=v240-2026-12-07" media="screen">
-<link rel="stylesheet" href="biz-lookup.css?v=v240-2026-12-07" media="screen">
-<link rel="stylesheet" href="carboard.css?v=v240-2026-12-07" media="screen">
-<link rel="stylesheet" href="car-progress.css?v=v240-2026-12-07" media="screen">
-<link rel="stylesheet" href="sidebar-refresh.css?v=v240-2026-12-07" media="screen">
+<link rel="stylesheet" href="styles.css?v=v241-2026-12-08">
+<link rel="stylesheet" href="ops-calendar.css?v=v241-2026-12-08">
+<script defer src="app-ops-calendar.js?v=v241-2026-12-08"></script>
+<link rel="stylesheet" href="design-refresh.css?v=v241-2026-12-08" media="screen">
+<link rel="stylesheet" href="labor-search.css?v=v241-2026-12-08" media="screen">
+<link rel="stylesheet" href="biz-lookup.css?v=v241-2026-12-08" media="screen">
+<link rel="stylesheet" href="carboard.css?v=v241-2026-12-08" media="screen">
+<link rel="stylesheet" href="car-progress.css?v=v241-2026-12-08" media="screen">
+<link rel="stylesheet" href="sidebar-refresh.css?v=v241-2026-12-08" media="screen">
 <style>body:not(.repair-guide-enabled) [data-repair-entry]{display:none!important}#repairGuideFrame{width:100%;min-height:750px;border:0;display:block;background:#f2f4f7}#page-repairguide .main{padding:16px}</style>
 <style>/* 로그인 하단 문구: 카드(backdrop-filter) 안에서는 fixed가 카드 기준이 되어 버튼과 겹치므로 카드 맨 아래에 둔다 */#loginScreen .login-foot{position:static!important;transform:none!important;justify-content:center;flex-wrap:wrap;gap:8px!important;margin-top:28px;white-space:nowrap}@media (max-width:480px){#loginScreen .login-foot>span:nth-child(4){display:none}#loginScreen .login-foot>span:nth-child(5){flex-basis:100%;text-align:center}}</style>
-<script src="repair-guide-config.js?v=v240-2026-12-07"></script>
-<script defer src="app-repair-guide.js?v=v240-2026-12-07"></script>
-<link rel="stylesheet" href="ui-refresh.theme.css?v=v240-2026-12-07" media="screen">
+<script src="repair-guide-config.js?v=v241-2026-12-08"></script>
+<script defer src="app-repair-guide.js?v=v241-2026-12-08"></script>
+<link rel="stylesheet" href="ui-refresh.theme.css?v=v241-2026-12-08" media="screen">
 </head>
 <body>
 <script>(function(){var b=document.body;b.classList.add('ui-next');try{if(localStorage.getItem('kgmTheme')==='dark')b.classList.add('ui-dark');}catch(e){}})();</script>
@@ -320,6 +320,7 @@
           <option value="도장대기중">도장대기중</option>
           <option value="조립대기중">조립대기중</option>
           <option value="조립중">조립중</option>
+          <option value="4층">4층</option>
           <option value="5층">5층</option>
           <option value="지하">지하</option>
         </select>
@@ -817,6 +818,7 @@
             <label class="loc-btn"><input type="radio" name="location" value="도장대기중"><span>도장대기중</span></label>
             <label class="loc-btn"><input type="radio" name="location" value="조립대기중"><span>조립대기중</span></label>
             <label class="loc-btn"><input type="radio" name="location" value="조립중"><span>조립중</span></label>
+            <label class="loc-btn"><input type="radio" name="location" value="4층"><span>4층</span></label>
             <label class="loc-btn"><input type="radio" name="location" value="5층"><span>5층</span></label>
             <label class="loc-btn"><input type="radio" name="location" value="지하"><span>지하</span></label>
           </div>
@@ -972,6 +974,7 @@
         <button class="loc-pick-btn" data-val="도장대기중" onclick="saveLocation('도장대기중')" style="padding:14px 0;border-radius:10px;border:2px solid #fbbf2433;background:#fbbf2415;color:#fbbf24;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.15s;line-height:1.3;">도장<br>대기중</button>
         <button class="loc-pick-btn" data-val="조립대기중" onclick="saveLocation('조립대기중')" style="padding:14px 0;border-radius:10px;border:2px solid #2dd4bf33;background:#2dd4bf15;color:#2dd4bf;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.15s;line-height:1.3;">조립<br>대기중</button>
         <button class="loc-pick-btn" data-val="조립중" onclick="saveLocation('조립중')" style="padding:14px 0;border-radius:10px;border:2px solid #84cc1633;background:#84cc1615;color:#84cc16;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.15s;">조립중</button>
+        <button class="loc-pick-btn" data-val="4층" onclick="saveLocation('4층')" style="padding:14px 0;border-radius:10px;border:2px solid #c9a27e33;background:#c9a27e15;color:#c9a27e;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.15s;">4층</button>
         <button class="loc-pick-btn" data-val="5층" onclick="saveLocation('5층')" style="padding:14px 0;border-radius:10px;border:2px solid #60a5fa33;background:#60a5fa15;color:#60a5fa;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.15s;">5층</button>
         <button class="loc-pick-btn" data-val="지하" onclick="saveLocation('지하')" style="padding:14px 0;border-radius:10px;border:2px solid #94a3b833;background:#94a3b815;color:#94a3b8;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.15s;">지하</button>
       </div>
@@ -1063,11 +1066,11 @@
 </div>
 
 <!-- FIREBASE SDK -->
-<script src="app-safety.js?v=v240-2026-12-07"></script>
-<script src="leave-calculation.js?v=v240-2026-12-07"></script>
-<script type="module" src="app-module.js?v=v240-2026-12-07"></script>
+<script src="app-safety.js?v=v241-2026-12-08"></script>
+<script src="leave-calculation.js?v=v241-2026-12-08"></script>
+<script type="module" src="app-module.js?v=v241-2026-12-08"></script>
 
-<script defer src="app-pages.js?v=v240-2026-12-07"></script>
+<script defer src="app-pages.js?v=v241-2026-12-08"></script>
 
 <!-- XLSX + JSZip: 보험 미결 탭 첫 진입 시 지연 로드 -->
 <script>
@@ -1087,7 +1090,7 @@
   };
 })();
 </script>
-<script defer src="app-insurance.js?v=v240-2026-12-07"></script>
+<script defer src="app-insurance.js?v=v241-2026-12-08"></script>
 
 
 <section id="page-bizlookup" class="page"><div class="main">
@@ -2621,14 +2624,14 @@
   </div>
 </div>
 
-<script src="work-codes-data.js?v=v240-2026-12-07"></script>
-<script defer src="app-maintenance.js?v=v240-2026-12-07"></script>
-<script defer src="app-features.js?v=v240-2026-12-07"></script>
-<script defer src="app-workcodes-ui.js?v=v240-2026-12-07"></script>
-<script defer src="app-labor-search.js?v=v240-2026-12-07"></script>
-<script defer src="app-biz-lookup.js?v=v240-2026-12-07"></script>
-<script defer src="app-carboard.js?v=v240-2026-12-07"></script>
-<script defer src="app-car-progress.js?v=v240-2026-12-07"></script>
-<script src="theme-switch.js?v=v240-2026-12-07"></script>
+<script src="work-codes-data.js?v=v241-2026-12-08"></script>
+<script defer src="app-maintenance.js?v=v241-2026-12-08"></script>
+<script defer src="app-features.js?v=v241-2026-12-08"></script>
+<script defer src="app-workcodes-ui.js?v=v241-2026-12-08"></script>
+<script defer src="app-labor-search.js?v=v241-2026-12-08"></script>
+<script defer src="app-biz-lookup.js?v=v241-2026-12-08"></script>
+<script defer src="app-carboard.js?v=v241-2026-12-08"></script>
+<script defer src="app-car-progress.js?v=v241-2026-12-08"></script>
+<script src="theme-switch.js?v=v241-2026-12-08"></script>
 </body>
 </html>

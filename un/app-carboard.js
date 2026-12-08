@@ -6,6 +6,7 @@
  // 위 → 아래 층 순서. 색은 design-refresh.css의 --loc-* 토큰을 data-loc로 연결한다.
  const LOCS=[
   {loc:'5층',floor:'5층'},
+  {loc:'4층',floor:'4층'},
   {loc:'도장',floor:'3층'},
   {loc:'판금',floor:'2층',note:'조립중 포함'},
   {loc:'1층',floor:'',note:'정비 포함'},
@@ -14,7 +15,7 @@
  ];
  // 실제 위치 → 현황판 구역. 조립중은 판금, 정비는 1층, 도장·조립 대기중은 위치 없음으로 묶어 본다(저장된 위치는 그대로).
  const GROUP_OF={'조립중':'판금','정비':'1층','도장대기중':'','조립대기중':''};
- const KNOWN=['5층','도장','판금','1층','지하'];
+ const KNOWN=['5층','4층','도장','판금','1층','지하'];
  const STATUSES=['입고','수리대기','수리중','금일 출고예정','수리완료'];
  let locFilter='',statusFilter='';
  const locOf=r=>{const l=(r.location||'').trim();if(l in GROUP_OF)return GROUP_OF[l];return KNOWN.includes(l)?l:'';};

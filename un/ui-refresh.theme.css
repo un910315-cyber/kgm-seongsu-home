@@ -26,7 +26,7 @@
     /* 위치 색: 같은 색상 계열, 흰 바탕용으로 진하게 */
     --loc-1f: #7c5ce0; --loc-panel: #d6447f; --loc-paint: #d9731c; --loc-mech: #139a6c;
     --loc-paint-wait: #b98a00; --loc-asm-wait: #0f9c99; --loc-asm: #6b9a12;
-    --loc-5f: #2f7bd8; --loc-b1: #738094;
+    --loc-4f: #9a6b3f; --loc-5f: #2f7bd8; --loc-b1: #738094;
     --c-kgm: #1f6feb; --c-dom: #7c5ce0; --c-for: #139a6c; --c-hy: #d9731c;
     background: var(--ui-bg) !important;
     color: var(--ui-ink) !important;
@@ -172,7 +172,7 @@
   html body.ui-next :is(.ops-location:not(.empty), .loc-badge, .loc-pick-btn) {
     color: var(--loc) !important; background: color-mix(in srgb, var(--loc) 10%, #fff) !important; border: 1px solid transparent !important;
   }
-  html body.ui-next :is(.ops-location, .loc-badge, .loc-pick-btn):is([data-loc="1층"], [data-loc="5층"], [data-loc="지하"]) {
+  html body.ui-next :is(.ops-location, .loc-badge, .loc-pick-btn):is([data-loc="1층"], [data-loc="4층"], [data-loc="5층"], [data-loc="지하"]) {
     background: color-mix(in srgb, var(--loc) 7%, #fff) !important;
   }
   html body.ui-next :is(.ops-location, .loc-badge):is([data-loc="도장대기중"], [data-loc="조립대기중"]) {
@@ -278,7 +278,7 @@
   /* 칩: 바탕을 한 단계 진하게 */
   html body.ui-next .ops-status { background: color-mix(in srgb, var(--st) 17%, #fff) !important; }
   html body.ui-next :is(.ops-location:not(.empty), .loc-badge, .loc-pick-btn) { background: color-mix(in srgb, var(--loc) 17%, #fff) !important; }
-  html body.ui-next :is(.ops-location, .loc-badge, .loc-pick-btn):is([data-loc="1층"], [data-loc="5층"], [data-loc="지하"]) { background: color-mix(in srgb, var(--loc) 13%, #fff) !important; }
+  html body.ui-next :is(.ops-location, .loc-badge, .loc-pick-btn):is([data-loc="1층"], [data-loc="4층"], [data-loc="5층"], [data-loc="지하"]) { background: color-mix(in srgb, var(--loc) 13%, #fff) !important; }
   html body.ui-next .page .main::before, html body.ui-next .section-title { color: #2c2566 !important; }
 }
 
@@ -375,7 +375,7 @@
     --ui-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .40);
     --surface: #171e29; --surface2: #1d2633; --surface-nested: #1d2633; --border: #303b4b; --text: #f2f5fa; --text-body: #dce3ed; --text-dim: #a1adbe;
     --st-in: #a1adbe; --st-wait: #e0a43a; --st-work: #6aa2ff; --st-done: #3ccf97; --st-out: #8a97ab;
-    --loc-1f: #a493ff; --loc-panel: #f06aa6; --loc-paint: #f2a05a; --loc-mech: #3ccf97; --loc-paint-wait: #e0b73a; --loc-asm-wait: #3fd3cf; --loc-asm: #a3d44a; --loc-5f: #6aa2ff; --loc-b1: #98a2b8;
+    --loc-1f: #a493ff; --loc-panel: #f06aa6; --loc-paint: #f2a05a; --loc-mech: #3ccf97; --loc-paint-wait: #e0b73a; --loc-asm-wait: #3fd3cf; --loc-asm: #a3d44a; --loc-4f: #d2ab84; --loc-5f: #6aa2ff; --loc-b1: #98a2b8;
     color: var(--ui-ink) !important;
   }
   html body.ui-next.ui-dark, html body.ui-next.ui-dark:has(.page.active), html body.ui-next.ui-dark[data-page] { background: #10151e !important; }
@@ -447,7 +447,7 @@
   html body.ui-next.ui-dark .ops-status { color: color-mix(in srgb, var(--st) 60%, #fff) !important; background: color-mix(in srgb, var(--st) 22%, #171e29) !important; }
   html body.ui-next.ui-dark .ops-status::before { background: var(--st) !important; }
   html body.ui-next.ui-dark :is(.ops-location:not(.empty), .loc-badge, .loc-pick-btn) { color: color-mix(in srgb, var(--loc) 60%, #fff) !important; background: color-mix(in srgb, var(--loc) 22%, #171e29) !important; }
-  html body.ui-next.ui-dark :is(.ops-location, .loc-badge, .loc-pick-btn):is([data-loc="1층"], [data-loc="5층"], [data-loc="지하"]) { background: color-mix(in srgb, var(--loc) 18%, #171e29) !important; }
+  html body.ui-next.ui-dark :is(.ops-location, .loc-badge, .loc-pick-btn):is([data-loc="1층"], [data-loc="4층"], [data-loc="5층"], [data-loc="지하"]) { background: color-mix(in srgb, var(--loc) 18%, #171e29) !important; }
   html body.ui-next.ui-dark :is(.ops-status.status-금일출고예정) { background: var(--st-today) !important; color: #06281c !important; }
   html body.ui-next.ui-dark :is(.ops-status.status-금일출고예정)::before { background: #06281c !important; }
 }

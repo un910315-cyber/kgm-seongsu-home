@@ -1987,7 +1987,7 @@
   function locationBadge(loc, status) {
     if (!loc) return '-';
     if (status === '출고' || status === '미수리 출고') return '-';
-    const colors = { '1층':'#a78bfa', '판금':'#f472b6', '도장':'#fb923c', '정비':'#34d399', '도장대기중':'#fbbf24', '조립대기중':'#2dd4bf', '조립중':'#84cc16', '5층':'#60a5fa', '지하':'#94a3b8' };
+    const colors = { '1층':'#a78bfa', '판금':'#f472b6', '도장':'#fb923c', '정비':'#34d399', '도장대기중':'#fbbf24', '조립대기중':'#2dd4bf', '조립중':'#84cc16', '4층':'#c9a27e', '5층':'#60a5fa', '지하':'#94a3b8' };
     const c = colors[loc]||'#94a3b8';
     return `<span class="loc-badge" data-loc="${esc(loc)}" style="display:inline-block;white-space:nowrap;background:${c}22;color:${c};padding:2px 10px;border-radius:5px;font-size:12px;font-weight:700;border:1px solid ${c}44;">${loc}</span>`;
   }
@@ -2038,7 +2038,7 @@
   const LOC_CHIP_COLORS = {
     '1층': '#a78bfa', '판금': '#f472b6', '도장': '#fb923c', '정비': '#34d399',
     '도장대기중': '#fbbf24', '조립대기중': '#2dd4bf', '조립중': '#84cc16',
-    '5층': '#60a5fa', '지하': '#94a3b8'
+    '4층': '#c9a27e', '5층': '#60a5fa', '지하': '#94a3b8'
   };
   // 상태별 색
   const STATUS_CHIP_COLORS = {
@@ -2412,9 +2412,10 @@
   // ── 건물 모양 위치 분포 (5층 + 도장팀 + 판금팀 + 정비팀 + 지하) ──
   // 실제 location 값들을 5개 층으로 그룹핑
   // 실제 건물 구조: 5층=주차장 / 3층=도장 / 2층=판금 / 1층=정비+마당 / 지하=주차장
-  // (4층 없음. 도장대기중은 주로 5층, 조립*은 2층 기본)
+  // (4층은 2026-12-08 추가. 도장대기중은 주로 5층, 조립*은 2층 기본)
   const FLOOR_MAP = {
     '5층':         { floor: '5층' },
+    '4층':         { floor: '4층' },
     '도장대기중':  { floor: '5층' },
     '도장':        { floor: '3층' },
     '판금':        { floor: '2층' },
@@ -2424,9 +2425,10 @@
     '1층':         { floor: '1층' },
     '지하':        { floor: '지하' },
   };
-  const FLOOR_ORDER = ['5층', '3층', '2층', '1층', '지하'];
+  const FLOOR_ORDER = ['5층', '4층', '3층', '2층', '1층', '지하'];
   const FLOOR_ROLES = {
     '5층':   '주차장',
+    '4층':   '주차장',
     '3층':   '도장',
     '2층':   '판금',
     '1층':   '정비·마당',
@@ -2434,6 +2436,7 @@
   };
   const FLOOR_COLORS = {
     '5층':   '#60a5fa',  // 파랑 (옥상 주차장)
+    '4층':   '#c9a27e',  // 갈색 (4층)
     '3층':   '#fb923c',  // 오렌지 (도장)
     '2층':   '#f472b6',  // 핑크 (판금)
     '1층':   '#34d399',  // 그린 (정비)
@@ -2447,7 +2450,7 @@
     if (!el) return;
 
     // 층별 카운트 + 미지정 위치
-    const floorCounts = { '5층':0, '3층':0, '2층':0, '1층':0, '지하':0 };
+    const floorCounts = { '5층':0, '4층':0, '3층':0, '2층':0, '1층':0, '지하':0 };
     let unmapped = 0;
     activeList.forEach(r => {
       const loc = (r.location || '').trim();
@@ -2552,7 +2555,7 @@
       }).join('');
     }
 
-    const floorCounts = { '5층':0, '3층':0, '2층':0, '1층':0, '지하':0, '미지정':0 };
+    const floorCounts = { '5층':0, '4층':0, '3층':0, '2층':0, '1층':0, '지하':0, '미지정':0 };
     active.forEach(r => {
       const loc = (r.location || '').trim();
       const mapped = FLOOR_MAP[loc];
