@@ -803,3 +803,6 @@ html body.ui-next #tab-maintenance, html body.ui-next .nav-tab[onclick*="'mainte
 @media screen {
   html body.ui-next :is(#page-list, #page-out) .toolbar .search-box { flex: 1 1 320px; min-width: 240px; max-width: 460px; }
 }
+
+/* v242: 휴대폰 연차 관리 표는 글자를 한 줄로 두고 옆으로 밀어서 본다 */
+@media (max-width: 900px) { html body.ui-next #page-leave .table-wrap :is(th, td) { white-space: nowrap; } }
