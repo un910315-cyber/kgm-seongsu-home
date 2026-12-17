@@ -252,6 +252,7 @@ async function synthesize(uid,key,id,text,signal) {
 
 export async function handleVoice(request,env) {
   const url=new URL(request.url);
+  if(url.pathname==="/v1/voice/transcribe")return handleScribe(request,env);
   if (url.protocol!=="https:" || request.headers.get("origin")!==ORIGIN)
     return json({error:"forbidden"},403,headers);
   const status=url.pathname==="/v1/voice/status",health=url.pathname==="/v1/voice/health";
@@ -397,6 +398,137 @@ export async function handleChat(request,env){
   }catch(e){
     if(e instanceof Rejected)return json({error:e.message},e.status);
     if(e?.name==="TimeoutError"||e?.name==="AbortError")return json({error:"timeout"},504);
+    return json({error:"service"},503);
+  }
+}
+
+// Appended to handler.mjs. This endpoint uses the same Google account checks.
+// Keep only timestamps and in-flight user IDs. Never cache audio or transcripts.
+const scribeActive=new Set(),scribeUsage=new Map();
+const SCRIBE_MIN=8000,SCRIBE_MAX=480000; // 16 kHz mono signed LE, 0.25 to 15 seconds
+
+async function scribePCM(req){
+  const size=req.headers.get("content-length");
+  if(!/^application\/octet-stream$/i.test(req.headers.get("content-type")||"") ||
+     req.headers.has("content-encoding") || req.headers.has("content-range") ||
+     (size!==null&&(!/^\d+$/.test(size)||+size<SCRIBE_MIN||+size>SCRIBE_MAX||+size%2)))deny(400,"review");
+  const signal=AbortSignal.any([req.signal,AbortSignal.timeout(12000)]);
+  // Stream through a bounded reader. Neither content length nor the format
+  // asserted by the browser is trusted, including chunked uploads.
+  if(!req.body||signal.aborted)deny(400,"review");
+  const reader=req.body.getReader(),buffer=new Uint8Array(SCRIBE_MAX);
+  const stop=()=>{reader.cancel().catch(()=>{})};
+  signal.addEventListener("abort",stop,{once:true});
+  let n=0;
+  try{
+    while(true){
+      const {done,value}=await reader.read();
+      if(signal.aborted)deny(504,"timeout");
+      if(done)break;
+      if(n+value.length>SCRIBE_MAX){stop();deny(400,"review")}
+      buffer.set(value,n);n+=value.length;
+    }
+  }finally{
+    signal.removeEventListener("abort",stop);
+    reader.releaseLock();
+  }
+  if(n<SCRIBE_MIN||n%2||(size!==null&&n!==+size))deny(400,"review");
+  const pcm=buffer.subarray(0,n);
+  // Headerless PCM cannot prove its sample rate. Reject recognizable encoded
+  // containers and constant digital silence before a paid transcription.
+  const prefix=String.fromCharCode(...pcm.subarray(0,12));
+  if(/^(?:RIFF|RF64|OggS|ID3|fLaC|FORM|MThd|\x1a\x45\xdf\xa3|[\s\S]{4}ftyp)/.test(prefix) ||
+     pcm.every(b=>b===10||b===13||b===9||(b>=32&&b<127)))deny(400,"review");
+  const view=new DataView(pcm.buffer,pcm.byteOffset,n);
+  let min=32767,max=-32768;
+  for(let i=0;i<n;i+=2){
+    const sample=view.getInt16(i,true);
+    min=Math.min(min,sample);max=Math.max(max,sample);
+    if(max-min>=8)break;
+  }
+  if(max-min<8)deny(400,"no_speech");
+  return pcm;
+}
+
+async function scribeFailure(r){
+  let code="";
+  try{
+    const body=await readJSON(r,16384);
+    const detail=body?.detail||body?.error||body;
+    code=String(detail?.status||detail?.code||"").toLowerCase();
+  }catch{}
+  if(r.status===402||/quota_exceeded|insufficient_credits|credit_balance/.test(code))deny(429,"credits");
+  if(r.status===429)deny(429,"rate");
+  if(r.status===408||r.status===504)deny(504,"timeout");
+  if(r.status===403||/permission|access_denied|scope|plan_required|subscription|blocked|unusual_activity/.test(code))deny(503,"permission");
+  if(r.status===401||/api_key|unauthenticated/.test(code))deny(503,"key");
+  if(/no_speech|silent_audio/.test(code))deny(400,"no_speech");
+  if(/invalid_audio|invalid_file|too_short/.test(code))deny(400,"review");
+  if([400,404,422].includes(r.status))deny(503,"config");
+  deny(503,"service");
+}
+
+async function transcribePCM(pcm,key,signal,zeroRetention){
+  const form=new FormData();
+  form.set("file",new Blob([pcm],{type:"application/octet-stream"}),"request.pcm");
+  for(const [k,v] of Object.entries({
+    model_id:"scribe_v3",language_code:"ko",file_format:"pcm_s16le_16",numbers_format:"digits",
+    tag_audio_events:"false",diarize:"false",timestamps_granularity:"none",webhook:"false"
+  }))form.set(k,v);
+  const endpoint=ELEVEN+"/v1/speech-to-text"+(zeroRetention?"?enable_logging=false":"");
+  const abort=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
+  const r=await fetch(endpoint,{
+    method:"POST",body:form,headers:{"xi-api-key":key,Accept:"application/json"},
+    redirect:"error",credentials:"omit",cache:"no-store",signal:abort
+  });
+  if(abort.aborted)deny(504,"timeout");
+  if(!r.ok)return scribeFailure(r);
+  if(!/^application\/json(?:;|$)/i.test(r.headers.get("content-type")||"")){
+    await r.body?.cancel().catch(()=>{});deny(503,"service");
+  }
+  const result=await readJSON(r,65536);
+  if(abort.aborted)deny(504,"timeout");
+  if(typeof result?.text!=="string")deny(503,"service");
+  const text=result.text.normalize("NFC").replace(/\s+/g," ").trim();
+  if(!/[\p{L}\p{N}]/u.test(text))deny(400,"no_speech");
+  if(text.length>500||/[\x00-\x1f\x7f]/.test(text))deny(400,"review");
+  // Full Korean plates are intentionally allowed here for the authenticated
+  // lookup screen. The separate chat and synthesis paths apply their own filters.
+  if(text.includes(key)||/\b(?:sk[-_][\w-]{12,}|AIza[\w-]{25,}|eyJ[\w-]+\.[\w-]+\.[\w-]+)/.test(text))deny(400,"privacy");
+  return json({text});
+}
+
+export async function handleScribe(request,env){
+  const url=new URL(request.url);
+  if(url.protocol!=="https:"||request.headers.get("origin")!==ORIGIN)return json({error:"forbidden"},403,headers);
+  if(url.pathname!=="/v1/voice/transcribe"||url.search)return json({error:"review"},404);
+  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{
+    ...cors,"Access-Control-Allow-Methods":"POST, OPTIONS",
+    "Access-Control-Allow-Headers":"Authorization, Content-Type","Access-Control-Max-Age":"600"
+  }});
+  if(request.method!=="POST")return json({error:"review"},405);
+  try{
+    if(request.signal.aborted)deny(504,"timeout");
+    const uid=await authenticated(request,env);
+    if(request.signal.aborted)deny(504,"timeout");
+    const key=setting(env,"KGM_ELEVENLABS_API_KEY");
+    if(!key)deny(503,"no_key");
+    if(!/^[\x21-\x7e]{1,512}$/.test(key)||/^sk-ant-/i.test(key))deny(503,"config");
+    const zero=setting(env,"KGM_SCRIBE_ZERO_RETENTION").toLowerCase();
+    if(zero&&!["true","false"].includes(zero))deny(503,"config");
+    if(scribeActive.has(uid))deny(429,"busy");
+    scribeActive.add(uid);
+    try{
+      const recent=(scribeUsage.get(uid)||[]).filter(t=>t>Date.now()-60000);
+      if(recent.length>=20)deny(429,"rate");
+      const pcm=await scribePCM(request);
+      if(request.signal.aborted)deny(504,"timeout");
+      scribeUsage.set(uid,[...recent,Date.now()]);
+      return await transcribePCM(pcm,key,request.signal,zero==="true");
+    }finally{scribeActive.delete(uid)}
+  }catch(e){
+    if(e instanceof Rejected)return json({error:e.message},e.status);
+    if(e?.name==="TimeoutError"||e?.name==="AbortError"||request.signal.aborted)return json({error:"timeout"},504);
     return json({error:"service"},503);
   }
 }
