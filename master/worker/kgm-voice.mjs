@@ -147,21 +147,49 @@ async function eleven(key,path,text) {
   }
   const r=await fetch(ELEVEN+path,options);
   if (r.ok) return r;
-  let code;
-  try { code=(await readJSON(r,16384))?.detail?.status; } catch {}
+  let code="",summary="";
+  try {
+    const body=await readJSON(r,16384);
+    const detail=body?.detail||body?.error||body;
+    code=String(detail?.status||detail?.code||"").toLowerCase();
+    summary=String(detail?.message||(typeof detail==="string"?detail:"")).toLowerCase();
+  } catch {}
   if (r.status===402 || ["quota_exceeded","insufficient_credits"].includes(code)) deny(429,"credits");
   if (r.status===429) deny(429,"rate");
-  if (r.status===403 || code==="missing_permissions") deny(503,"permission");
+  if (/invalid_api_key|invalid_key|missing_api_key|api_key_invalid|invalid_xi_api_key|unauthenticated/.test(code) ||
+      /invalid api key|no api key|api key (?:is )?(?:invalid|missing|revoked|disabled)/.test(summary)) deny(503,"key");
+  if (r.status===403 || /permission|access_denied|insufficient_scope/.test(code) || /missing .*permission/.test(summary)) deny(503,"permission");
   if (r.status===404 || code==="voice_not_found") deny(503,"missing");
   if (r.status===401) deny(503,"key");
+  // Never log provider messages, credentials, query strings or account data.
+  const fault=/unusual_activity|abuse|blocked/.test(code)?"blocked":
+    /free_tier|subscription|plan_required|tier/.test(code)?"plan":
+    /api.key|authorization|not_authenticated|authentication/.test(code)?"auth":
+    /parameter|validation|argument|filter|search/.test(code)?"parameters":
+    /workspace|organization/.test(code)?"workspace":code?"other":"no_code";
+  console.warn("KGM ElevenLabs",text?"speech":"catalog",r.status,fault);
+  if (fault==="auth") deny(503,"key");
+  if (["workspace","plan","blocked"].includes(fault)) deny(503,"permission");
+  if (!text && [400,422].includes(r.status)) deny(503,"catalog_query");
   deny(503,"service");
 }
 let selection;
 async function resolveVoice(key,pin) {
   const fingerprint=await digest(key+"\0"+pin);
   if (selection?.fingerprint===fingerprint && selection.until>Date.now()) return selection.id;
-  const params=new URLSearchParams({search:VOICE,category:"cloned",voice_type:"personal",page_size:"100"});
-  const data=await readJSON(await eleven(key,"/v2/voices?"+params),MAX_AUDIO);
+  // Fetch a private catalog, then compare the clone name locally. Keep the
+  // personal filter even on accounts that reject compound search parameters.
+  let response;
+  try { response=await eleven(key,"/v2/voices?voice_type=personal&category=cloned&page_size=50"); }
+  catch(e) {
+    if (!(e instanceof Rejected) || e.message!=="catalog_query") throw e;
+    try { response=await eleven(key,"/v2/voices?voice_type=personal"); }
+    catch(fallback) {
+      if (fallback instanceof Rejected && fallback.message==="catalog_query") deny(503,"service");
+      throw fallback;
+    }
+  }
+  const data=await readJSON(response,MAX_AUDIO);
   if (!Array.isArray(data?.voices)) deny(503,"service");
   if (data.has_more || data.next_page_token) deny(503,"ambiguous");
   const matches=data.voices.filter(v=>v?.category==="cloned" && v.is_owner!==false && !v.is_shared &&
