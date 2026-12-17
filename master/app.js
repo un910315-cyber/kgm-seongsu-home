@@ -6,7 +6,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import {
   getAuth, signInWithPopup, signInWithRedirect, getRedirectResult,
-  GoogleAuthProvider, onAuthStateChanged, signOut
+  GoogleAuthProvider, onAuthStateChanged, onIdTokenChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 // ── Firebase (un/ 내부 페이지와 동일 프로젝트) ──
@@ -46,12 +46,23 @@ const inputWrap = $('inputWrap');
 const handsfreeBtn = $('handsfreeBtn');
 
 // 버전 표시 — 캐시 갱신 확인용
-const JARVIS_VERSION = 'v23';
+const JARVIS_VERSION = 'v24';
 { const _ve = document.getElementById('appVer'); if (_ve) _ve.textContent = JARVIS_VERSION; }
 
 // ── 데이터 저장소 (Firebase 실시간 동기화) ──
 const store = { records: {}, blacklist: {}, salesDaily: {}, kgmDaily: {}, emps: {}, usage: {}, aos: {} };
 let dataReady = false;
+let cinemaOpen = false, voiceCycle = 0, dataOwner = '', onCinemaData = () => {};
+const received = new Set();
+function stopMasterAudio() {
+  voiceCycle++;
+  try { recog?.abort(); } catch {}
+  stopListening(); stopMicMeter();
+  try { window.speechSynthesis?.cancel(); } catch {}
+  jarvisAudio.onplay = jarvisAudio.onended = jarvisAudio.onerror = jarvisAudio.oncanplaythrough = null;
+  jarvisAudio.pause(); jarvisAudio.removeAttribute('src'); revokeJarvisUrl();
+  setOrb('idle');
+}
 
 // ════════════════════════════════════════════════
 //  인증
@@ -97,6 +108,13 @@ if (window.matchMedia('(display-mode: standalone)').matches) {
 }
 
 onAuthStateChanged(auth, (user) => {
+  if (dataOwner && dataOwner !== user?.uid) {
+    appEl.style.display = 'none'; received.clear(); onCinemaData();
+    for (const key in store) store[key] = {};
+    convoHistory = []; continuousMode = false; stopMasterAudio();
+    location.reload(); return;
+  }
+  if (user) dataOwner = user.uid;
   if (user) {
     loginScreen.style.display = 'none';
     appEl.style.display = 'flex';
@@ -114,8 +132,14 @@ onAuthStateChanged(auth, (user) => {
 function startDataSync() {
   dataReady = true;
   const bind = (path, key) => onValue(ref(db, path),
-    (s) => { store[key] = s.val() || {}; },
-    (err) => console.warn('read fail:', path, err && err.message)
+    (s) => {
+      if (auth.currentUser?.uid !== dataOwner) return;
+      store[key] = s.val() || {}; received.add(key); onCinemaData();
+    },
+    (err) => {
+      store[key] = {}; received.delete(key); onCinemaData();
+      console.warn('read fail:', path, err && err.message);
+    }
   );
   bind('records', 'records');
   bind('blacklist', 'blacklist');
@@ -407,6 +431,7 @@ const jarvisAvatar = (function () {
   }
 
   function draw() {
+    if (cinemaOpen) { requestAnimationFrame(draw); return; }
     t += 1;
     const mode = config[avState] || config.idle;
     if (w && h) {
@@ -513,8 +538,9 @@ function primeTTS() {
 let continuousMode = true;
 try { if (localStorage.getItem('jarvis_handsfree') === '0') continuousMode = false; } catch (e) {}
 function reListen() {
+  const cycle = voiceCycle;
   if (!continuousMode) return;
-  setTimeout(() => { if (continuousMode && !listening) startListening(); }, 450);
+  setTimeout(() => { if (voiceCycle === cycle && continuousMode && !listening) startListening(); }, 450);
 }
 // 자비스가 말을 끝냈을 때 공통 처리
 function onSpeakDone() {
@@ -524,6 +550,8 @@ function onSpeakDone() {
 }
 
 function speak(text) {
+  if (cinemaOpen) return;
+  const cycle = voiceCycle;
   if (!window.speechSynthesis) { onSpeakDone(); return; }
   try { window.speechSynthesis.cancel(); } catch (e) {}
   try { window.speechSynthesis.resume(); } catch (e) {}
@@ -535,11 +563,11 @@ function speak(text) {
   u.pitch = voicePrefs.pitch;
   let started = false;
   u.onstart = () => { started = true; setOrb('speaking'); };
-  u.onend = () => onSpeakDone();
-  u.onerror = () => onSpeakDone();
+  u.onend = () => { if (cycle === voiceCycle) onSpeakDone(); };
+  u.onerror = () => { if (cycle === voiceCycle) onSpeakDone(); };
   window.speechSynthesis.speak(u);
   // 워치독 — 음성이 안 켜져도 오브가 '생각 중'에 멈추지 않도록
-  setTimeout(() => { if (!started) onSpeakDone(); }, 1600);
+  setTimeout(() => { if (!started && cycle === voiceCycle) onSpeakDone(); }, 1600);
 }
 
 // 중계서버가 보내준 자연스러운 음성 재생. 실패 시 폰 기본 음성으로 폴백.
@@ -555,10 +583,11 @@ function revokeJarvisUrl() {
   }
 }
 function speakAudio(dataUri, fallbackText) {
+  const cycle = voiceCycle;
   try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
   let started = false, handled = false;
   const fallback = () => {
-    if (!started && !handled) { handled = true; revokeJarvisUrl(); speak(fallbackText); }
+    if (cycle === voiceCycle && !started && !handled) { handled = true; revokeJarvisUrl(); speak(fallbackText); }
   };
 
   let url;
@@ -581,7 +610,7 @@ function speakAudio(dataUri, fallbackText) {
   jarvisAudio.src = url;
   jarvisAudio.load();
   // canplaythrough 가 안 와도 0.9초 뒤엔 재생 시도
-  setTimeout(() => { if (!started) jarvisAudio.play().catch(fallback); }, 900);
+  setTimeout(() => { if (!started && cycle === voiceCycle && jarvisAudioUrl === url) jarvisAudio.play().catch(fallback); }, 900);
 }
 
 // ── 음성 설정 시트 ──
@@ -782,6 +811,8 @@ async function askWorker(question, alts, history) {
 //  질문 처리 흐름
 // ════════════════════════════════════════════════
 async function handleQuery(text, alts) {
+  if (cinemaOpen || !auth.currentUser) return;
+  const cycle = voiceCycle;
   const q = String(text || '').trim();
   if (!q) return;
   fadeIn(capYou, '“' + q + '”');
@@ -803,6 +834,7 @@ async function handleQuery(text, alts) {
     await new Promise((r) => setTimeout(r, 360));
     reply = answer(q);
   }
+  if (cinemaOpen || cycle !== voiceCycle) return;
   convoHistory.push({ role: 'user', content: q });
   convoHistory.push({ role: 'assistant', content: reply });
   if (convoHistory.length > 12) convoHistory = convoHistory.slice(-12);
@@ -848,7 +880,10 @@ let listening = false;
 let micStream = null, audioCtx = null, analyser = null, meterRAF = 0;
 async function startMicMeter() {
   try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const cycle = voiceCycle;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (!listening || cinemaOpen || cycle !== voiceCycle) { stream.getTracks().forEach(t => t.stop()); return; }
+    micStream = stream;
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const src = audioCtx.createMediaStreamSource(micStream);
     analyser = audioCtx.createAnalyser();
@@ -886,6 +921,7 @@ if (SR) {
   recog.maxAlternatives = 4;
 
   recog.onresult = (e) => {
+    if (cinemaOpen || !auth.currentUser) return;
     let interim = '', final = '';
     const alts = [];
     for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -907,6 +943,7 @@ if (SR) {
     }
   };
   recog.onerror = (e) => {
+    if (cinemaOpen) return;
     stopListening();
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
       setContinuous(false);
@@ -926,6 +963,7 @@ if (SR) {
 }
 
 function startListening() {
+  if (cinemaOpen || !auth.currentUser) return;
   if (!recog || listening) return;
   try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
   listening = true;
@@ -1009,3 +1047,15 @@ if ('serviceWorker' in navigator) {
     location.reload();
   });
 }
+
+// Optional read-only cinema. Keep the existing UI usable on module failure.
+if (window.top === window) import("./ceo/launcher.js?v=v24-cinema-20261217").then(({installCinema}) => installCinema({
+  auth, onIdTokenChanged, logout: () => logoutBtn.click(),
+  onData: fn => { onCinemaData = fn; },
+  snapshot: () => ({owner:dataOwner, recordsReady:received.has('records'), aosReady:received.has('aos'), records:store.records, aos:store.aos}),
+  suspendVoice() {
+    cinemaOpen = true;
+    const wasContinuous = continuousMode; continuousMode = false; stopMasterAudio();
+    return () => { continuousMode = wasContinuous; cinemaOpen = false; setStatus(IDLE_HINT); };
+  }
+})).catch(() => console.warn('시네마를 불러오지 못했습니다. 기존 자비스를 사용해 주세요.'));

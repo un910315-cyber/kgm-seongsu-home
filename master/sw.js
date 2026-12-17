@@ -1,13 +1,13 @@
 // KGM 자비스 — Service Worker
 // /master/ 경로만 가로챔. /un/ 및 메인 사이트와 캐시 완전 분리.
 
-const CACHE_VERSION = 'v23-2026-05-27';
+const CACHE_VERSION = 'v24-cinema-20261217';
 const CACHE_NAME = `kgm-master-${CACHE_VERSION}`;
 
 const APP_SHELL = [
   './',
   './index.html',
-  './app.js',
+  './app.js?v=v24-cinema-20261217',
   './manifest.webmanifest',
   './icons/icon.svg',
 ];
@@ -40,6 +40,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith('/master/')) return;
 
+  if (url.pathname.startsWith('/master/ceo/')) return;
   if (req.mode === 'navigate') {
     event.respondWith(fetch(req).catch(() => caches.match('./index.html')));
     return;

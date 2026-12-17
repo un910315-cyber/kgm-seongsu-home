@@ -1,0 +1,3107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; connect-src 'none'; img-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>JARVIS · 대표님 차량 조회 | KGM 성수서비스센터</title>
+<style>#jv-sky[hidden]{display:none!important}#jv-sky{container-type:inline-size;color-scheme:dark;--jv-ice:#abe9ff;--jv-bright:#76eaff;--jv-text:#f0faff;--jv-mid:#9ebfd0;--jv-gold:#ffb457;--jv-wire:#286586;--jv-b:#02101b;--jv-mono:Consolas,"SFMono-Regular",monospace;font:14px/1.35 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--jv-text);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#jv-sky *{box-sizing:border-box}
+#jv-sky .jv-console{overflow:hidden;position:relative;isolation:isolate;border-radius:15px;border:1px solid #1d435d;background:radial-gradient(ellipse at 50% 44%,#082a44 0%,#021221 35%,#030e19 58%,#01080f 87%);padding-bottom:clamp(27px,3.6cqw,42px)}
+#jv-sky .jv-console:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#368cc711 1px,transparent 1px),linear-gradient(90deg,#368cc711 1px,transparent 1px);background-size:40px 40px;background-position:center;mask-image:linear-gradient(to bottom,transparent 4%,#0009 30%,#0009 68%,transparent 96%);z-index:-1}
+#jv-sky .jv-console:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(116deg,#06294754,transparent 21% 70%,#092f4930),repeating-linear-gradient(0deg,#80ccff04 0 1px,transparent 1px 4px)}
+#jv-sky button{margin:0;padding:0;font:inherit;background:transparent;border:0;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#jv-sky button:focus-visible{outline:2px solid var(--jv-bright);outline-offset:2px}
+#jv-sky button svg,#jv-sky .jv-cap svg{display:block;width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#jv-sky .jv-hdr,#jv-sky .jv-mast,#jv-sky .jv-meta,#jv-sky .jv-demo,#jv-sky .jv-seam{display:flex;align-items:center}
+#jv-sky .jv-hdr{position:relative;height:clamp(61px,7.15cqw,78px);justify-content:space-between;margin:0 3.9%;gap:9px}
+#jv-sky .jv-name{width:clamp(114px,15.2cqw,172px);display:block;filter:drop-shadow(0 0 9px #319bff66)}
+#jv-sky .jv-centername{margin-left:2.15cqw;padding-left:2.1cqw;line-height:1.15;font-size:clamp(12px,1.4cqw,15px);font-weight:500;color:var(--jv-mid);border-left:1px solid #3e6378;white-space:nowrap}
+#jv-sky .jv-meta{gap:2.4cqw}
+#jv-sky .jv-demo{gap:8px;font-size:12px;font-weight:500;color:#ffca87}
+#jv-sky .jv-demo i{width:5px;height:5px;background:var(--jv-gold);box-shadow:0 0 7px #ff941d;border-radius:50%}
+#jv-sky .jv-clock{font-family:var(--jv-mono);font-size:clamp(14px,1.55cqw,18px);letter-spacing:.08em;line-height:1;color:#d1edfa}
+#jv-sky .jv-pause{width:44px;height:44px;margin-left:-1cqw;color:var(--jv-mid)}
+#jv-sky .jv-meta{position:relative}
+#jv-sky .jv-pause:hover{color:var(--jv-bright)}
+#jv-sky .jv-sound{color:var(--jv-mid);height:44px;width:44px;margin:0 -12px 0 -10px}
+#jv-sky .jv-sound[aria-expanded=true],#jv-sky .jv-sound:hover{color:var(--jv-bright)}
+#jv-sky #jv-samples[hidden],#jv-sky input[hidden]{display:none}
+#jv-sky .jv-controls{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:11px 13px;font-size:13px;background:#061828;border-bottom:1px solid #184868}
+#jv-sky .jv-controls button{border:1px solid #2580ac;border-radius:5px;padding:6px 12px;color:#99eaff;font-size:13px}
+#jv-sky .jv-controls button:hover{background:#0e374e}
+#jv-sky .jv-controls input[type=range]{width:135px;max-width:45%;accent-color:#6de5ff;margin:0}
+#jv-sky .jv-controls button:disabled{opacity:.45;cursor:default}
+#jv-sky #jv-track{font-size:12px;color:#a8cfe4;overflow-wrap:anywhere;max-width:95%}
+#jv-sky .jv-pause svg{height:21px;width:21px;stroke-width:1.1}
+#jv-sky .jv-pause .jv-tri,#jv-sky .jv-still .jv-ii{display:none}
+#jv-sky .jv-still .jv-tri{display:block}
+#jv-sky .jv-seam{position:absolute;bottom:0;left:0;width:100%;gap:4px;pointer-events:none}
+#jv-sky .jv-seam:before,#jv-sky .jv-seam:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#3984a9aa 1%,#285c77a8 3% 70%,#256e9f88,#56d6ffbd 99%,transparent)}
+#jv-sky .jv-seam:after{transform:scaleX(-1)}
+#jv-sky .jv-seam i{width:5px;height:4px;transform:skewX(-35deg);background:#2e6887}
+#jv-sky .jv-seam i:nth-child(3){width:23px;background:#96efff;box-shadow:0 0 10px #19abf9}
+#jv-sky .jv-stage{position:relative;height:clamp(325px,44.15cqw,520px)}
+#jv-sky .jv-visual,#jv-sky .jv-field{position:absolute;inset:0;display:block;width:100%;height:100%}
+#jv-sky .jv-orb{position:absolute;top:6%;left:50%;transform:translateX(-50%);height:81%;aspect-ratio:1;border-radius:50%}
+#jv-sky .jv-side{position:absolute;top:46.4%;transform:translateY(-50%);width:21.1%;display:flex;flex-direction:column;align-items:center;z-index:1}
+#jv-sky .jv-left{left:3.5%}
+#jv-sky .jv-right{right:3.5%}
+#jv-sky .jv-cap,#jv-sky .jv-sub{width:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#jv-sky .jv-cap{color:var(--jv-bright);gap:7px;font-size:clamp(12px,1.38cqw,15px);letter-spacing:.02em;font-weight:500}
+#jv-sky .jv-cap svg{width:17px;height:17px}
+#jv-sky .jv-heading{font-weight:600;line-height:1.4;font-size:clamp(20px,2.72cqw,31px);letter-spacing:-.03em;white-space:nowrap;margin-top:6px}
+#jv-sky #jv-plate{font-family:"Bahnschrift","Segoe UI","Malgun Gothic",sans-serif;letter-spacing:.025em}
+#jv-sky .jv-heading strong{color:var(--jv-gold);font-weight:600}
+#jv-sky .jv-asset{width:100%;height:clamp(105px,13cqw,153px);position:relative;display:flex;justify-content:center;align-items:center}
+#jv-sky .jv-asset svg{display:block;width:100%;height:100%;overflow:visible}
+#jv-sky .jv-car svg{width:99%;filter:drop-shadow(0 4px 10px #028bff44)}
+#jv-sky .jv-car:after{content:"";position:absolute;bottom:14%;height:12%;width:84%;border-radius:100%;background:radial-gradient(ellipse,#199eff69,transparent 70%);filter:blur(2px);z-index:-1}
+#jv-sky .jv-beam{position:absolute;inset:0;background:linear-gradient(90deg,transparent,#7af2ff44 70%,#b9f9ff 97%,transparent);width:15%;opacity:0;mask-image:linear-gradient(transparent 10%,black 50%,transparent 90%);z-index:1}
+#jv-sky .jv-floors svg{width:95%}
+#jv-sky .jv-sub{color:#b5cfe0;font-size:clamp(12px,1.36cqw,15px);gap:.8cqw;height:36px}
+#jv-sky .jv-selector{justify-content:space-evenly;gap:0}
+#jv-sky .jv-selector b{color:#70bfdf;padding:0 .25em}
+#jv-sky .jv-selector button{width:37px;height:44px;color:#6dbde2}
+#jv-sky .jv-selector button:hover{filter:drop-shadow(0 0 5px #30bfff);color:#edffff}
+#jv-sky .jv-selector svg{width:16px;height:16px}
+#jv-sky #jv-source b{color:#cdeaff;font:500 1em var(--jv-mono);letter-spacing:.03em;padding-right:.82cqw;border-right:1px solid #326078}
+#jv-sky .jv-response{display:grid;justify-items:center;position:relative;margin-top:-.25cqw}
+#jv-sky .jv-wave{display:block;width:clamp(215px,32cqw,365px);height:clamp(34px,4.25cqw,49px);pointer-events:none}
+#jv-sky #jv-sentence{font-size:clamp(17px,2.15cqw,24px);letter-spacing:-.045em;text-align:center;color:#ebf8ff;line-height:1.5;font-weight:450;margin:7px 12px 0;word-break:keep-all}
+#jv-sky #jv-sentence b{color:var(--jv-bright);font-weight:600}
+#jv-sky .jv-ask{display:flex;justify-content:center;gap:clamp(8px,1.4cqw,15px);margin-top:clamp(18px,2.35cqw,30px);position:relative}
+#jv-sky .jv-ask button{color:#c0dbe9;min-height:44px;background:linear-gradient(180deg,#0c2336b2,#061524aa);border:1px solid #28516b;border-radius:7px;font-size:clamp(14px,1.51cqw,16px);font-weight:500;gap:9px;width:clamp(128px,15.65cqw,170px);position:relative;transition:background .2s,color .2s,border-color .2s}
+#jv-sky .jv-ask button:hover{background:#0b2d42;border-color:#56afd8}
+#jv-sky .jv-ask button[aria-pressed=true]{color:#96f2ff;background:linear-gradient(170deg,#10384e,#062136);border-color:#44cff5;box-shadow:0 0 20px #1387d420,inset 0 0 12px #30ccff19}
+#jv-sky .jv-ask button[aria-pressed=true]:after{content:"";width:26px;height:2px;border-radius:2px;background:#9cefff;position:absolute;left:calc(50% - 13px);bottom:-1px;box-shadow:0 0 8px #42ceff}
+#jv-sky .jv-edge{width:94%;height:7px;position:absolute;bottom:14px;left:3%;border-left:1px solid #4584a5;border-right:1px solid #4584a5;background:linear-gradient(90deg,#4584a5,transparent 17% 83%,#4584a5) bottom/100% 1px no-repeat}
+#jv-sky .jv-edge:before,#jv-sky .jv-edge:after{content:"";position:absolute;top:0;width:27px;height:4px;background:repeating-linear-gradient(115deg,#4488a6 1px 3px,transparent 3px 6px)}
+#jv-sky .jv-edge:before{left:7px}#jv-sky .jv-edge:after{right:7px;transform:scaleX(-1)}
+@container(max-width:720px){
+  #jv-sky .jv-sound{margin:0 -8px 0 -5px}
+  #jv-sky .jv-stage{height:46cqw}
+  #jv-sky .jv-side{width:24%;top:47%}
+  #jv-sky .jv-left{left:2.6%}
+  #jv-sky .jv-right{right:2.6%}
+  #jv-sky .jv-asset{height:13.8cqw}
+  #jv-sky .jv-heading{font-size:3.2cqw}
+  #jv-sky .jv-selector button{width:29px}
+  #jv-sky .jv-clock{display:none}
+}
+@container(max-width:585px){
+  #jv-sky .jv-hdr{height:56px;margin:0 5%}
+  #jv-sky .jv-name{width:111px}
+  #jv-sky .jv-centername{font-size:11px}
+  #jv-sky .jv-demo{font-size:11px;gap:5px}
+  #jv-sky .jv-stage{height:auto;display:grid;grid-template-columns:1fr 1fr;row-gap:6px}
+  #jv-sky .jv-visual{position:relative;height:clamp(274px,74cqw,340px);grid-column:1/3}
+  #jv-sky .jv-side{position:relative;inset:auto;width:100%;transform:none;justify-content:flex-start}
+  #jv-sky .jv-left{border-right:1px solid #224459}
+  #jv-sky .jv-heading{font-size:clamp(18px,5.1cqw,24px);margin-top:4px}
+  #jv-sky .jv-cap{font-size:12px}
+  #jv-sky .jv-sub{height:34px;gap:6px}
+  #jv-sky .jv-selector{gap:0}
+  #jv-sky .jv-selector button{width:min(44px,10cqw)}
+  #jv-sky #jv-source b{padding-right:6px}
+  #jv-sky .jv-asset{width:84%;height:clamp(80px,22.5cqw,108px)}
+  #jv-sky .jv-car svg{max-width:200px}
+  #jv-sky .jv-response{margin-top:9px}
+  #jv-sky .jv-wave{height:29px;width:57%}
+  #jv-sky #jv-sentence{font-size:clamp(14px,4cqw,18px);margin-top:4px}
+  #jv-sky .jv-ask{gap:6px;padding:0 3.5%}
+  #jv-sky .jv-ask button{width:100%;max-width:146px;gap:5px;font-size:clamp(12px,3.3cqw,14px)}
+  #jv-sky .jv-ask svg{width:16px;height:16px}
+  #jv-sky .jv-edge{display:none}
+  #jv-sky .jv-console{padding-bottom:21px}
+}
+@container(max-width:411px){
+  #jv-sky .jv-centername{display:none}
+  #jv-sky .jv-clock{display:none}
+  #jv-sky .jv-meta{gap:3cqw}
+  #jv-sky .jv-name{width:29cqw}
+  #jv-sky .jv-ask button{gap:4px}
+}
+@container(max-width:460px){#jv-sky .jv-centername{display:none}}
+@media(pointer:coarse){#jv-sky .jv-controls button{min-height:44px}#jv-sky .jv-sound{margin-right:-1cqw}}
+
+html{background:#01060e;color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse at 50% 15%,#07253a,transparent 72%);min-height:100svh}
+#jv-sky{max-width:1250px;margin:auto;padding:clamp(0px,1.1vw,16px)}
+#jv-sky [hidden]{display:none!important}
+#jv-sky p{margin:0}
+#jv-sky .jv-centername span{font-size:.92em;color:#71e3ff;margin-left:9px}
+#jv-sky .jv-console{background:radial-gradient(ellipse at 50% 300px,#062741 0,#02111f 32%,#020d18 57%,#010811 87%)}
+#jv-sky .jv-hdr{height:clamp(61px,6cqw,74px)}
+#jv-sky .jv-meta{gap:1.65cqw}
+#jv-sky button:disabled{opacity:.58;cursor:wait}
+#jv-sky button.edgeButton,#jv-sky button.plainButton{font-size:13px;min-height:36px;padding:7px 12px;border-radius:6px;color:#c9ebf5;gap:8px}
+#jv-sky button.edgeButton{background:#0c2539;border:1px solid #336786}
+#jv-sky button.plainButton{color:#9bd1e5}
+#jv-sky button.edgeButton:hover,#jv-sky button.plainButton:hover,#jv-sky button.edgeButton[aria-expanded=true]{border-color:#54ddff;background:#12384f;color:#abf3ff}
+#jv-sky #openFiles svg{width:16px;height:16px}
+#jv-sky #fileShelf{margin:14px 4% 0;padding:14px;background:#071d2f;border:1px solid #184562;border-radius:9px}
+#jv-sky .line,#jv-sky #candidates{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#jv-sky #fileShelf p,#jv-sky #importState,#jv-sky #foot,#jv-sky #annotation{color:#98bdd1;font-size:13px;line-height:1.6;word-break:keep-all}
+#jv-sky #importState{color:#a6f4ff}
+#jv-sky #fileShelf p{margin-top:8px}
+#jv-sky #notice,#jv-sky #loadWarning{margin:12px 5% 4px;color:#ffca86;font-size:14px;text-align:center;word-break:keep-all}
+#jv-sky #unRecord{margin:20px 5% 0;color:#afd4ea;border-top:1px solid #20506b;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+#jv-sky #unRecord h2{font-size:15px;color:#cfecfb}
+#jv-sky #unRecord p{color:#edfaff;white-space:pre-wrap;margin-bottom:10px}
+#jv-sky #unRecord small{font-size:13px;color:#92b6c9}
+#jv-sky #unRecord details{border-bottom:1px solid #153048}
+#jv-sky #unRecord summary{padding:11px 0;min-height:44px;word-break:keep-all;overflow-wrap:anywhere}
+#jv-sky #unRecord summary::marker{color:#63d8f1}
+#jv-sky #unRecord summary:focus-visible{outline:2px solid var(--jv-bright);outline-offset:2px}
+#jv-sky #unRecord details[open]>summary{color:#c4f7ff}
+#jv-sky #unRecord details>div{padding:0 0 4px 16px}
+#jv-sky #candidates{justify-content:center;margin:9px 4%}
+#jv-sky .find{margin:clamp(17px,2.2cqw,28px) auto 0;max-width:615px;width:90%}
+#jv-sky .bar{display:flex;align-items:center;padding:5px 5px 5px 16px;gap:9px;border:1px solid #256481;border-radius:12px;background:linear-gradient(180deg,#061523,#071c2d);box-shadow:0 4px 34px #0004}
+#jv-sky .bar:focus-within{border-color:#6adfff;box-shadow:0 0 18px #1e97db25}
+#jv-sky .bar>svg{height:20px;width:20px;color:#93ceec}
+#jv-sky .bar input{flex:1;min-width:0;background:none;border:0;outline:0;font:inherit;color:#ebfbff;font-size:16px}
+#jv-sky .bar input::placeholder{color:#8dabbf}
+#jv-sky #search{min-width:68px;height:39px;border-radius:8px;background:#89eaff;color:#011c30;font-weight:650}
+#jv-sky #search:hover{background:#c2f6ff}
+#jv-sky #mic{color:#9dddf4;height:39px;width:38px}
+#jv-sky #mic[aria-pressed=true]{color:#ffb660}
+#jv-sky #hint{margin-top:8px;font-size:12px;color:#92b6c9;text-align:center;line-height:1.5;word-break:keep-all}
+#jv-sky .jv-stage{height:min(39cqw,430px)}
+#jv-sky .jv-side{width:22%}
+#jv-sky .jv-left{left:4%}
+#jv-sky .jv-right{right:4%}
+#jv-sky .jv-asset,#jv-sky #radar{height:min(10.3cqw,115px);display:flex;align-items:center;justify-content:center;width:100%}
+#jv-sky #radar svg{width:84%;max-height:87%;overflow:visible}
+#jv-sky #arc{filter:drop-shadow(0 0 3px #1dc9ff80)}
+#jv-sky .jv-heading{font-size:clamp(18px,2.45cqw,28px)}
+#jv-sky #value{color:var(--jv-gold)}
+#jv-sky #value.long{font-size:clamp(16px,2cqw,22px)}
+#jv-sky #model{overflow:hidden;text-overflow:ellipsis}
+#jv-sky .jv-car svg{width:86%}
+#jv-sky .jv-wave{height:29px}
+#jv-sky #jv-sentence{max-width:920px;word-break:keep-all;margin:4px 5% 0;font-size:clamp(16px,1.95cqw,23px)}
+#jv-sky #annotation{margin:6px 5% 0;text-align:center}
+#jv-sky .jv-ask{margin-top:17px}
+#jv-sky #facts{width:92%;margin:25px auto 0;border-top:1px solid #20506b;padding:15px 1% 0}
+#jv-sky #caption,#jv-sky .detailLine,#jv-sky .summaryRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#jv-sky #caption{flex-wrap:wrap;font-size:15px;font-weight:600;color:#cfecfb}
+#jv-sky #caption small,#jv-sky .detailLine small{font-size:12px;color:var(--jv-mid);font-weight:400;letter-spacing:0}
+#jv-sky #picker select{font:inherit;font-size:14px;background:#0a2133;color:#c2f2ff;border:1px solid #29627e;border-radius:6px;padding:9px;width:100%;margin-top:10px}
+#jv-sky #picker{width:90%;max-width:615px;margin:auto}
+#jv-sky .detailLine,#jv-sky .summaryRow{padding:11px 0;border-bottom:1px solid #153048;line-height:1.55;overflow-wrap:anywhere}
+#jv-sky .detailLine span:first-child{color:#d5e7f0}
+#jv-sky .detailLine small{margin-right:12px;white-space:nowrap}
+#jv-sky .detailLine strong{color:#eefbff;font-weight:500;white-space:nowrap}
+#jv-sky .summaryRow{justify-content:flex-start;gap:6px 22px;flex-wrap:wrap;font-size:14px;color:#aed0e0}
+#jv-sky .summaryRow b{font-weight:550;color:#b9f4ff;margin-left:7px}
+#jv-sky #detail p{padding:10px 0;color:#b3c8d6}
+#jv-sky #detail .unMemo,#jv-sky #detail .unLog{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere;word-break:keep-all}
+#jv-sky #detail .unMemo{margin:12px 0 0;padding:10px 14px;background:#092237;border-left:2px solid #58cce7;color:#e2f6ff;font:inherit;line-height:1.7}
+#jv-sky #detail .unLog{padding:9px 0 0;color:#9dbfd2;font-size:13px}
+#jv-sky #foot{padding-top:10px}
+#jv-sky #foot:empty{display:none}
+#jv-sky details summary{cursor:pointer;padding-top:12px;color:#a5deff}
+#jv-sky .jv-sub{min-height:28px;height:30px}
+#jv-sky .jv-selector button{min-width:34px}
+@container(max-width:820px){
+  #jv-sky .jv-stage{height:45cqw}
+  #jv-sky .jv-side{width:24%}
+  #jv-sky .jv-left{left:2.3%}
+  #jv-sky .jv-right{right:2.3%}
+  #jv-sky .jv-centername span{display:none}
+  #jv-sky #value.long{font-size:2.3cqw}
+}
+@container(max-width:585px){
+  #jv-sky .jv-stage{height:auto;row-gap:3px}
+  #jv-sky .jv-centername{display:none}
+  #jv-sky .jv-hdr{margin:0 4%;height:58px}
+  #jv-sky .jv-pause{margin:0 -8px 0 -3px}
+  #jv-sky .jv-meta{gap:2.7cqw}
+  #jv-sky .jv-visual{height:clamp(207px,55cqw,248px)}
+  #jv-sky .jv-side{width:100%;left:auto;right:auto}
+  #jv-sky .jv-heading{font-size:clamp(16px,4.9cqw,24px);margin-top:4px}
+  #jv-sky #value.long{font-size:4.55cqw}
+  #jv-sky .jv-asset,#jv-sky #radar{height:clamp(62px,17cqw,93px)}
+  #jv-sky .bar{gap:4px;padding-left:10px}
+  #jv-sky .bar>svg{display:none}
+  #jv-sky #search{min-width:53px}
+  #jv-sky #hint{font-size:11px;min-height:17px}
+  #jv-sky .jv-selector button{min-width:32px}
+  #jv-sky #fileShelf{padding:11px}
+  #jv-sky .jv-response{margin-top:7px}
+  #jv-sky .jv-wave{height:22px}
+  #jv-sky #annotation,#jv-sky #foot{font-size:12px}
+  #jv-sky #facts{margin-top:19px}
+  #jv-sky #caption{gap:4px 10px;font-size:14px}
+  #jv-sky .detailLine,#jv-sky .summaryRow{font-size:13px;gap:4px 12px}
+  #jv-sky #openFiles{padding:6px 9px;font-size:12px;gap:5px}
+  #jv-sky .jv-name{width:clamp(86px,28cqw,122px)}
+}
+@container(max-width:460px){
+  #jv-sky .jv-ask{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #jv-sky .jv-ask button{min-width:0;min-height:56px;flex-direction:column;gap:4px;word-break:keep-all}
+}
+@container(max-width:360px){#jv-sky #openFiles svg{display:none}#jv-sky .bar input{font-size:15px}}
+
+#jv-sky #rsOpen svg{width:16px;height:16px}
+#jv-sky #rsOpen,#jv-sky #openFiles,#jv-sky .jv-demo{white-space:nowrap}
+@container(max-width:710px){
+  #jv-sky #rsOpen{padding:0;width:36px;flex:none}
+  #jv-sky #rsOpen span{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+  #jv-sky .jv-centername{display:none}
+}
+@container(max-width:425px){
+  #jv-sky .jv-meta{gap:1.6cqw}
+  #jv-sky .jv-demo{gap:4px}
+  #jv-sky #openFiles svg{display:none}
+}
+@container(max-width:365px){
+  #jv-sky .jv-hdr{margin-inline:3%;gap:4px}
+  #jv-sky .jv-name{width:23cqw}
+  #jv-sky #openFiles{padding-inline:6px}
+  #jv-sky #rsOpen{width:32px}
+  #jv-sky .jv-pause{width:35px}
+}
+html:has(#replySettings[open]){overflow:hidden}
+#replySettings [hidden]{display:none!important}
+#replySettings #rsFeeBox small{margin:5px 0 0;display:block}
+#replySettings #rsFeeBox{padding:14px 16px;background:#071e2f;border:1px solid #22506c;border-radius:10px}
+#replySettings .rs-fees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:13px 0}
+#replySettings #rsFeeBox input{font-variant-numeric:tabular-nums}
+@media(max-width:550px){
+  #replySettings #rsFeeBox{padding:12px}
+  #replySettings .rs-fees{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #replySettings .rs-fees label:first-child{grid-column:1/-1}
+  #replySettings #rsFee::placeholder{font-size:12px}
+}
+#replySettings :is(#rsPreview,#rsExample,#rsList strong){overflow-wrap:anywhere}
+#jv-sky #jv-sentence{white-space:pre-line;overflow-wrap:anywhere}
+#replySettings{
+  --wire:#1c4059;--muted:#9bbbd0;--cyan:#90edff;
+  width:min(890px,calc(100vw - 38px));height:min(770px,calc(100dvh - 40px));
+  max-height:none;max-width:none;margin:auto;padding:0;border:1px solid #326782;
+  border-radius:16px;overflow:hidden;box-sizing:border-box;box-shadow:0 24px 90px #000b;
+  background:#041321;color:#ecf8ff;color-scheme:dark;
+  font:14px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere;
+}
+#replySettings[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#replySettings::backdrop{background:#000810ce;backdrop-filter:blur(5px)}
+#replySettings *{box-sizing:border-box;min-width:0;scrollbar-color:#2b566f transparent;scrollbar-width:thin}
+#replySettings [hidden]{display:none!important}
+#replySettings :is(h2,h3,p){margin:0}
+#replySettings h2{font-size:20px;line-height:1.45;letter-spacing:-.04em}
+#replySettings h3,#replySettings label{font-size:14px;font-weight:600}
+#replySettings small,#replySettings #rsHint,#replySettings #rsPrivacy{font-size:12px;color:var(--muted);font-weight:400}
+#replySettings #rsPrivacy{margin-top:3px}
+#replySettings :is(button,input,textarea,select){font:inherit;letter-spacing:inherit;color:inherit}
+#replySettings button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:5px 10px;cursor:pointer;font-size:13px;border:1px solid transparent;background:transparent;border-radius:7px;touch-action:manipulation}
+#replySettings button:hover:not(:disabled){background:#10344c;color:var(--cyan)}
+#replySettings button:disabled,#replySettings :disabled{opacity:.52;cursor:default}
+#replySettings svg{height:18px;width:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+#replySettings :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#replySettings :is(.rs-head,.rs-foot,.rs-row){display:flex;align-items:center;justify-content:space-between;gap:12px}
+#replySettings .rs-head{padding:17px 23px;background:linear-gradient(105deg,#0b2940,#051929 63%);border-bottom:1px solid var(--wire)}
+#replySettings #rsClose{height:38px;width:38px;flex:none;padding:0;border-color:#2a465e;color:#c4e0f1}
+#replySettings #rsClose svg{width:21px;height:21px}
+#replySettings .rs-body{display:grid;grid-template-columns:26% minmax(0,1fr);min-height:0}
+#replySettings .rs-side{display:flex;flex-direction:column;min-height:0;padding:14px 10px 8px;background:#03101c;border-right:1px solid var(--wire)}
+#replySettings .rs-row{padding-inline:8px 0;margin-bottom:7px;gap:3px}
+#replySettings #rsAdd{color:var(--cyan);gap:3px;padding-inline:6px}
+#replySettings #rsAdd svg{width:15px}
+#replySettings #rsList{display:flex;flex-direction:column;overflow:auto;gap:4px;min-height:0;padding:4px;overscroll-behavior:contain}
+#replySettings #rsMobileRule{display:none}
+#replySettings #rsList button{display:block;text-align:left;flex:none;padding:12px 13px;line-height:1.4}
+#replySettings #rsList strong{display:block;font-size:14px;font-weight:500}
+#replySettings #rsList small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+#replySettings #rsList [aria-pressed=true]{background:linear-gradient(105deg,#103c53,#08263a);border-color:#338caa;box-shadow:inset 3px 0 0 #70e3ff;color:var(--cyan)}
+#replySettings .rs-editor{padding:21px 26px 12px;overflow:auto;overscroll-behavior:contain}
+#replySettings .rs-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#replySettings :is(input,textarea,select){width:100%;display:block;margin-top:7px;background:#020f1b;border:1px solid #284b64;border-radius:7px;padding:9px 11px}
+#replySettings :is(input,select){height:41px}
+#replySettings textarea{line-height:1.5;resize:vertical;min-height:72px}
+#replySettings ::placeholder{color:#7292a8}
+#replySettings #rsHint{margin-top:7px}
+#replySettings .rs-field{margin-top:16px}
+#replySettings .rs-field small{margin-left:8px}
+#replySettings #rsTokens{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#replySettings #rsTokens:empty,#replySettings .rs-field:has(#rsTokens:empty) #rsTokenNote{display:none}
+#replySettings #rsTokens button{font-size:12px;padding:3px 9px;min-height:29px;border-color:#2a526b;background:#092539;color:#b1efff}
+#replySettings .rs-demo{margin-top:18px;padding:14px 17px;border:1px solid #1e4b66;border-radius:9px;background:linear-gradient(116deg,#092941,#051e30)}
+#replySettings .rs-demo h3{display:flex;align-items:center;gap:9px;font-size:13px;color:#c3eaff}
+#replySettings .rs-demo small{color:#ffc784;font-size:11px}
+#replySettings .rs-demo p{white-space:pre-wrap}
+#replySettings #rsExample{margin-top:10px;color:#aec8db;font-size:13px}
+#replySettings #rsPreview{margin-top:4px;color:#eafaff;font-size:16px;font-weight:500}
+#replySettings .rs-options{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin:10px -7px 0;color:var(--muted)}
+#replySettings .rs-options button{font-size:12px;padding-inline:7px}
+#replySettings #rsDelete{color:#ffaca2;margin-left:auto}
+#replySettings .rs-foot{border-top:1px solid var(--wire);background:#061a2a;padding:12px 23px}
+#replySettings #rsMessage{font-size:13px;color:#ffd197;max-height:15dvh;overflow:auto}
+#replySettings #rsSave{flex:none;min-width:110px;font-size:14px;min-height:41px;font-weight:650;background:#85e7ff;color:#042034}
+#replySettings #rsSave:hover{background:#b8f3ff;color:#042034}
+@media(max-width:700px){
+  #replySettings #rsList{display:none!important}
+  #replySettings #rsMobileRule{display:block;color:#99e8ff;margin-top:4px}
+  #replySettings{height:100dvh;width:100vw;border:none;border-radius:0}
+  #replySettings .rs-head{padding:max(12px,env(safe-area-inset-top)) 15px 12px}
+  #replySettings .rs-head h2{font-size:18px}
+  #replySettings .rs-body{display:block;overflow:auto;overscroll-behavior:contain}
+  #replySettings .rs-side{border-right:none;border-bottom:1px solid var(--wire);padding:7px 11px}
+  #replySettings .rs-row{margin-bottom:0;padding-left:5px}
+  #replySettings #rsList{flex-direction:row;gap:7px;scroll-snap-type:x proximity;overscroll-behavior:auto}
+  #replySettings #rsList button{width:140px;scroll-snap-align:center;padding:8px 11px}
+  #replySettings #rsList strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #replySettings .rs-editor{padding:16px 15px 10px;overflow:visible}
+  #replySettings .rs-pair{gap:10px;grid-template-columns:1fr 1.1fr}
+  #replySettings :is(input,select,textarea){font-size:16px;padding:8px}
+  #replySettings .rs-field small{display:block;margin:2px 0 0}
+  #replySettings .rs-foot{padding:10px 15px max(10px,env(safe-area-inset-bottom))}
+  #replySettings #rsSave{min-width:84px}
+  #replySettings .rs-options button{padding-inline:5px;min-height:42px}
+  #replySettings #rsTokens button{min-height:36px}
+}
+@media(max-width:360px){#replySettings .rs-pair{grid-template-columns:1fr}}
+@media(max-height:450px){#replySettings .rs-head{padding-block:6px}#replySettings .rs-foot{padding-block:6px}#replySettings #rsPrivacy{font-size:11px}}
+
+/* The dashboard has its own geometry. The canvas is shared with Direct. */
+html,body{background:#020810}
+#jv-sky{margin:0;max-width:none;padding:0;--ice:#82eaff;--text2:#94b3c8;--edge:#21475b;--beam:#5ce6ff;--sun:#ffc57e;--sans:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-family:var(--sans);color:#ecf8ff}
+#jv-sky .jv-console{border:none;border-radius:0;min-height:100svh;background:radial-gradient(ellipse 54% 62% at 50% 35%,#092949 0,#05192c 36%,#03101f 66%,transparent 98%),linear-gradient(155deg,#041322,#020812 51%,#030c16);padding-bottom:24px}
+#jv-sky .jv-console:before{background-image:linear-gradient(#569add0c 1px,transparent 1px),linear-gradient(90deg,#569add0c 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(100% 64% at center 39%,black 10%,transparent 91%)}
+#jv-sky .jv-console:after{background:radial-gradient(47% 23% at center 0%,#157dbe0c,transparent),linear-gradient(115deg,#0a244633,transparent 30% 65%,#0c33511a)}
+#jv-sky .jv-hdr{height:clamp(60px,8.5svh,86px);margin:0 clamp(20px,4cqw,82px)}
+#jv-sky .jv-name{width:clamp(125px,11.6cqw,188px)}
+#jv-sky .jv-centername{font-size:14px;letter-spacing:.01em;margin-left:1.8cqw;padding-left:1.8cqw;color:#bdcfdc;font-weight:400}
+#jv-sky .jv-centername span{display:none}
+#jv-sky .jv-meta{gap:clamp(12px,1.7cqw,32px)}
+#jv-sky .jv-meta button{border:0;padding:0;background:none;font-size:13px;gap:8px;color:#b1c9da;font-weight:450}
+#jv-sky .jv-meta button:hover,#jv-sky .jv-meta button[aria-expanded=true]{background:none;color:#8ff0ff}
+#jv-sky button svg{stroke-width:1.55}
+#jv-sky .jv-meta #rsOpen svg,#jv-sky .jv-meta #openFiles svg{width:18px;height:18px}
+#jv-sky .jv-demo{color:var(--sun);padding-right:1.9cqw;border-right:1px solid #223b50;font-weight:450}
+#jv-sky .jv-demo i{width:6px;height:6px}
+#jv-sky .jv-seam{height:1px;background:linear-gradient(to right,#1d394d,#22455b 29%,transparent 49% 51%,#22455b 71%,#1d394d)}
+#jv-sky .jv-seam i,.jv-edge,.standby{display:none}
+#jv-sky .jv-seam:before,#jv-sky .jv-seam:after{background:linear-gradient(90deg,transparent 64%,#1c506d99 95%,transparent)}
+#jv-sky .jv-horizon{width:min(100%,1790px);margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;min-height:calc(100svh - clamp(60px,8.5svh,86px) - 78px);padding:clamp(10px,2.2svh,36px) 0 clamp(16px,3svh,38px);gap:0}
+#jv-sky .jv-stage{width:100%;height:clamp(350px,min(52svh,42cqw),640px);isolation:isolate}
+#jv-sky .jv-visual{mask-image:linear-gradient(transparent,#000 4% 96%,transparent)}
+#jv-sky .jv-side{--inset:clamp(12px,1.7cqw,33px);top:47.4%;width:24%;padding:clamp(13px,2.45svh,27px) var(--inset);align-items:stretch;display:block;text-align:left;transform:translateY(-50%);letter-spacing:-.025em;isolation:isolate;border:0;background:linear-gradient(105deg,#09223a8c,#0413224d 82%);box-shadow:inset 0 0 0 1px #71d5ff1a;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+#jv-sky .jv-side:before,#jv-sky .jv-side:after{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1}
+#jv-sky .jv-side:before{background:linear-gradient(90deg,#6df0ff,#43affd55 38%,transparent 80%) 0 0/100% 1px no-repeat,linear-gradient(#6deaff,transparent 90%) 0 0/1px 65% no-repeat,linear-gradient(270deg,#55c3eeaa,transparent 67%) bottom right/96% 1px no-repeat,linear-gradient(0deg,#41a5db,transparent 88%) bottom right/1px 48% no-repeat,linear-gradient(45deg,transparent 46%,#5eb9d690 48% 52%,transparent 54%) top right/14px 14px no-repeat,linear-gradient(45deg,transparent 46%,#5eb9d690 48% 52%,transparent 54%) bottom left/14px 14px no-repeat}
+#jv-sky .jv-side:after{background:repeating-linear-gradient(116deg,transparent 0 3px,#5fbfed70 3px 5px) bottom 6px right 9px/28px 4px no-repeat}
+#jv-sky .jv-left{left:5.4%}
+#jv-sky .jv-right{right:5.4%}
+#jv-sky .telehead{display:flex;align-items:center;line-height:16px;font:500 11px/16px "Bahnschrift","Segoe UI",sans-serif;letter-spacing:.24em;color:#7de7ff;gap:10px}
+#jv-sky .telehead i{display:block;width:8px;height:8px;border:1px solid #72e9ff;box-shadow:inset 0 0 0 2px #0a2336;background:#75e6fb}
+#jv-sky .telehead em{font-style:normal;letter-spacing:.1em;margin-left:auto;color:#618aa5;font-family:var(--jv-mono)}
+#jv-sky .jv-heading{letter-spacing:-.025em;font-family:"Bahnschrift","Segoe UI",var(--sans);font-size:clamp(20px,2.68cqw,47px);font-weight:525;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#jv-sky #jv-plate,#jv-sky #value{margin:clamp(10px,1.8svh,20px) 0 5px;letter-spacing:.012em;color:#f0faff;text-shadow:0 0 20px #289edc42}
+#jv-sky #value{letter-spacing:-.035em;color:#a0f5ff}
+#jv-sky #value.long{font-size:clamp(18px,2.32cqw,41px)}
+#jv-sky .subline,#jv-sky .ledger>div{display:flex;gap:4px 10px;align-items:baseline;font:400 clamp(12px,1.03cqw,17px)/1.5 var(--sans);color:#9ab8ce;overflow-wrap:anywhere;word-break:keep-all}
+#jv-sky .subline{flex-wrap:wrap;font-size:clamp(13px,1.12cqw,17px);color:#bdd4e8}
+#jv-sky #coverTag:not(:empty){color:var(--sun);line-height:1.05;border-left:1px solid #40617a;padding-left:10px}
+#jv-sky #gaugeText{margin-left:auto;font-family:"Bahnschrift",var(--sans);font-size:.98em;color:var(--ice)}
+#jv-sky #when{color:#91acc3;font-size:12px;line-height:1.5;margin-top:8px}
+#jv-sky #track{height:4px;margin-top:13px;background:#19364a;mask-image:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 7px)}
+#jv-sky #arc{display:block;height:100%;background:linear-gradient(to right,#147bb3,#76fcff);transform-origin:left;filter:none}
+#jv-sky .ledger:not(:empty){border-top:1px solid #25445b;margin-top:clamp(12px,2.2svh,23px);padding-top:clamp(9px,1.45svh,18px)}
+#jv-sky #track:not([hidden])+.ledger{border-top:0;padding-top:0;margin-top:12px}
+#jv-sky .ledger>div{justify-content:space-between;margin:6px 0;min-width:0}
+#jv-sky .ledger b{font-weight:500;max-width:68%;color:#e4f6ff;text-align:right}
+#jv-sky .ledger span,#jv-sky .ledger b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#jv-sky .jv-response{margin:0 auto;width:94%;line-height:1.5}
+#jv-sky .jv-wave{width:clamp(220px,29cqw,510px);height:clamp(24px,4svh,54px)}
+#jv-sky #jv-sentence{margin:5px auto 0;max-width:min(94%,1080px);font-weight:475;color:#eef9ff;font-size:clamp(18px,1.83cqw,32px);text-wrap:balance;letter-spacing:-.034em;line-height:1.45;overflow-wrap:anywhere}
+#jv-sky #jv-sentence b{font-weight:550;color:#91efff}
+#jv-sky #jv-sentence .explain{display:block;font-size:clamp(14px,1.19cqw,20px);font-weight:400;color:#c1daed;margin-top:5px;line-height:1.62;letter-spacing:-.02em}
+#jv-sky #annotation{font-size:clamp(12px,.95cqw,15px);margin-top:6px;line-height:1.5;color:#88a7bd;text-wrap:balance;overflow-wrap:anywhere}
+#jv-sky .find{margin:clamp(16px,3svh,42px) auto 0;width:min(90%,635px)}
+#jv-sky .bar{background:linear-gradient(105deg,#0c2a41e6,#081727 46%,#071724);border-radius:99px;gap:12px;min-height:60px;border:1px solid #315872;box-shadow:0 0 36px #008fff0c,inset 0 0 15px #0c50941a;padding:6px 11px 6px 6px;transition:border-color .2s,box-shadow .2s}
+#jv-sky .bar:focus-within,#jv-sky .bar:has([aria-pressed=true]){box-shadow:0 0 28px #0ba5ff2a,inset 0 0 15px #008fff10;border-color:#56ccec}
+#jv-sky .bar input{font:400 16px/1.5 var(--sans);letter-spacing:-.02em;padding:0 0 0 4px}
+#jv-sky .bar input::placeholder{color:#9db9ce}
+#jv-sky #mic,#jv-sky #listenAnswer,#jv-sky #search{flex:none;min-width:0;width:38px;height:38px;border-radius:50%;color:#92b7cb;background:none}
+#jv-sky #mic{width:46px;height:46px;border:1px solid #cbfcff;box-shadow:0 0 19px #22c7ff40;background:linear-gradient(135deg,#cbffff,#65e7ff 64%,#5cb8eb);color:#001c32}
+#jv-sky #mic svg{width:23px;height:23px;stroke-width:1.95}
+#jv-sky #mic[aria-pressed=true]{background:#ffcf85;box-shadow:0 0 24px #ffbc4a55;border-color:#ffdb8e}
+#jv-sky #search{color:#bcf6ff;border:1px solid #2b5a72;background:#123043}
+#jv-sky #listenAnswer:hover,#jv-sky #search:hover,#jv-sky[data-voice=speaking] #listenAnswer{color:white;background:#226889}
+#jv-sky #mic:hover{background:#edffff}
+#jv-sky #hint{margin:10px auto 0;color:#8fafc5;font-size:13px}
+#jv-sky #picker select,#jv-sky #notice,#jv-sky #loadWarning{margin:6px auto 12px}
+#jv-sky #sources{width:92%;max-width:1550px;margin:0 auto;border-top:1px solid #19364b}
+#jv-sky #sources>summary{display:flex;align-items:center;justify-content:center;gap:14px;min-height:50px;padding:0;color:#b6d2e6;font-size:13px}
+#jv-sky #sourceTitle{color:#85a5bc;font-size:13px;padding-left:14px;border-left:1px solid #254255;line-height:1.1}
+#jv-sky #sources>summary i{height:7px;width:7px;border:solid #7be2ff;border-width:0 1px 1px 0;transform:rotate(45deg) translateY(-2px)}
+#jv-sky #sources[open]>summary i{transform:rotate(225deg) translate(-1px,-1px)}
+#jv-sky #sources[open]>summary{color:#79edff}
+#jv-sky #facts,#jv-sky #unRecord{margin-top:3px;margin-bottom:25px}
+#jv-sky #caption,#jv-sky .detailLine{flex-wrap:wrap}
+#jv-sky #detail button{margin-top:12px}
+#jv-sky .scan{position:absolute;left:0;right:0;top:0;height:45px;pointer-events:none;background:linear-gradient(transparent,#5fefff1c);border-bottom:1px solid #9ffbffad;opacity:0}
+@keyframes jv-lens{0%{opacity:0;clip-path:inset(48% 0 49% 0);transform:perspective(900px) rotateY(var(--turn)) translateX(var(--fly)) scale(.82)}40%{opacity:1}100%{opacity:1;clip-path:inset(0);transform:perspective(900px) rotateY(0) translateX(0) scale(1)}}
+@keyframes jv-ink{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes jv-scan{0%{opacity:0;transform:translateY(-100%)}23%{opacity:1}100%{transform:translateY(330px);opacity:0}}
+@keyframes jv-fill{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
+@keyframes jv-cast{from{filter:brightness(1.45);transform:scale(.962)}to{filter:brightness(1);transform:scale(1)}}
+@keyframes jv-breathe{0%,100%{box-shadow:0 0 10px #ffbc4a50}50%{box-shadow:0 0 0 6px #ffcf8524,0 0 22px #ffbc4a85}}
+#jv-sky .jv-left{--turn:-20deg;--fly:19%}
+#jv-sky .jv-right{--turn:20deg;--fly:-19%}
+#jv-sky:not([data-still]) .reveal .jv-side{animation:jv-lens .65s .04s cubic-bezier(.15,.76,.15,1) backwards;translate:0 -50%;transform:none}
+#jv-sky:not([data-still]) .reveal .jv-right{animation-delay:.14s}
+#jv-sky:not([data-still]) .reveal .scan{animation:jv-scan .7s .18s ease-out}
+#jv-sky:not([data-still]) .reveal .ledger div,#jv-sky:not([data-still]) .reveal .jv-response,#jv-sky:not([data-still]) #sources[open]>section{animation:jv-ink .44s .26s both}
+#jv-sky:not([data-still]) .reveal .ledger div:nth-child(2){animation-delay:.34s}
+#jv-sky:not([data-still]) .reveal .ledger div:nth-child(3){animation-delay:.42s}
+#jv-sky:not([data-still]) .reveal #arc{animation:jv-fill .8s .18s both}
+#jv-sky:not([data-still]) .reveal .jv-field{animation:jv-cast .81s ease-out}
+#jv-sky:not([data-still]) #mic[aria-pressed=true]{animation:jv-breathe 1.6s ease-in-out infinite}
+@container(max-width:980px){
+ #jv-sky .jv-stage{height:clamp(273px,41cqw,390px)}
+ #jv-sky .jv-side{width:26%;--inset:13px;padding-block:16px}
+ #jv-sky .jv-left{left:2.8%}
+ #jv-sky .jv-right{right:2.8%}
+ #jv-sky .ledger>div{font-size:12px}
+ #jv-sky .jv-meta{gap:14px}
+ #jv-sky .jv-centername{font-size:12px}
+ #jv-sky .jv-meta button{font-size:12px;gap:5px}
+ #jv-sky #value.long{font-size:2.36cqw}
+}
+@container(max-width:710px){
+ #jv-sky .jv-stage{height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:3px}
+ #jv-sky .jv-visual{position:relative;grid-column:1/3;height:clamp(218px,min(64cqw,35svh),355px)}
+ #jv-sky .jv-horizon{min-height:0;padding-block:8px 16px;gap:6px}
+ #jv-sky .jv-side,#jv-sky:not([data-still]) .reveal .jv-side{position:relative;inset:auto;width:auto;transform:none;translate:none;padding:10px 3.6cqw;clip-path:none;background:none;box-shadow:none;min-width:0}
+ #jv-sky .jv-left{border-right:1px solid #295069;text-align:right}
+ #jv-sky .jv-side:before,#jv-sky .jv-side:after,#jv-sky .telehead em,#jv-sky #track,#jv-sky #gaugeText,#jv-sky #when,#jv-sky .ledger,#jv-sky .telehead i{display:none}
+ #jv-sky .telehead{font-size:10px}
+ #jv-sky .jv-left .telehead,#jv-sky .jv-left .subline{justify-content:end}
+ #jv-sky .subline{font-size:12px;gap:7px}
+ #jv-sky #jv-plate,#jv-sky #value,#jv-sky #value.long{margin:6px 0;font-size:clamp(16px,5.6cqw,29px);line-height:1.22}
+ #jv-sky #value.long{font-size:4.75cqw}
+ #jv-sky .jv-hdr{height:57px;margin-inline:4%}
+ #jv-sky .jv-name{width:clamp(84px,25cqw,126px)}
+ #jv-sky .jv-meta{gap:9px}
+ #jv-sky .jv-meta #openFiles span{display:none}
+ #jv-sky .jv-meta #openFiles svg{display:block}
+ #jv-sky .jv-meta button,#jv-sky .jv-meta #rsOpen,#jv-sky .jv-meta #openFiles{width:32px;padding:0;margin:0}
+ #jv-sky .jv-demo{border:0;padding:0;font-size:11px}
+ #jv-sky .find{width:92%;margin-top:12px}
+ #jv-sky .bar{min-height:50px;gap:4px;padding:5px 7px 5px 5px}
+ #jv-sky #mic{width:40px;height:40px}
+ #jv-sky #listenAnswer,#jv-sky #search{width:32px;height:32px}
+ #jv-sky #jv-sentence{font-size:clamp(17px,4.9cqw,22px);width:98%;margin-top:1px}
+ #jv-sky #jv-sentence .explain{font-size:14px}
+ #jv-sky #hint,#jv-sky #annotation{font-size:12px}
+ #jv-sky #annotation{margin-inline:2%}
+ #jv-sky .jv-wave{height:23px}
+ #jv-sky #sourceTitle{font-size:12px}
+}
+@container(max-width:370px){#jv-sky .jv-meta{gap:3px}#jv-sky .jv-meta button,#jv-sky .jv-meta #rsOpen,#jv-sky .jv-meta #openFiles{width:29px}#jv-sky #query{font-size:14px}}
+#jv-sky .jv-side{top:50%}
+#jv-sky #notice button{display:inline-flex;margin:5px 8px}
+#jv-sky #hint{overflow-wrap:anywhere}
+#jv-sky #gaugeText{font-size:.88em}
+#jv-sky .jv-horizon{padding-block:clamp(8px,1.65svh,32px);min-height:calc(100svh - clamp(60px,8.5svh,86px) - 70px)}
+@container(max-width:710px){#jv-sky .jv-side{top:auto}#jv-sky .jv-horizon{min-height:min(740px,calc(100svh - 128px))}#jv-sky #query{font-size:15px}}
+@media print{#jv-sky .bar,#jv-sky .jv-visual,#jv-sky .jv-meta{display:none}}
+/* Projection room. The visible controls remain regular HTML above the light field. */
+html,body{background:#01060b;min-height:100%;scrollbar-color:#265164 #04101a}
+#jv-sky{--skyblue:#8defff;--dim:#88aabd;--gold:#ffc585;--rule:#598ba459;--head:clamp(59px,8svh,88px);--foot:clamp(46px,6svh,63px);--ink:1;--tag:0;font-feature-settings:"tnum";background:transparent}
+#jv-sky .jv-console{padding:0;min-height:100svh;background:radial-gradient(ellipse 80% 67% at 49% 37%,#041927 0,#020f19 43%,#020811 73%,#01050b 99%);overflow:clip}
+#jv-sky .jv-console:before{background:linear-gradient(91deg,#0009166b,transparent 20% 75%,#000a1069),radial-gradient(ellipse at 50% -15%,#0c476546,transparent 59%);mask:none}
+#jv-sky .jv-console:after{background:repeating-linear-gradient(180deg,#abdfff01 0 1px,transparent 1px 4px);opacity:.7}
+#jv-sky .jv-hdr{height:var(--head);margin:0 max(4.25cqw,22px);z-index:3}
+#jv-sky .jv-name{width:clamp(111px,10.75cqw,194px);filter:drop-shadow(0 0 12px #77ebff4a)}
+#jv-sky .jv-seam{background:linear-gradient(90deg,#52768e66,transparent 44%,transparent 56%,#52768e66)}
+#jv-sky .jv-seam:before,#jv-sky .jv-seam:after{position:absolute;content:"";inset:0 auto auto 0;width:44px;background:linear-gradient(90deg,#a7f6ff,transparent)}
+#jv-sky .jv-seam:after{left:auto;right:0}
+#jv-sky .jv-horizon{width:100%;max-width:none;box-sizing:border-box;position:relative;display:grid;grid-template-rows:minmax(395px,1fr) auto auto;grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 8px;height:calc(100svh - var(--head) - var(--foot));min-height:fit-content;isolation:isolate}
+#cosmos{position:absolute;display:block;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#jv-sky .jv-stage{height:100%;width:100%;display:block;position:relative;overflow:visible}
+#jv-sky .jv-visual{width:0;height:0;position:absolute;inset:auto;transform:translate(-50%,-50%);border-radius:50%;mask:none;z-index:2;outline-color:var(--skyblue);cursor:pointer}
+#jv-sky .jv-visual:focus-visible{outline:1px dashed #67dfed}
+#jv-sky .jv-field{display:none}
+#jv-sky .jv-wave{height:clamp(20px,3.2svh,35px);width:clamp(180px,18vw,335px)}
+#jv-sky .jv-response{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;min-height:clamp(111px,14svh,157px);margin:0 auto;padding-inline:2%;z-index:1;opacity:var(--ink);transform:translateY(var(--shift,0px))}
+#jv-sky #idleTitle,#jv-sky #jv-sentence{font-size:clamp(21px,1.96cqw,34px);letter-spacing:-.044em;line-height:1.48;margin:5px auto 0;max-width:1100px;text-shadow:0 2px 22px #5598ba28;font-weight:430;word-break:keep-all;text-align:center}
+#jv-sky #idleTitle{letter-spacing:-.055em;font-size:clamp(24px,2.4cqw,41px);font-weight:380;color:#ebfbff}
+#jv-sky[data-scene=idle] #jv-sentence,#jv-sky[data-scene=idle] #annotation,#jv-sky[data-scene=result] #idleTitle{display:none}
+#jv-sky[data-scene=idle] #folio{visibility:hidden}
+#jv-sky[data-scene=idle] .jv-response{justify-content:center;padding-bottom:7px}
+#jv-sky #jv-sentence .explain{font-size:clamp(14px,1.19cqw,21px);margin-top:5px;font-weight:400;line-height:1.5;color:#c2dced}
+#jv-sky #annotation{line-height:1.5;font-size:clamp(12px,.92cqw,15px);margin:5px 0 0;color:#87a5b9}
+#jv-sky .find{margin:clamp(11px,2.3svh,27px) auto 5px;width:min(90%,664px);max-width:664px;z-index:3}
+#jv-sky .bar{background:linear-gradient(120deg,#0b2837d9,#061422e0 40%,#081b28c9 100%);box-shadow:0 0 38px #4acbf709,inset 0 1px 12px #b1ebff05;border-color:#416478b3;min-height:60px}
+#jv-sky #mic{border:1px solid #caefff;background:radial-gradient(circle at 36% 20%,#e4ffff,#87e8fc 52%,#4eb9db);box-shadow:0 0 20px #55e5ff26}
+#jv-sky #mic[aria-pressed=true]{background:linear-gradient(135deg,#ffe7bf,#ffac59);box-shadow:0 0 25px #d98439b0}
+#jv-sky #hint{margin-top:12px;font-size:clamp(12px,.96cqw,15px);color:#86aabc}
+#jv-sky #sources{margin:0 auto;border-top:1px solid #6bcfff26}
+#jv-sky #sources>summary{min-height:var(--foot)}
+#jv-sky #sourceTitle{color:#a0becd}
+#jv-sky #vehicleId{position:absolute;left:27.3%;top:82%;line-height:1.32;text-align:center;transform:translateX(-50%);opacity:var(--tag);white-space:nowrap}
+#jv-sky #jv-plate{margin:0;font:500 clamp(23px,2.2cqw,39px)/1.14 "Bahnschrift",var(--sans);letter-spacing:.046em;text-shadow:0 0 22px #9fdff363}
+#jv-sky #vehicleId span{display:inline-block;font-size:clamp(13px,1.1cqw,18px);letter-spacing:.04em;color:#9dc9da;margin-top:7px}
+#jv-sky #vehicleId #coverTag:not(:empty){margin-left:10px;border-color:#417186;color:var(--gold)}
+#jv-sky .folio{position:absolute;inset:9% auto 9% 47%;width:min(45%,850px);margin:auto 0;min-height:0;max-height:478px;display:flex;flex-direction:column;justify-content:space-evenly;isolation:isolate;transform-origin:0% 47%;will-change:transform,clip-path;--cut:22px;--pad:clamp(20px,2.6cqw,49px);padding:clamp(12px,2.1svh,27px) var(--pad);box-sizing:border-box;--tint:#8aefff;--glow:#39d3ef;--info:1;--data:0px}
+#jv-sky .folio[data-kind=parts]{--tint:#9ef6e2;--glow:#5efad2}
+#jv-sky .folio[data-kind=map],#jv-sky .folio[data-kind=loc]{--tint:#ffd7a0;--glow:#f6ad5c}
+#jv-sky .folio .surface,#jv-sky .folio .rim,#jv-sky .folio .ray{position:absolute;inset:0;z-index:-1;pointer-events:none}
+#jv-sky .folio .surface{background:radial-gradient(ellipse at -20% 44%,#0f52626e,transparent 74%),linear-gradient(112deg,#112f42d6,#051421bb 63%,#123b4a55);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+#jv-sky .folio .rim{background:linear-gradient(90deg,var(--tint),#6aa3c659 40%,#5fadc87a 78%,var(--glow)) top left/calc(100% - var(--cut)) 1px no-repeat,linear-gradient(270deg,var(--tint),#639aae45 41%,#385c6d) bottom right/calc(100% - var(--cut)) 1px no-repeat,linear-gradient(var(--tint),transparent 40%,#6ea2be96) top left/1px calc(100% - var(--cut)) no-repeat,linear-gradient(var(--glow),transparent 67%,var(--tint)) bottom right/1px calc(100% - var(--cut)) no-repeat,linear-gradient(45deg,transparent 48%,var(--glow) 49% 50%,transparent 52%) top right/var(--cut) var(--cut) no-repeat,linear-gradient(45deg,transparent 48%,#5c93a5 49% 50%,transparent 52%) bottom left/var(--cut) var(--cut) no-repeat}
+#jv-sky .surface:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#7bbee708 1px,transparent 1px),linear-gradient(90deg,#7bbee708 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(135deg,#111,transparent 52%,black)}
+#jv-sky .rim:before,#jv-sky .rim:after{content:"";position:absolute;width:14%;height:2px;background:var(--tint);box-shadow:0 0 13px var(--glow);top:0;left:0}
+#jv-sky .rim:after{inset:auto 0 0 auto;width:6%;height:2px}
+#jv-sky .folio .ray{z-index:2;left:var(--sweep,110%);width:15%;transform:translateX(-100%);opacity:var(--beam,0);background:linear-gradient(90deg,transparent,#88f6ff55);border-right:2px solid #e3feff;box-shadow:10px 0 24px #90d9ff2e}
+#jv-sky .f-head,#jv-sky .f-head>div,#jv-sky .progression,#jv-sky :is(#carInfo,[data-ghost="carInfo"]),#jv-sky :is(#carInfo,[data-ghost="carInfo"])>div{display:flex;align-items:center}
+#jv-sky .f-head{gap:16px;color:#d7f4ff;font-size:clamp(13px,1.08cqw,17px);letter-spacing:.02em}
+#jv-sky :is(#readoutTitle,[data-ghost="readoutTitle"]) b{font:600 clamp(15px,1.36cqw,25px)/1 "Bahnschrift",var(--sans);letter-spacing:.16em;color:var(--tint)}
+#jv-sky :is(#readoutTitle,[data-ghost="readoutTitle"]) span{border-left:1px solid #84b1c55c;margin-left:13px;padding-left:14px;line-height:1}
+#jv-sky :is(#folioDate,[data-ghost="folioDate"]){margin-left:auto;color:#a9c4d6;font-size:clamp(12px,1.02cqw,16px);font-variant-numeric:tabular-nums}
+#jv-sky .slits{width:30px;height:9px;background:repeating-linear-gradient(-62deg,var(--tint) 0 2px,transparent 2px 6px);opacity:.8}
+#jv-sky .f-body{display:flex;flex-direction:column;justify-content:center;position:relative;gap:clamp(10px,2svh,28px);flex:1;min-height:0}
+#jv-sky .f-total{display:flex;align-items:baseline;justify-content:space-between;gap:8px;line-height:1.14;position:relative}
+#jv-sky :is(#metric,[data-ghost="metric"]){font-size:clamp(15px,1.28cqw,21px);color:#e0f5ff;font-weight:500;letter-spacing:-.04em}
+#jv-sky :is(#value,[data-ghost="value"]){font:470 clamp(35px,min(4.42cqw,7.1svh),85px)/1 "Bahnschrift",var(--sans);color:#ecfbff;letter-spacing:-.034em;margin:0;overflow-wrap:anywhere;word-break:keep-all;text-shadow:0 0 25px #41cdd447}
+#jv-sky :is(#value,[data-ghost="value"]) small{font:460 .55em/1 var(--sans);color:var(--tint);margin-left:.19em;letter-spacing:0}
+#jv-sky :is(#value,[data-ghost="value"]).tight{font-size:clamp(20px,3.1cqw,45px)}
+#jv-sky .f-grid,#jv-sky :is(#diagram,[data-ghost="diagram"]),#jv-sky :is(#carInfo,[data-ghost="carInfo"]){opacity:var(--info);transform:translateY(var(--data))}
+#jv-sky .progression{gap:18px}
+#jv-sky .progression:has([hidden]){display:none}
+#jv-sky :is(#track,[data-ghost="track"]){margin:0;flex:1;height:7px;background:#38627680;mask-image:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px)}
+#jv-sky :is(#arc,[data-ghost="arc"]){background:linear-gradient(90deg,#268eae,#a6f9ff);transform:scaleX(var(--info));box-shadow:0 0 8px #48e7ff}
+#jv-sky :is(#gaugeText,[data-ghost="gaugeText"]){color:var(--tint);font:420 clamp(13px,1cqw,18px)/1.2 var(--sans)}
+#jv-sky :is(#readout,[data-ghost="readout"]){padding:0;display:grid;gap:clamp(6px,1.2svh,15px)}
+#jv-sky :is(#readout,[data-ghost="readout"]):not(:empty){margin-top:clamp(10px,2svh,21px)}
+#jv-sky :is(#readout,[data-ghost="readout"])>div{display:flex;align-items:baseline;gap:16px;color:#a5c6d4;font-weight:400;font-size:clamp(14px,1.18cqw,21px)}
+#jv-sky :is(#readout,[data-ghost="readout"])>div:after{content:"";order:1;flex:1;height:1px;background:repeating-linear-gradient(to right,#84c5e744 0 2px,transparent 2px 5px)}
+#jv-sky :is(#readout,[data-ghost="readout"]) b{order:2;color:#f2fcff;font-size:1.12em;letter-spacing:-.025em;font-weight:500;text-align:right}
+#jv-sky :is(#readout,[data-ghost="readout"]) span,#jv-sky :is(#readout,[data-ghost="readout"]) b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:73%}
+#jv-sky :is(#when,[data-ghost="when"]){color:#88bccc;margin:6px 0 0}
+#jv-sky :is(#carInfo,[data-ghost="carInfo"]){border-top:1px solid #6999b94d;padding-top:clamp(10px,1.8svh,21px);font-size:clamp(12px,.98cqw,17px);line-height:1.35;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#849fb4}
+#jv-sky :is(#carInfo,[data-ghost="carInfo"])>div{gap:9px}
+#jv-sky :is(#carInfo,[data-ghost="carInfo"]) b{font-weight:470;color:#c7e7f2}
+#jv-sky :is(#carInfo,[data-ghost="carInfo"]):empty,#jv-sky :is(#diagram,[data-ghost="diagram"]):empty{display:none}
+#jv-sky .folio[data-kind=map] .f-body{display:grid;grid-template-columns:1fr 45%;grid-template-rows:auto auto;align-content:center;column-gap:0;row-gap:13px}
+#jv-sky .folio[data-kind=map] .f-total{flex-direction:column;gap:12px}
+#jv-sky .folio[data-kind=map] :is(#value,[data-ghost="value"]){font-size:clamp(30px,3.3cqw,62px);color:var(--tint)}
+#jv-sky .folio[data-kind=map] :is(#diagram,[data-ghost="diagram"]){grid-column:2;grid-row:1/3;align-self:center;width:100%}
+#jv-sky :is(#diagram,[data-ghost="diagram"]) svg{width:100%;height:auto;max-height:26svh;display:block}
+#jv-sky .folio[data-kind=map] :is(#readout,[data-ghost="readout"]){margin:0}
+#jv-sky .folio[data-kind=map] :is(#readout,[data-ghost="readout"])>div{display:block;font-size:clamp(12px,1.06cqw,17px)}
+#jv-sky .folio[data-kind=map] :is(#readout,[data-ghost="readout"]) b{margin-left:10px}
+#jv-sky .folio[data-kind=map] :is(#readout,[data-ghost="readout"])>div:nth-child(n+2),#jv-sky .folio.illustrated[data-kind=parts] .f-grid{display:none}
+#jv-sky .folio.illustrated[data-kind=parts] :is(#diagram,[data-ghost="diagram"]){display:flex;justify-content:center;gap:16px;min-height:0}
+#jv-sky .part{display:flex;flex-direction:column;align-items:center;min-height:0;flex:1;max-width:54%;font-size:clamp(13px,1.1cqw,19px);color:#d2f6fc;text-align:center;gap:6px}
+#jv-sky :is(#diagram,[data-ghost="diagram"]) .part svg{max-height:min(15svh,145px);min-height:0;flex:1 1 auto;filter:drop-shadow(0 0 10px #0aaed33d)}
+#jv-sky .folio.illustrated[data-kind=parts] .f-body{gap:10px;padding-block:10px}
+#jv-sky .folio .part span{font-weight:500}
+#jv-sky .afterimage{pointer-events:none}
+#jv-sky .afterimage .f-body{opacity:.8}
+#jv-sky .afterimage{mask-image:repeating-linear-gradient(0deg,#fff 0 2px,#fff8 2px 4px)}
+#jv-sky .part:first-child{transform:translateX(calc(22% * var(--split,0)))}
+#jv-sky .part+.part{transform:translateX(calc(-22% * var(--split,0)))}
+#jv-sky :is(#value,[data-ghost="value"]).long{font-size:clamp(29px,min(4.1cqw,7svh),76px)}
+#jv-sky :is(#value,[data-ghost="value"]).tight{font-size:clamp(20px,min(3cqw,5svh),45px)}
+#jv-sky #vehicleId{top:var(--caption-top)}
+#jv-sky #notice{font-size:13px}
+#jv-sky #candidates button{color:#b7f4ff;background:#0c283c;border:1px solid #3a849d;padding:7px 12px;border-radius:7px}
+@media(max-height:810px) and (min-width:761px){
+ #jv-sky .jv-horizon{grid-template-rows:minmax(350px,1fr) auto auto}
+ #jv-sky .folio{inset-block:6%;padding-block:15px}
+ #jv-sky :is(#readout,[data-ghost="readout"]){gap:6px}
+ #jv-sky #vehicleId{top:82%}
+ #jv-sky .jv-response{min-height:106px}
+ #jv-sky #idleTitle{font-size:29px}
+ #jv-sky .find{margin-top:9px}
+ #jv-sky .bar{min-height:53px;padding-block:4px}
+ #jv-sky #hint{margin-top:7px}
+}
+@container(max-width:1050px){
+ #jv-sky #vehicleId{left:23.2%}
+ #jv-sky .folio{left:44%;width:53%;--pad:20px}
+ #jv-sky :is(#carInfo,[data-ghost="carInfo"]){gap:6px}
+ #jv-sky :is(#carInfo,[data-ghost="carInfo"])>div{gap:5px}
+ #jv-sky .f-head{gap:10px}
+ #jv-sky .slits{display:none}
+ #jv-sky :is(#readoutTitle,[data-ghost="readoutTitle"]) span{margin-left:8px;padding-left:9px}
+}
+@container(max-width:760px){
+ #jv-sky .jv-horizon{grid-template-rows:minmax(350px,1fr) auto auto;min-height:min-content;height:calc(100svh - var(--head) - 15px)}
+ #jv-sky[data-scene=result] .jv-horizon{height:calc(100svh - var(--head) - 43px);grid-template-rows:minmax(360px,1fr) auto auto}
+ #jv-sky .jv-response{gap:0;padding:0;width:95%;min-height:0;justify-content:center}
+ #jv-sky #jv-sentence{font-size:clamp(17px,4.75cqw,22px);line-height:1.42;max-width:98%;margin-top:4px}
+ #jv-sky #jv-sentence .explain{font-size:13px;margin-top:2px;line-height:1.46}
+ #jv-sky #idleTitle{font-size:clamp(20px,5.8cqw,28px)}
+ #jv-sky #annotation{font-size:11px;margin-top:4px}
+ #jv-sky .jv-wave{height:19px}
+ #jv-sky .find{width:92%;margin-block:12px 0}
+ #jv-sky #hint{font-size:12px;margin-top:7px}
+ #jv-sky .bar{min-height:51px}
+ #jv-sky #vehicleId{top:39.5%;left:50%;transform:translate(-50%,0);display:flex;align-items:center;gap:9px}
+ #jv-sky #jv-plate{font-size:19px;margin:0}
+ #jv-sky #vehicleId span{font-size:12px;margin:0}
+ #jv-sky #vehicleId #coverTag:not(:empty){margin:0;padding-left:7px}
+ #jv-sky .folio{inset:48% 4% 2%;width:auto;max-height:290px;--pad:4cqw;padding-block:11px;--cut:13px}
+ #jv-sky .f-body{gap:6px}
+ #jv-sky .f-head,#jv-sky :is(#readoutTitle,[data-ghost="readoutTitle"]) b{font-size:12px}
+ #jv-sky :is(#folioDate,[data-ghost="folioDate"]){font-size:11px}
+ #jv-sky :is(#carInfo,[data-ghost="carInfo"]){padding-top:7px;font-size:11px;gap:4px}
+ #jv-sky :is(#carInfo,[data-ghost="carInfo"])>div{gap:4px}
+ #jv-sky :is(#carInfo,[data-ghost="carInfo"])>div:nth-child(2):not(:last-child){display:none}
+ #jv-sky :is(#value,[data-ghost="value"]),#jv-sky :is(#value,[data-ghost="value"]).long{font-size:clamp(24px,7.3cqw,34px);margin:0}
+ #jv-sky :is(#metric,[data-ghost="metric"]){font-size:13px}
+ #jv-sky :is(#readout,[data-ghost="readout"]){gap:3px}
+ #jv-sky :is(#readout,[data-ghost="readout"]):not(:empty){margin-top:7px}
+ #jv-sky :is(#readout,[data-ghost="readout"])>div,#jv-sky :is(#readout,[data-ghost="readout"]) b{font-size:12px}
+ #jv-sky :is(#gaugeText,[data-ghost="gaugeText"]){display:block;font-size:11px}
+ #jv-sky :is(#track,[data-ghost="track"]){display:block;margin:0;height:5px}
+ #jv-sky .folio[data-kind=map] :is(#value,[data-ghost="value"]){font-size:24px}
+ #jv-sky .folio[data-kind=map] .f-body{row-gap:5px}
+ #jv-sky :is(#diagram,[data-ghost="diagram"]) svg{max-height:15svh}
+ #jv-sky .part{gap:2px;font-size:12px}
+ #jv-sky :is(#diagram,[data-ghost="diagram"]) .part svg{max-height:min(11svh,95px)}
+ #jv-sky .folio[data-kind=map] :is(#readout,[data-ghost="readout"]) b{display:block;margin:0;text-align:left;max-width:95%}
+ #jv-sky .jv-hdr{margin-inline:4%}
+ #jv-sky .f-grid :is(#when,[data-ghost="when"]){margin:0}
+}
+@media(max-height:710px) and (max-width:760px){
+ #jv-sky .folio{inset-block:45.5% 1%;padding-block:9px}
+ #jv-sky #vehicleId{top:37%}
+ #jv-sky :is(#readout,[data-ghost="readout"])>div,#jv-sky :is(#readout,[data-ghost="readout"]) b{font-size:11px}
+ #jv-sky .jv-response #annotation{font-size:10px}
+}
+@media(max-width:610px){#jv-sky:has(#voiceSwitch){--head:82px}}
+
+</style>
+</head>
+<body>
+<script>window.ceoHosted=true</script>
+<main hidden data-scene="idle" id="jv-sky" aria-label="대표님 차량 조회">
+ <div class="jv-console">
+   <header class="jv-hdr">
+     <div class="jv-mast"><svg viewBox="0 0 190 23" role="img" aria-label="JARVIS" class="jv-name">
+          <g fill="none" stroke="currentColor" stroke-width="3.1">
+            <path d="M0 20H16Q22 20 22 14V2H7M34 21L47 2H49L62 21M41 15H55M75 22V3H92L96 6V10L92 13H76M88 13L98 21M109 2L122 21L135 2M148 1V22M189 3H171L167 6V9L170 12H185L188 15V18L185 21H166"/>
+          </g>
+        </svg><div class="jv-centername">KGM 성수서비스센터 <span>대표님용</span></div></div>
+     <div class="jv-meta">
+       <span class="jv-demo"><i></i><span id="modeText">예시 자료</span></span>
+       <button id="rsOpen" class="edgeButton" type="button" aria-label="답변 설정" title="답변 설정" aria-haspopup="dialog">
+         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 6h3m6 0h9M3 12h10m6 0h2M3 18h3m6 0h9"/><circle cx="9" cy="6" r="2.5"/><circle cx="16" cy="12" r="2.5"/><circle cx="9" cy="18" r="2.5"/></svg><span>답변 설정</span>
+       </button>
+       <button id="openFiles" type="button" class="edgeButton" aria-label="자료 열기" title="자료 열기" aria-expanded="false" aria-controls="fileShelf">
+         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6q0-2 2-2H10l2 2.6H20a2 2 0 0 1 2 2V18q0 2-2 2H4.5q-2 0-2-2Z M3 10h18"/></svg><span>자료 열기</span>
+       </button>
+       <button type="button" class="jv-pause" aria-label="움직임 멈추기" title="움직임 멈추기">
+         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path class="jv-ii" d="M9.5 8v8M14.5 8v8" stroke-width="2"/><path class="jv-tri" d="M10 7.4l6 4.6-6 4.6z" fill="currentColor"/></svg>
+       </button>
+     </div>
+     <div class="jv-seam" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+   </header>
+   <section id="fileShelf" hidden>
+     <div class="line">
+       <button class="edgeButton" id="xlsxOpen">AOS 엑셀 선택</button>
+       <button class="edgeButton" id="pdfOpen">청구서 PDF 추가</button>
+       <button class="plainButton" id="resetData">자료 비우기</button>
+       <button class="plainButton" id="useSample">예시로 보기</button>
+       <input type="file" id="xlsx" accept=".xlsx" hidden aria-label="AOS 보험청구 현황 엑셀">
+       <input type="file" id="pdf" accept=".pdf" hidden multiple aria-label="BOLT 수리비 청구서 PDF 여러 개">
+     </div>
+     <p>엑셀 1개와 청구서 여러 개를 열 수 있습니다. 새 엑셀은 이전 목록을 교체합니다. 자료는 이 창에서만 읽고 새로고침하면 비워집니다.</p>
+     <div id="importState" role="status"></div>
+   </section>
+   <div class="jv-horizon">
+<canvas id="cosmos" aria-hidden="true"></canvas>
+<div class="jv-stage">
+  <div class="jv-visual" role="button" tabindex="0" aria-label="마이크로 질문하기"></div>
+  <div id="vehicleId"><div id="jv-plate"></div><span id="model"></span><span id="coverTag"></span></div>
+  <article id="folio" class="folio" aria-label="질문에 대한 자료">
+   <div class="surface"></div><div class="rim"></div><div class="ray"></div>
+   <div class="f-head"><div id="readoutTitle"></div><div id="folioDate"></div><div class="slits"></div></div>
+   <div class="f-body">
+     <div class="f-total"><div id="metric"></div><div id="value"></div></div>
+     <div id="diagram"></div>
+     <div class="f-grid">
+       <div class="progression"><div id="track" hidden><i id="arc"></i></div><span id="gaugeText"></span></div>
+       <div id="readout"></div>
+       <div id="when"></div>
+     </div>
+   </div>
+   <div id="carInfo"></div>
+  </article>
+</div>
+<div class="jv-response">
+ <div class="waveband"><canvas class="jv-wave" aria-hidden="true"></canvas></div>
+ <div id="idleTitle">대표님, 무엇을 도와드릴까요?</div>
+ <div id="jv-sentence" role="status" aria-live="polite"></div>
+ <div id="annotation"></div>
+</div>
+
+    <div class="find">
+      <div id="loadWarning" role="alert" hidden></div>
+      <div id="notice" role="status" hidden></div>
+      <div id="candidates" aria-label="차량번호 선택" hidden></div>
+      <div id="picker"></div>
+      <div class="bar">
+        <button type="button" id="mic" title="음성 대화 시작 또는 종료" aria-pressed="false" aria-label="음성 대화 시작 또는 종료"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button>
+        <input id="query" type="search" enterkeyhint="search" placeholder="차량번호나 궁금한 내용을 물어보세요" aria-label="전체 차량번호나 뒤 네 자리, 이어서 질문" autocomplete="off" spellcheck="false" maxlength="96">
+        <button id="listenAnswer" aria-label="답변 듣기" title="기기의 한국어 음성으로 답변 듣기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+        <button id="search" type="button" aria-label="질문하기" title="질문하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      </div>
+      <p id="hint"></p>
+    </div>
+   </div>
+   <details id="sources">
+     <summary><span>조회 자료</span><small id="sourceTitle"></small><i></i></summary>
+     <section id="facts" aria-label="원본 자료 내역">
+       <div id="caption"></div>
+       <div id="detail"></div>
+       <div id="foot"></div>
+     </section>
+     <section id="unRecord" aria-label="UN 입고 기록" hidden></section>
+   </details>
+   <div class="jv-edge" aria-hidden="true"></div>
+ </div>
+</main>
+<dialog id="replySettings" aria-labelledby="rsTitle" aria-describedby="rsPrivacy">
+  <header class="rs-head">
+    <div>
+      <h2 id="rsTitle">답변 설정</h2>
+      <p id="rsPrivacy">이 브라우저에만 저장됩니다. 고객 정보와 API 키는 입력하지 마세요.</p>
+    </div>
+    <button type="button" id="rsClose" aria-label="답변 설정 닫기" title="닫기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </header>
+  <div class="rs-body">
+    <aside class="rs-side" aria-label="질문 관리">
+      <div class="rs-row">
+        <h3>질문 목록</h3>
+        <button type="button" id="rsAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>질문 추가</button>
+      </div>
+      <div id="rsList" role="group" aria-label="편집할 질문 선택"></div>
+      <select id="rsMobileRule" aria-label="편집할 질문 선택"></select>
+    </aside>
+    <section class="rs-editor" aria-label="질문과 답변 편집">
+      <div class="rs-pair">
+        <div><label for="rsName">제목</label><input type="text" id="rsName" maxlength="30" autocomplete="off" placeholder="예) 보험사 지급금액"></div>
+        <div><label for="rsKind">답변 유형</label><select id="rsKind" aria-describedby="rsHint"></select></div>
+      </div>
+      <p id="rsHint"></p>
+      <div id="rsFeeBox" class="rs-field" hidden>
+        <h3>면책금 메모가 없을 때</h3>
+        <small>같은 사고로 확인된 BOLT 청구서 총액을 우선하고, 없으면 자차 AOS 청구액으로 예상합니다. 범위나 조건이 메모에 있으면 확인을 안내합니다.</small>
+        <div class="rs-fees">
+          <label>수리비 비율 (%)<input id="rsFeeRate" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="20"></label>
+          <label>최소액 (원)<input id="rsFeeMin" type="text" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="200,000"></label>
+          <label>최대액 (원)<input id="rsFeeMax" type="text" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="500,000"></label>
+        </div>
+        <label for="rsFee">고정 예상액 (원) · 선택 사항</label>
+        <input id="rsFee" type="text" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="비워 두면 위 비율과 범위를 적용합니다.">
+        <small>입력하면 비율과 최소·최대액을 적용하지 않고 이 금액을 사용합니다.</small>
+      </div>
+      <div class="rs-field">
+        <label for="rsQuestions">이렇게 물으면</label>
+        <small id="rsQuestionsNote">차량번호를 빼고 한 줄에 질문 하나씩 입력하세요.</small>
+        <textarea id="rsQuestions" rows="3" aria-describedby="rsQuestionsNote" placeholder="얼마 들어왔어?&#10;얼마 받았어?" spellcheck="false"></textarea>
+      </div>
+      <div class="rs-field">
+        <label for="rsTemplate">이렇게 답해요</label>
+        <small id="rsTokenNote">아래 항목을 누르면 커서 위치에 넣을 수 있어요.</small>
+        <textarea id="rsTemplate" rows="3" aria-describedby="rsTokenNote" placeholder="대표님께 드릴 답변을 입력하세요." spellcheck="false"></textarea>
+        <div id="rsTokens" role="group" aria-label="답변에 넣을 항목"></div>
+      </div>
+      <div class="rs-demo">
+        <h3>미리보기 <small>예시 자료</small></h3>
+        <p id="rsExample"></p>
+        <p id="rsPreview" aria-live="polite"></p>
+      </div>
+      <div class="rs-options">
+        <button type="button" id="rsImport">불러오기</button>
+        <input hidden type="file" id="rsFile" accept=".json,application/json" aria-label="답변 설정 파일">
+        <button type="button" id="rsExport">내보내기</button>
+        <button type="button" id="rsReset">기본값 복원</button>
+        <button type="button" id="rsDelete">규칙 삭제</button>
+      </div>
+    </section>
+  </div>
+  <footer class="rs-foot">
+    <p id="rsMessage" role="status"></p>
+    <button type="button" id="rsSave">저장</button>
+  </footer>
+</dialog>
+
+
+
+
+
+<script type="text/plain" id="licenses">PDF.js
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+</script>
+<script>
+let pdfReady;
+window.jarvisPdf=()=>pdfReady??=Promise.all([import('./pdf.js?v=v24-cinema-20261217'),import('./pdf-worker.js?v=v24-cinema-20261217')]).then(([pdf,worker])=>{
+  globalThis.pdfjsWorker=worker;pdf.GlobalWorkerOptions.workerSrc='./pdf-worker.js?v=v24-cinema-20261217';return pdf;
+}).catch(err=>{pdfReady=null;throw err});
+</script>
+<script>
+// BOLT 수리비 청구서 전용. PDF.js 텍스트 좌표는 A4(595×842 pt)로 정규화한다.
+// 발행일과 사고접수번호를 사용하며 수납금액은 AOS 지급액과 별도다.
+(() => {
+  "use strict";
+  const clean = value => value.normalize("NFC").replace(/[\s\u200B-\u200D\uFEFF]+/g, "");
+  const num = s => {
+    const t = clean(s);
+    if (!/^-?(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(t)) return null;
+    const n = Number(t.replaceAll(",", ""));
+    return Number.isSafeInteger(n) ? n : null;
+  };
+  const sections = new Map([
+    ["순번소요부품명수량금액사정금액", "parts"],
+    ["순번작업내역수량금액사정금액", "labor"],
+    ["순번외주내역수량단가금액사정금액", "outsource"]
+  ]);
+  const fields = ["parts", "labor", "outsource", "subtotal", "vat", "total"];
+  const edges = [21, 117, 209, 301, 392, 485, 577];
+  function getRows(page, items) {
+    const [left, bottom, right, top] = page.view;
+    const sx = 595 / (right-left), sy = 842 / (top-bottom);
+    const words = items.filter(i => i.str && i.str.trim()).map(i => ({
+      x:(i.transform[4]-left)*sx, y:(top-i.transform[5])*sy,
+      w:i.width*sx, s:i.str.trim().normalize("NFC")
+    })).sort((a,b) => a.y-b.y);
+    const rows = [];
+    for (const w of words) {
+      if (!rows.length || w.y - rows[rows.length-1].y > 2.5) rows.push({y:w.y, words:[]});
+      rows[rows.length-1].words.push(w);
+    }
+    for (const row of rows) {
+      row.words.sort((a,b) => a.x-b.x);
+      row.cell = (start,end,space=false) => {
+        let text="", last=0;
+        for (const w of row.words) {
+          if (w.x < start || w.x >= end) continue;
+          if (space && text && w.x-last>2.4) text += " ";
+          text+=w.s;
+          last=w.x+w.w;
+        }
+        return text;
+      };
+      row.text=clean(row.cell(0,595));
+    }
+    return rows;
+  }
+  function readHeader(rows) {
+    if (!rows.some(r => r.y<55 && /^\**수리비청구서\**$/.test(r.text))) {
+      throw new Error("BOLT 수리비 청구서 원본 PDF를 선택해 주세요.");
+    }
+    const find = pattern => {
+      for (const row of rows) {
+        if (row.y>215) break;
+        const found = pattern.exec(row.text);
+        if (found) return found[1];
+      }
+      return "";
+    };
+    const plate=find(/^차량번호:((?:[가-힣]{2})?\d{2,3}[가-힣]\d{4})(?:차량종류:|$)/);
+    if (!plate) throw new Error("청구서에서 전체 차량번호를 확인할 수 없습니다.");
+    const printed=find(/발행일자:(\d{4}[./-]\d{2}[./-]\d{2})/).replace(/[./]/g,"-");
+    const dt=new Date(printed+"T00:00:00Z");
+    const date=Number.isFinite(dt.getTime()) && dt.toISOString().slice(0,10)===printed ? printed : "";
+    const insurer=find(/^보험회사:([가-힣a-zA-Z0-9㈜().&-]{1,30})사고접수번호:/);
+    const claimNo=find(/사고접수번호:([가-힣A-Za-z0-9./_-]{1,50})(?:보험종류:|$)/);
+    const issue=find(/발행번호:([A-Za-z0-9-]+)$/);
+    return {plate,date,insurer,claimNo:/\d/.test(claimNo)?claimNo:"",issue};
+  }
+  globalThis.readKgmBill = async function readKgmBill(pdfjs, bytes) {
+    if (!bytes?.byteLength || bytes.byteLength > 24*1024*1024) throw new Error("24MB 이하의 청구서 PDF를 선택해 주세요.");
+    const task=pdfjs.getDocument({data:new Uint8Array(bytes),disableFontFace:true,isEvalSupported:false,verbosity:0});
+    try {
+      const doc=await task.promise;
+      if (!doc.numPages || doc.numPages>100) throw new Error("청구서의 쪽 수를 확인해 주세요.");
+      let first=null, totals=null, verified=true, laborSeen=false;
+      const lines=[], sums={parts:0,labor:0,outsource:0};
+      for (let p=1;p<=doc.numPages;p++) {
+        const page=await doc.getPage(p);
+        const rows=getRows(page,(await page.getTextContent()).items);
+        const head=readHeader(rows);
+        if (!first) first=head;
+        else if (Object.keys(first).some(k=>first[k]!==head[k])) throw new Error("서로 다른 청구서가 섞여 있습니다. 한 건씩 선택해 주세요.");
+        if (!rows.some(r=> r.y>780 && r.text.toLowerCase()==="page"+p+"of"+doc.numPages)) verified=false;
+        let section="", footer=null, headings=false;
+        for (const row of rows) {
+          const {y,text,cell}=row;
+          if (y<218) continue;
+          if (sections.has(text)) {
+            section=sections.get(text);
+            if (section==="labor") laborSeen=true;
+            continue;
+          }
+          if (y>725 && text==="부품대공임비외주비합계부가세수납금액") {
+            headings=true; section=""; continue;
+          }
+          if (headings && y>750 && y<778) {
+            const values=fields.map((_,i)=>num(cell(edges[i],edges[i+1])));
+            if (values.includes(null) || footer) verified=false;
+            else footer=Object.fromEntries(fields.map((k,i)=>[k,values[i]]));
+            continue;
+          }
+          if (y>=730 || !section) continue;
+          const index=clean(cell(23,54));
+          if (!/^\d+$/.test(index)) {
+            if (num(cell(350,428))!==null) verified=false;
+            continue;
+          }
+          const amount=num(section==="outsource"?cell(392,457):cell(350,428));
+          if (amount===null) {verified=false;continue;}
+          sums[section]+=amount;
+          if (section!=="labor") continue;
+          const name=cell(54,308,true).replace(/\s+/g," ").trim();
+          if (!name || name.length>145) {verified=false;continue;}
+          if (Number(index)!==lines.length+1) verified=false;
+          lines.push({name,amount,page:p});
+        }
+        if (!footer) verified=false;
+        else if (!totals) totals=footer;
+        else if (fields.some(k=>totals[k]!==footer[k])) verified=false;
+        page.cleanup?.();
+      }
+      if (!totals) throw new Error("수리비 청구서의 합계란을 읽을 수 없습니다.");
+      if (!laborSeen || !lines.length ||
+          Object.keys(sums).some(k=>sums[k]!==totals[k]) ||
+          totals.parts+totals.labor+totals.outsource!==totals.subtotal ||
+          totals.subtotal+totals.vat!==totals.total) verified=false;
+      const {plate,date,claimNo,insurer}=first;
+      return {plate,date,claimNo,insurer,lines,totals,pages:doc.numPages,verified};
+    } finally { await task.destroy(); }
+  };
+})();
+
+</script>
+
+<script>
+// Input: labor rows of ONE verified BOLT bill. Count physical exterior panels,
+// including bumpers, once per position. Do not infer paint from repair or parts.
+(() => {
+  "use strict";
+  const clean = s => s.normalize("NFKC").toUpperCase().replace(/[\s\u200B-\u200D\uFEFF]/g, "");
+  const paint = /도장|도색|페인팅|PAINT/;
+  const ancillary = /도장재료|재료비|도료비|조색|부스사용|건조비|도장준비|준비작업|마스킹|폴리싱|광택|작업할증|도장할증|도장부대|도장비조정/;
+  const trim = /몰딩|몰드|가니[시쉬]|엠블[럼렘]|스포일러|사이드미러|도어미러|손잡이|핸들|웨더스트립|브라켓|그릴|휠하우스|휠아치|타이어|휠도장|인사이드|이너패널|이너판넬|안쪽|내측|내부|실내|트림|강화빔|크로스멤버|휠커버|센서|연료주입구/;
+  const excluded = /무도장|미도장|도장(?:안함|없음|제외|하지않음)|비도장/;
+  const uncertain = /취소|환입|반품|차감|정정|인접|블렌딩|터치업|외\d+|[2-9]\d*(?:개|판|매|EA)/;
+  const panelNames = [
+    [/데크테일게이트|테일게이트(?:도어)?|테일게잇|백도어|리프트게이트|트렁크(?:리드)?|TAILGATE|TRUNKLID/, "테일게이트"],
+    [/본네트|본넷|보닛트?|본닛|보네트|후드|HOOD/, "후드"],
+    [/쿼터|쿼타|퀀터|QUARTER/, "뒤휀더"],
+    [/데크사이드|적재함측면|DECKSIDE/, "데크사이드"],
+    [/범퍼|밤바|범파|BUMPER/, "범퍼"],
+    [/[휀펜팬휠][다더]|FENDER/, "휀더"],
+    [/도어|DOOR/, "도어"],
+    [/루프|지붕|ROOF/, "루프"]
+  ];
+  const fail = reason => ({ok:false,count:0,parts:[],reason});
+  const unknown = () => fail("청구서에서 외판 도장 부위나 방향을 구분하기 어렵습니다.");
+  function parse(raw) {
+    // Strip only recognized qualifiers. An unknown part of a label may denote
+    // an additional panel, a non-panel part, or a special billing condition.
+    let s = raw.replace(/[-_()[\]{}.:·]/g,"")
+      .replace(/수성|유성|펄도장|메탈릭|우레탄|보수|수리|재도장|도장|도색|페인팅|PAINT|신품|교체|교환|판금|부분|단품|공임|작업|외판|아우터|외측|패널|판넬|어셈블리|어셈블|ASSY|OUTER|PANEL|커버|어퍼|로워|상단|하단|훼시아|페시아|FASCIA/g,"");
+    let part="";
+    for(const [pattern,name] of panelNames) {
+      if(!pattern.test(s))continue;
+      part=name;s=s.replace(pattern,"");
+      break;
+    }
+    if(!part)return null;
+    if(part==="뒤휀더"){s+="뒤";part="휀더"}
+    const lateral=["휀더","도어","데크사이드"].includes(part);
+    const longitudinal=["범퍼","휀더","도어"].includes(part);
+    s=s.replace(/프론트|프런트|후론트|FRONT|FRT|FR|전방|전(?=[좌우휀도범]|$)|앞쪽/g,"앞")
+      .replace(/리어|리야|REAR|RR|후방|후(?=[좌우휀도범]|$)|뒤쪽|뒷/g,"뒤")
+      .replace(/운전석|운전측|좌측|왼쪽|좌편|LEFT|LH/g,"좌")
+      .replace(/조수석|동승석|우측|오른쪽|우편|RIGHT|RH/g,"우")
+      .replace(/양쪽|양측|양/g,"좌우")
+      .replace(/전후/g,"앞뒤")
+      .replace(/[/&,및+]/g,"");
+    if(!/^[좌우앞뒤]*$/.test(s))return null;
+    const side=["좌","우"].filter(d=>s.includes(d));
+    const pos=["앞","뒤"].filter(d=>s.includes(d));
+    if(!lateral&&side.length)return null;
+    if(!longitudinal&&pos.length){
+      if(pos.length>1||part==="루프"||pos[0]!== (part==="후드"?"앞":"뒤"))return null;
+      pos.pop();
+    }
+    if(side.length===2&&pos.length===2)return null;
+    return (side.length?side:[""]).flatMap(x=>(pos.length?pos:[""]).map(y=>({part,x,y})));
+  }
+  globalThis.countKgmPanels = function countKgmPanels(lines){
+    const found=[];
+    if(!Array.isArray(lines))return unknown();
+    for(const row of lines){
+      if(!row||typeof row.name!=="string"||!row.name.trim())return unknown();
+      const raw=clean(row.name);
+      if(!paint.test(raw)||ancillary.test(raw)||excluded.test(raw))continue;
+      if(uncertain.test(raw)||row.amount<0)return unknown();
+      if(trim.test(raw)){
+        if(/[+&,]|및|도장.*도장/.test(raw))return unknown();
+        continue;
+      }
+      const targets=parse(raw);
+      if(!targets)return unknown();
+      for(const next of targets){
+        const same=found.filter(p=>p.part===next.part);
+        if(same.some(p=>p.x===next.x&&p.y===next.y))continue;
+        // A generic label could duplicate an already named side or end.
+        if(same.some(p=>(!p.x||!next.x||p.x===next.x)&&(!p.y||!next.y||p.y===next.y)))return unknown();
+        found.push(next);
+      }
+    }
+    if(!found.length)return fail("청구서에서 외판 도장 항목을 확인할 수 없습니다.");
+    const parts=found.map(({part,x,y})=>(x==="좌"?"운전석 ":x==="우"?"조수석 ":"")+y+part);
+    return {ok:true,count:parts.length,parts,reason:""};
+  };
+})();
+
+</script>
+
+<script>
+(()=>{
+ "use strict";
+ const root=document.querySelector("#jv-sky"),zone=root.querySelector(".jv-horizon");
+ const canvas=document.getElementById("cosmos"),c=canvas.getContext("2d",{alpha:true}),wave=root.querySelector(".jv-wave"),wv=wave.getContext("2d");
+ const stage=root.querySelector(".jv-stage"),hit=root.querySelector(".jv-visual"),toggle=root.querySelector(".jv-pause");
+ const PI=Math.PI,tau=2*PI,{sin,cos,abs,pow,min,max,sqrt}=Math;
+ const sat=x=>min(1,max(0,x)),ease=x=>{x=sat(x);return x*x*(3-2*x)};
+ let seed=912731;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const rgba=(rgb,a)=>'rgba('+rgb+','+sat(a)+')',cold="93,225,255",warm="255,179,86";
+ const media=matchMedia("(prefers-reduced-motion: reduce)");
+ let paused=media.matches,now=0,last=0,phase=0,turn=0,W=0,H=0,SH=0,dpr=1,fx=0,fy=0,mx=0,my=0;
+ let state="idle",gesture=0,attention=0,clock=0,frame=0,live=true;
+ let shown=false,offset=0,from=0,start=-8000,ghost=null,pane=null,swap=false,progress=1,ink=1,returning=false;
+ const mote=Array.from({length:490},()=>[rand(),rand(),rand(),rand()*tau]);
+ const bolts=Array.from({length:420},()=>[rand(),rand(),rand(),rand(),rand()]);
+ function line(g,x,y,x2,y2,col,w=1){
+   g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.strokeStyle=col;g.lineWidth=w;g.stroke();
+ }
+ function dot(g,x,y,r,fill){g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=fill;g.fill()}
+ function arc(g,r,a,b,col,w=1){
+   g.beginPath();g.arc(0,0,r,a*PI/180,b*PI/180);g.strokeStyle=col;g.lineWidth=w;g.stroke();
+ }
+ function glow(g,x,y,w,h,col,power=1){
+   g.save();g.translate(x,y);g.scale(w,h);
+   const gr=g.createRadialGradient(0,0,0,0,0,1);
+   for(const [k,a] of [[0,1],[.14,.71],[.33,.33],[.6,.1],[1,0]])gr.addColorStop(k,rgba(col,a*power));
+   g.fillStyle=gr;g.fillRect(-1,-1,2,2);g.restore();
+ }
+ function flare(g,x,y,r,gold=false){
+   const color=gold?warm:cold;
+   glow(g,x,y,r,r,color,.54);glow(g,x,y,3*r,r*.035,color,.82);
+   dot(g,x,y,max(.7,r*.073),gold?"#ffefc8":"#eaffff");
+ }
+ function stamp(r,paint,scale=2.3){
+   const layer=document.createElement("canvas");layer.width=layer.height=Math.ceil(r*scale*2);
+   const g=layer.getContext("2d");g.translate(layer.width/2,layer.height/2);g.scale(scale,scale);paint(g);return {layer,r};
+ }
+ function draw(img,a,s=1,opacity=1){
+   c.save();c.globalAlpha*=opacity;c.rotate(a);
+   const r=img.r*s;c.drawImage(img.layer,-r,-r,r*2,r*2);c.restore();
+ }
+ const shell=stamp(208,g=>{
+   const shade=g.createRadialGradient(-20,-40,0,0,0,172);
+   for(const [t,color] of [[0,"#0d4357"],[.38,"#031c31"],[.67,"#00111eee"],[.79,"#04344dcf"],[.825,"#118aa0ae"],[.84,"#16c8db73"],[.858,"#008fcf19"],[1,"#00a7fe00"]])shade.addColorStop(t,color);
+   g.fillStyle=shade;g.fillRect(-175,-175,350,350);
+   glow(g,-48,-97,85,52,"28,158,187",.35);glow(g,53,92,92,68,"13,78,184",.48);
+   for(let n=0;n<7400;n++){
+     const a=tau*rand(),z=rand()*2-1,r=sqrt(1-z*z)*(139+rand()*7);
+     const size=rand()**3*1.8+.24;
+     g.fillStyle=rgba(n%37?cold:warm,.1+rand()*.53);g.fillRect(cos(a)*r,sin(a)*r,size,size);
+   }
+   for(const i of [143,145,148])arc(g,i,0,360,rgba(cold,.18+(i===145?.36:0)),.56);
+ });
+ const orbit=stamp(220,g=>{
+   for(let i=0;i<720;i++){
+     const a=tau*i/720,major=i%15===0,x=cos(a),y=sin(a);
+     if(i%90<6)continue;
+     const r=i%5===0?187:184;
+     line(g,x*r,y*r,x*(r-(major?8:i%5===0?5:1.5)),y*(r-(major?8:i%5===0?5:1.5)),rgba(cold,major?.8:.35),major?.83:.62);
+   }
+   for(let s=0;s<8;s++){
+     g.rotate(PI/4);
+     arc(g,198,4,41,"#92d5e751",.5);arc(g,198,7,14,"#93f4ffb2",1.05);
+     arc(g,191,-17,17,"#80d9ef80",.55);
+     for(let i=0;i<22;i++)arc(g,192,i*.61+4,i*.61+4.28,"#70dff6b0",2);
+     if(s%2===0){
+       g.fillStyle="#e4fcff";g.beginPath();g.moveTo(191,0);g.lineTo(199,-2.7);g.lineTo(199,2.7);g.fill();
+       for(const y of [-6,6])line(g,196,y,205,y,"#6bdfff8a",.65);
+     }else{
+       arc(g,202,-4,19,"#efa761cc",1);
+       for(let j=0;j<9;j++)arc(g,203,j*1.44-18,j*1.44-17.2,"#ffba70",2);
+       flare(g,202*cos(.33),202*sin(.33),7,true);
+     }
+   }
+   for(let k=0;k<24;k++){
+     if(k%3){
+       g.save();g.translate(208,0);g.rotate(PI/2);g.font="6.5px Consolas";g.fillStyle="#b9f6ff9e";g.textAlign="center";
+       g.fillText(String((k*15+90)%360).padStart(3,"0"),0,1);g.restore();
+     }
+     g.rotate(tau/24);
+   }
+ });
+ const encoder=stamp(182,g=>{
+   arc(g,173,0,360,"#8ac6dc81",.65);
+   for(let b=0;b<3;b++){
+     g.rotate(tau/3);
+     arc(g,166,0,81,"#1084b95a",7);arc(g,169,0,53,"#4fefffbd",1.3);
+     arc(g,163,44,86,"#80f9ffdd",.9);arc(g,161,89,110,"#66ebff87",.7);
+     arc(g,156,4,24,"#fff8e8",1);arc(g,156,31,74,"#5ee5ff75",.6);
+     for(let k=0;k<37;k++)arc(g,166,86+k*.87,86.42+k*.87,rgba(cold,.26+.58*(1-k/37)),3.1);
+     for(let k=0;k<4;k++)arc(g,173,57+k*4,60+k*4,rgba(cold,.62),1.5);
+     for(let i=0;i<16;i++)arc(g,168,4*i,4*i+.6,rgba(cold,.55),1.9);
+     for(let n=0;n<7;n++)arc(g,175,26+1.71*n,26.9+1.71*n,"#ffc789",2.4);
+     flare(g,169,0,10);
+   }
+   for(let k=0;k<240;k++){const a=tau*k/240;dot(g,152*cos(a),152*sin(a),.55,"#84eefaaf")}
+ });
+ const corona=stamp(169,g=>{
+   for(let n=0;n<1900;n++){
+     const a=rand()*tau,r=14+rand()**1.65*99,l=rand()**3*(145-r)*.43;
+     line(g,r*cos(a),r*sin(a),(r+l)*cos(a),(r+l)*sin(a),rgba(n%20?cold:warm,.03+.19*rand()),rand()*.71+.2);
+   }
+   glow(g,0,0,124,124,"13,141,230",.48);glow(g,0,0,64,64,"44,243,255",.7);
+   for(let n=0;n<90;n++){
+     const r=10+rand()**2*40,a=rand()*360;
+     arc(g,r,a,a+rand()*65,rgba(cold,.14+.65*rand()),.54+rand()*.74);
+   }
+   for(const r of [10,13,15,23])arc(g,r,0,360,"#e4ffffae",.93);
+   dot(g,0,0,8.1,"#fff");flare(g,0,0,31);
+ });
+ // Sample a continuously deforming three-dimensional surface, then project
+ // each strand in space. No stretched image textures are used for the core.
+ function weave(t,p){
+   const rot=.54*sin(t*.24)-.22,cr=cos(rot),sr=sin(rot);
+   for(let band=0;band<3;band++){
+     const count=[46,32,18][band],q0=[.51,-.61,.35][band],phi=band*2.36;
+     const tilt=.32+phi*.46+.28*sin(t*.59+band),ca=cos(tilt),sa=sin(tilt);
+     for(let k=0;k<count;k++){
+       const q=k/(count-1)-.5;
+       c.beginPath();
+       for(let j=0;j<=152;j++){
+         const a=tau*j/152;
+         const b=q0*sin(2*a+phi+t*.63+q*1.9)+.22*sin(3*a-t*.48+phi+q*2.2)+q*(band===2?.35:1.26);
+         const R=(band===2?129:130-band*25)-12*sin(3*a+q*5+t*.72)+4*sin(6*a+t+q*7)+p*7*sin(4*a-t*2+q*3);
+         const r=R*cos(b),x=r*cos(a),y=R*sin(b),z=r*sin(a),v=y*ca-z*sa,d=z*ca+y*sa,s=840/(840-d);
+         const X=(x*cr-v*sr)*s,Y=(x*sr+v*cr)*s;
+         if(!j)c.moveTo(X,Y);else c.lineTo(X,Y);
+       }
+       c.lineWidth=k%7===0?.98:.55;c.strokeStyle=rgba(["81,233,255","41,130,255","255,159,66"][band],(.085+.29*cos(PI*q))*(band===2?.54:1));c.stroke();
+     }
+   }
+   for(let i=0;i<2;i++){
+     const rad=135-34*i;
+     c.fillStyle=i?"#84bfff":"#abfcff";
+     for(let j=0;j<160;j++){
+       const a=tau*j/160+t*.32,co=cos(a),si=sin(a),f=sin(3*a-t*.92+2*i)*.41;
+       for(let m=-8;m<=8;m++){
+         const b=f+m*.04+.12*sin(2*a+m*.17+t*.53);
+         const r=rad*cos(b),x=r*co,z=r*si,y=rad*sin(b);
+         const h=y*cr-z*sr,depth=z*cr+y*sr,S=720/(720-depth);
+         c.globalAlpha=(.44+.3*(depth/rad))*(1-abs(m)/11);
+         const size=(m===0?1.75:1.17)*S;
+         c.fillRect(x*S,h*S,size,size);
+       }
+     }
+   }
+   c.globalAlpha=1;
+ }
+ function paths(t,front){
+   for(let i=0;i<3;i++){
+     const a=sin(t*.26+i)*.16+[-.32,.43,-.12][i],rx=[243,232,262][i];
+     const ry=[56,48,29][i]+sin(.56*t+2*i)*16,lift=cos(.3*t+i)*6;
+     c.save();c.rotate(a);c.scale(1,ry/rx);c.translate(0,lift);
+     const angle=front?0:180;
+     arc(c,rx,angle,angle+180,rgba(i===1?warm:cold,front?.37:.19),.85);
+     if(i!==1)arc(c,rx+4,angle+28,angle+96,rgba(cold,.3),2.2);
+     c.restore();
+     for(let j=0;j<6;j++){
+       const v=t*(.32+i*.08)+tau*j/6+1.3*i;
+       if((sin(v)>0)!==front)continue;
+       const x=rx*cos(v),y=ry*sin(v)+lift*ry/rx,u=x*cos(a)-y*sin(a),r=x*sin(a)+y*cos(a);
+       if(j%3===1)flare(c,u,r,(front?8:5),i===1);
+       else dot(c,u,r,front?1.15:.78,i===1?"#ffd59c":"#bdffff");
+     }
+   }
+ }
+ function platform(t,x,y,r,power){
+   c.save();c.translate(x,y);c.globalCompositeOperation="lighter";
+   glow(c,0,0,r*2.3,r*.29,"0,115,189",.6);glow(c,0,0,r*.99,r*.064,cold,.76);
+   c.save();c.scale(r/140,r/990);
+   for(let i=0;i<9;i++)arc(c,[79,106,116,121,138,144,190,220,257][i],0,360,rgba(cold,.45-.041*i),i%3===1?2.3:.95);
+   c.rotate(t*.21);for(let k=0;k<6;k++){c.rotate(PI/3);arc(c,130,5,34,k%2?"#a2fcff":"#3dbfff",3);arc(c,158,16,47,"#4689ac",1.5)}
+   c.restore();
+   const gr=c.createLinearGradient(0,0,0,-r*.93);gr.addColorStop(0,"#0995cf31");gr.addColorStop(1,"#128eda00");
+   c.beginPath();c.moveTo(-r*.36,0);c.lineTo(-r*.94,-r);c.lineTo(r*.94,-r);c.lineTo(r*.36,0);c.fillStyle=gr;c.fill();
+   for(let k=0;k<125;k++){
+     const y=((k*.743+t*(.1+(k%7)*.04))%1);
+     c.fillStyle=rgba(cold,.36*(1-y));c.fillRect(sin(k*1743.27)*r*(.2+y*.69),-r*.78*y,.9,1.35+(k%3===0?power*5:0));
+   }
+   c.restore();
+ }
+ function room(t,X,Y,R){
+   const vx=W*.5+fx*16,vy=SH*.59,base=SH*.92;
+   const bottom=SH+26;
+   glow(c,X,Y,R*3.6,R*2.7,"7,68,111",.34);
+   glow(c,X,Y,R*1.82,R*1.75,"8,128,168",.24);
+   glow(c,vx,base,W*.73,SH*.15,"9,94,128",.15);
+   c.save();
+   const fade=c.createLinearGradient(0,vy,0,bottom);
+   for(const [v,o] of [[0,0],[.12,.02],[.58,.14],[.87,.099],[1,0]])fade.addColorStop(v,rgba("76,185,215",o));
+   for(let i=-23;i<=23;i++){
+     const d=i*W/15;line(c,vx,vy,vx+d,bottom,fade,.65);
+   }
+   for(let i=0;i<25;i++){
+     const zn=1+i*.18;const b=vy+(bottom-vy)/zn;
+     line(c,0,b,W,b,fade,.64);
+   }
+   for(let i=0;i<78;i++){
+     const z=1+((i*.2821+t*.039)%3.3),x=vx+((i*13.41)%32-16)*W*.056/z,y=vy+(bottom-vy)/z;
+     if(x<0||x>W)continue;
+     const size=1.85/z;c.fillStyle=rgba(i%7?cold:warm,(.49+.31*sin(t+i))/z);c.fillRect(x,y,size*1.6,size);
+   }
+   for(const [x,y,b,a] of mote){
+     const u=x*W+cos(.11*t+a)*b*18+fx*16*b,v=y*SH+sin(.19*t+a)*b*18+fy*10*b;
+     const color=b>.966?warm:cold;
+     c.fillStyle=rgba(color,(.31+.23*cos(a+t*.7))*b);c.fillRect(u,v,.3+1.51*b*b,.3+1.51*b*b);
+   }
+   c.restore();
+ }
+ function transfer(t,x,y,r,small){
+   if(progress>=1||paused)return;
+   const out=returning||swap&&progress<.28;
+   const n=returning?progress:swap&&out?progress/.3:swap?(progress-.24)/.76:progress;
+   if(n<0||n>=1)return;
+   const alpha=sin(PI*n);
+   c.save();c.globalCompositeOperation="lighter";
+   const tx=small?W*.5:W*.685,ty=small?SH*.66:SH*.49;
+   const v=out?1-n:n;
+   for(let i=0;i<bolts.length;i++){
+     const [a,b,j,f,k]=bolts[i],s=sat(v*1.67-a*.67),e=ease(s);
+     const u=(f*2-1),dx=(tx+(k-.5)*(small?.91:.45)*W-x),dy=(ty+u*SH*(small?.28:.34)-y);
+     const ang=t*2+5*j+v*3,hop=sin(PI*e);
+     const X=x+dx*e+r*(.84*sqrt(1-e)*cos(ang)+.14*hop*u);
+     const Y=y+dy*e+r*(.86*sqrt(1-e)*sin(ang)+.34*hop*cos(k*8+t*2));
+     const color=i%8===2?warm:cold;
+     const len=(2.7+25*b)*alpha,amplitude=alpha*(.17+.74*j);
+     line(c,X,Y,X+(small?u*.3:1)*len,Y+(small?.68:dy/W)*len,rgba(color,.3*amplitude),.42+.91*b);
+     c.fillStyle=rgba(color,amplitude);c.fillRect(X,Y,1.7*b+.45,1.6*b+.45);
+   }
+   glow(c,x+(tx-x)*v,y+(ty-y)*v,r*1.25,r*.59,cold,.18*alpha);c.restore();
+ }
+ function paint(){
+   if(!W||!SH)return;
+   const small=W<=760;
+   const t=phase,T=turn;
+   const narrow=W<=1050;
+   const X=W*(.5-(small?0:narrow?.268:.227)*offset),Y=SH*(.477-(small?.271:.031)*offset);
+   const full=min(SH*.3,W*(small?.262:.228));
+   const docked=small?min(SH*.107,W*.121):min(SH*.223,W*(narrow?.103:.113));
+   const R=full+(docked-full)*offset;
+   const burst=progress<1?sin(PI*progress):0;
+   const rad=R*(1+.014*cos(t*1.53)+.059*gesture*(.65+.34*cos(9*t))-.065*burst);
+   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+   room(t,X,Y,R);
+   platform(t,X,Y+R*1.43,R,gesture);
+   c.save();c.translate(X+fx*5,Y+fy*5);c.scale(rad/144,rad/144);
+   c.globalCompositeOperation="lighter";
+   glow(c,0,0,301,301,"23,133,202",.23+burst*.17);
+   glow(c,0,0,374,4,"7,182,243",.31);
+   paths(T,false);
+   draw(orbit,.043*T,1+.034*attention,.95);
+   draw(encoder,-.123*T,1-.04*attention);
+   c.globalCompositeOperation="source-over";draw(shell,T*.05,1,.92);
+   c.globalCompositeOperation="lighter";weave(T,gesture);
+   draw(corona,-T*.15,1+.04*sin(t*2.4)+gesture*.32+burst*.53);
+   paths(T,true);
+   for(let i=0;i<3;i++){
+     const a=-T*.53+tau*i/3;
+     for(let j=0;j<9;j++)arc(c,158,a*180/PI+j*3,a*180/PI+j*3+2.8,rgba(i===1?warm:cold,(9-j)*(.055+.05*attention)),1.2+attention*.5);
+     flare(c,158*cos(a),158*sin(a),i===1?13:10,i===1);
+   }
+   glow(c,0,0,318,1.6,"27,188,251",.57+.31*burst);
+   glow(c,0,0,132,5.2,cold,.25+.26*gesture);glow(c,0,0,2,135,cold,.2);
+   c.restore();
+   transfer(t,X,Y,R,small);
+   if(!small&&W>=900){
+     const span=1-ease(offset*3);
+     if(span>0){
+       c.save();c.globalAlpha=span;
+       for(const side of [-1,1]){
+         const edge=W*.5+side*min(W*.31,R*2.14),start=W*.5+side*R*1.58;
+         line(c,start,Y,edge,Y,"#5cdef85e",.75);
+         dot(c,start,Y,1.4,"#b2f2ff");
+         for(let i=-22;i<=22;i++){
+           const len=i%11===0?12:i%4===0?6:3;
+           line(c,edge,Y+i*4,edge+side*len,Y+i*4,rgba(cold,(1-abs(i)/27)*.46),.79);
+         }
+         flare(c,edge,Y,6,true);
+       }
+       c.restore();
+     }
+   }
+   const top=Y+R*1.43;
+   root.style.setProperty("--caption-top",(top+min(23,SH*.047))+"px");
+   hit.style.left=X+"px";hit.style.top=Y+"px";hit.style.width=hit.style.height=R*2.24+"px";
+   const w=wave.width/dpr,h=wave.height/dpr;
+   wv.setTransform(dpr,0,0,dpr,0,0);wv.clearRect(0,0,w,h);
+   for(let i=-43;i<=43;i++){
+     const k=cos(i*PI/88)**2,x=w/2+i*w/88;
+     const a=k*(.4+.43*sin(i*.59+3*t)+.22*cos(1.7*i-4*t));
+     const y=.66+abs(a)*h*(.25+.24*gesture);
+     wv.fillStyle=rgba(i%8===0&&attention>.25?warm:cold,.18+.75*k);wv.fillRect(x-.8,h/2-y,1.52,2*y);
+   }
+ }
+ function removeGhost(){ghost?.remove();ghost=null}
+ function stageAt(ms){
+   const past=ms-start;
+   progress=paused?1:sat(past/(returning?1190:1250));
+   const one=ease((progress-.024)/.81);
+   offset=from+((shown?1:0)-from)*one;
+   const open=sat((progress-(swap?.28:.17))/(swap?.61:.71)),show=1-pow(1-open,3.4);
+   if(pane){
+     const s=shown?show:0;
+     pane.style.opacity=String(ease(open*2.8)*(shown?1:0));
+     pane.style.transform="perspective(1200px) translate3d("+(-48*(1-s))+"%,"+(8*(1-s))+"%,"+(-360*(1-s))+"px) rotateY("+(-58*(1-s))+"deg) rotateX("+(12*(1-s))+"deg) scale("+(.54+.46*s)+")";
+     pane.style.clipPath="inset("+(40*(1-s))+"% "+(95*(1-s))+"% "+(40*(1-s))+"% 0)";
+     pane.style.setProperty("--sweep",Math.round(110*s)+"%");
+     pane.style.setProperty("--beam",String(sin(PI*open)*.88));
+     const flow=ease((open-.14)/.86);
+     pane.style.setProperty("--info",flow);pane.style.setProperty("--data",12*(1-flow)+"px");
+     pane.style.setProperty("--split",1-ease((open-.24)/.76));
+   }
+   if(ghost){
+     const out=ease(progress/(returning?.68:.31));
+     ghost.style.opacity=String((1-out)**1.34);
+     ghost.style.transform="perspective(1200px) translate3d("+(-70*out)+"%,"+(5*out)+"%,"+(-500*out)+"px) rotateY("+(-64*out)+"deg) scale("+(1-.77*out)+")";
+     ghost.style.clipPath="inset("+(out*49)+"% "+(out*55)+"% "+(out*49)+"% 0)";
+     if(out>=1)removeGhost();
+   }
+   ink=shown?ease((progress-.16)/.42):ease((progress-.45)/.5);
+   root.style.setProperty("--ink",ink);
+   root.style.setProperty("--shift",((1-ink)*9)+"px");
+   root.style.setProperty("--tag",shown?ease((progress-.35)/.45):0);
+   root.style.setProperty("--rest",1-offset);
+ }
+ let memory=null;
+ function open(on){
+   if(!on&&!shown)return;
+   const next=zone.querySelector("#folio");removeGhost();
+   swap=on&&shown;returning=!on;
+   if(shown&&memory&&!paused&&offset>.18){
+     ghost=memory;ghost.classList.add("afterimage");ghost.setAttribute("aria-hidden","true");ghost.inert=true;
+     for(const el of [ghost,...ghost.querySelectorAll("[id]")]){
+       if(el instanceof SVGElement)continue;
+       el.dataset.ghost=el.id;el.removeAttribute("id");
+     }
+     for(const v of ghost.querySelectorAll("svg"))v.outerHTML=v.outerHTML.replaceAll("jvc","exitjvc");
+     ghost.style.setProperty("--split",0);
+     ghost.style.setProperty("--info",1);ghost.style.setProperty("--data","0px");ghost.style.setProperty("--beam",0);
+     stage.append(ghost);
+   }
+   pane=next;memory=on?next.cloneNode(true):null;
+   shown=on;from=offset;start=performance.now();
+   root.dataset.scene=on?"result":"idle";
+   stageAt(start);paint();again();
+ }
+ function resize(){
+   W=canvas.clientWidth;H=canvas.clientHeight;SH=stage.clientHeight;
+   dpr=min(2,max(1.23,devicePixelRatio||1));
+   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+   wave.width=Math.round(wave.clientWidth*dpr);wave.height=Math.round(wave.clientHeight*dpr);paint();
+ }
+ function tick(ms){
+   frame=0;if(!live||paused)return;
+   if(ms-last>=1000/40-1){
+     const dt=min(.059,max(0,(ms-last)/1000));last=ms;
+     if(progress<1)stageAt(ms);
+     gesture+=((state==="speaking"?1:state==="listening"?.6:0)-gesture)*min(1,dt*7);
+     attention+=((state==="thinking"?1:0)-attention)*min(1,dt*7);
+     phase+=dt;turn+=dt*(.72+gesture*.82+attention*1.2+(progress<1?1.45*sin(progress*PI):0));
+     fx+=(mx-fx)*dt*3;fy+=(my-fy)*dt*3;
+     paint();
+   }
+   again();
+ }
+ function again(){if(!frame&&!paused&&live)frame=requestAnimationFrame(tick)}
+ function sync(){
+   root.toggleAttribute("data-still",paused);toggle.title=paused?"움직임 재생":"움직임 멈추기";
+   toggle.setAttribute("aria-label",toggle.title);toggle.classList.toggle("jv-still",paused);
+   stageAt(start+2000);resize();again();
+ }
+ toggle.onclick=()=>{paused=!paused;sync()};
+ media.addEventListener("change",()=>{paused=media.matches;sync()});
+ zone.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5}});
+ zone.addEventListener("pointerleave",()=>{mx=my=0});
+ new ResizeObserver(resize).observe(stage);
+ document.addEventListener("visibilitychange",()=>{live=!document.hidden;if(live){stageAt(performance.now());again()}});
+ window.jarvisState=mode=>{state=mode;root.dataset.voice=mode};
+ window.cinemaScene=open;sync();
+})();
+
+</script>
+
+<script>
+// Normalize one utterance only. Vehicle selection, context and permission to
+// respond live in the caller. Unknown or compound utterances pass through.
+(function (root) {
+  "use strict";
+  const figures = Object.fromEntries([..."영일이삼사오육칠팔구"].map((s, i) => [s, String(i)]));
+  figures.공 = "0";
+  Object.assign(figures, {하나:"1", 둘:"2", 셋:"3", 넷:"4", 다섯:"5", 여섯:"6", 일곱:"7", 여덟:"8", 아홉:"9"});
+  const units = {천:1000, 백:100, 십:10};
+  const nativeDigits=s=>s.replace(/하나|둘|셋|넷|다섯|여섯|일곱|여덟|아홉/g, k => figures[k]);
+  function digits(s) {
+    const n = s.replace(/[영공일이삼사오육칠팔구]/g, k => figures[k]);
+    if (/^\d+$/.test(n)) return n; // Preserve leading zeroes.
+    if (!/^[1-9십백천]+$/.test(n)) return "";
+    let total=0, prev=10000, pending=0;
+    for (const ch of n) {
+      const unit=units[ch];
+      if (unit) {
+        if (unit>=prev) return "";
+        total+=(pending || 1)*unit;
+        prev=unit;
+        pending=0;
+      } else {
+        if (pending) return "";
+        pending=Number(ch);
+      }
+    }
+    return String(total+pending);
+  }
+  function plate(s) {
+    if (!s) return "";
+    const text=nativeDigits(s), suffix=digits(text);
+    if (suffix.length===4) return suffix;
+    // A continuous string of seven spoken digits does not identify which
+    // syllable (사, 오, 구) was meant as the registration letter.
+    const region=s.match(/^(?:서울|인천|대전|부산|대구|광주|울산|세종|경기|충북|충남|강원|전북|전남|경북|경남|제주)/)?.[0] || "";
+    if (/^\d{2,3}[사오구]\d{4}$/.test(s.slice(region.length))) return s;
+    const p=text.slice(region.length).match(/^(.+?)([가나다라마거너더러머버서어저고노도로모보소조누두루무부수우주아바자배하허호])(.+)$/);
+    if (!p) return null;
+    const front=digits(p[1]), back=digits(p[3]);
+    if (!/^\d{2,3}$/.test(front) || !/^\d{4}$/.test(back)) return null;
+    return region+front+p[2]+back;
+  }
+
+  // Every pattern must account for the whole question, including its ending.
+  // For example, "몇 판이야" never matches "몇 판이야 말고 다른 차 찾아".
+  const phrases = [
+    ["얼마 들어왔어", /^(?:보험사에서)?(?:(?:보험금|돈|지급금|입금액)(?:이|은|는)?(?:얼마나?)?|얼마나?(?:가|를)?)(?:들어왔|입금됐|입금되었|지급됐|지급되었|받았)(?:어|니|나|지|죠|는지|을까|습니까)?$/],
+    ["얼마 들어왔어", /^(?:입금|지급)(?:됐|되었)(?:어|니|나|지|죠|는지|을까|습니까)?$/],
+    ["얼마 들어왔어", /^(?:입금|지급|입금액|지급액|지급금액|실수령액|실수금액|수령액|들어온돈|입금된금액|받은금액|보험금)(?:이|은|는)?(?:얼마(?:야|니|지|죠|인가|예|에|인지)?|조회|확인)$/],
+    ["얼마 들어왔어", /^(?:실수금액|실수령액|입금액|지급금액|지급액|들어온금액|입금된금액)$/],
+    ["몇 판이야", /^(?:외판)?(?:도장|도색|칠)?(?:을|은|이)?(?:총|모두|전부)?몇(?:개)?판(?:을|이나)?(?:도장|도색|칠|작업)?(?:했|나왔|됐|들어갔|한거|한건|한건가)?(?:이야|이니|이지|이죠|인가|이에|이었어|인지|야|어|니|지|죠|나|는지|입니까)?$/],
+    ["몇 판이야", /^(?:외판)?(?:도장|도색|칠)?판수(?:는|가)?(?:몇판(?:이야|이니|이지)?|얼마야)?$/],
+    ["면책금 얼마야", /^(?:자차(?:의|는|인경우)?)?(?:면책금|자기부담금|자부담금|본인부담금|자기부담액|면책금액)(?:은|는|이)?(?:포함(?:해서)?|까지합치면|까지포함하면)?(?:얼마나?(?:야|니|지|죠|인가|인지|예|에|나와|나왔어|나올까|될까|정도야)?|합계|예상액|예상금액)?$/],
+    ["부가세 얼마야", /^(?:UN(?:에|메모에)?(?:적힌|있는)?)?(?:부가세|부가가치세|VAT)(?:는|가|금액은|금액이)?(?:얼마(?:야|니|지|죠|인가|인지|예|에|나와|나왔어)?|있어|있니|적혀있어|금액)?$/],
+    ["어디 있어", /^(?:지금|현재)?(?:어디(?:에)?(?:있어|있니|있지|있죠|있나|있는지|있을까|야|지|니|쯤이야|주차돼있어)|몇층(?:이야|이니|이지|에있어|에있니|인지|인가)|위치(?:가어디야|는|조회)?)$/],
+    ["작업 내역", /^(?:어떤|무슨)(?:작업|수리|정비)(?:을|를|이)?(?:했어|했니|했지|했나|했는지|한거야|이야|들어갔어|들어갔니|들어갔는지|됐어)$/],
+    ["작업 내역", /^(?:뭐(?:를)?(?:작업|수리|정비)?(?:했어|했니|했지|했는지|한거야)|(?:작업|수리|정비)(?:뭐(?:했어|했니|했지|했는지)|내역|한내용|한거|한부위)|작업내용)$/],
+    ["도장 부위", /^(?:어디(?:를)?(?:도장|도색|칠)(?:했어|했니|했지|했는지|한거야)|(?:도장|도색|칠)(?:한부위|부위|어디했어|어디했니|어디했지))$/],
+    ["AOS 확인해 줘", /^(?:AOS|에이오에스)(?:에서|로|를|에)?(?:다시)?(?:조회|확인|찾아봐|봐)$/],
+    ["BOLT 확인해 줘", /^(?:BOLT|볼트)(?:에서|로|를|에)?(?:다시)?(?:조회|확인|찾아봐|봐)$/]
+  ];
+  function question(text) {
+    const q=text.replace(/요$/,"")
+      .replace(/(?:좀)?(?:알려|보여|말해|해)(?:줘|줄래|주시겠어|주세|봐|줘봐|주라)$/,"")
+      .replace(/(?:좀)?(?:부탁해|알려|보여|말해|좀)$/,"");
+    return phrases.find(([,pattern])=>pattern.test(q))?.[0];
+  }
+  function normalizeKgmVoiceQuestion(raw) {
+    if (typeof raw!=="string" || !raw.trim() || raw.length>96) return raw;
+    const s=raw.normalize("NFC").toUpperCase().trim().replace(/\s+/g,"")
+      .replace(/^(?:자비스야?|JARVIS)[,，·.!?]?/,"")
+      .replace(/^(?:그러면|그럼|그리고)[,，]?/,"")
+      .replace(/[.?!~。？！]+$/,"")
+      .replace(/^(?:차량번호|차번호|번호|차량|뒷자리|뒷번호|끝번호|끝자리|뒤네자리|뒤4자리|마지막네자리|끝|뒤)(?:가|는)?[:：]?/,"")
+      .replace(/^(\d),(\d{3})(?!\d)/,"$1$2");
+    const results=new Set();
+    for (let length=0; length<=Math.min(s.length,24); length++) {
+      const id=plate(s.slice(0,length));
+      if (id===null) continue;
+      const rest=s.slice(length);
+      if (id && !rest) {results.add(id); continue}
+      const tail=id ? rest.replace(/^[,，·:]?/,"").replace(/^(?:번차량|번차|차량|차|번)?(?:은|는|의|가)?/,"") :
+        rest.replace(/^(?:그차량|해당차량|이차량|방금본차|방금그차|그차|이차|그건)(?:는|은|의)?/,"");
+      const q=question(tail);
+      if (q) results.add(id ? id+" "+q : q);
+    }
+    return results.size===1 ? results.values().next().value : raw;
+  }
+  if (typeof module==="object" && module.exports) module.exports=normalizeKgmVoiceQuestion;
+  else root.normalizeKgmVoiceQuestion=normalizeKgmVoiceQuestion;
+})(globalThis);
+
+</script>
+
+<script>
+(()=>{// Companion for the existing master/app.js module. No new database listener or writes.
+const text=(v,len=80)=>typeof v==="string"||typeof v==="number"?String(v).trim().slice(0,len):"";
+const norm=v=>text(v,30).normalize("NFC").replace(/[\s-]/g,"").toUpperCase();
+const plate=/^(?:[가-힣]{2})?\d{2,3}[가-힣]\d{4}$/;
+const amount=n=>Number.isSafeInteger(n)?n:null;
+function calendar(v){
+  const s=text(v,32);
+  if(/^\d{5}(?:\.\d+)?$/.test(s)){
+    const day=Math.floor(Number(s));
+    if(day>25000&&day<75000)return new Date(Date.UTC(1899,11,30)+day*86400000).toISOString().slice(0,10);
+    return "";
+  }
+  const match=/^(\d{4})[.\/-]?(\d\d)[.\/-]?(\d\d)(?:[ T].*)?$/.exec(s);
+  if(!match)return "";
+  const iso=match.slice(1).join("-"), date=new Date(iso+"T00:00:00Z");
+  return isFinite(date)&&date.toISOString().slice(0,10)===iso?iso:"";
+}
+// The memo stays inside the host. Only an explicit amount attached to its own
+// label can contribute; a percentage, range or limit is not an amount paid.
+function memoMoney(before,after){
+  const head=before.split(/[\n;,/]/).at(-1);
+  const tail=after.split(/\r?\n/,1)[0].trim();
+  if(/(?:최소|최대|한도|상한|하한|예상|약|대략|[~%])\s*$/.test(head))return null;
+  if(/[%~∼～?]|최대|최소|한도|상한|하한|이상|이하|부터|까지|또는|포함|별도|없음|미정|예상|취소|환불|변경|미납|미수|미입금|면제|제외/.test(tail))return null;
+  const match=/^(?:은|는)?\s*[:=]?\s*(₩)?\s*(\d{1,3}(?:,\d{3})+|\d+)\s*(만\s*원|원)?(.*)$/.exec(tail);
+  if(!match)return null;
+  const [,symbol,raw,unit,rest]=match;
+  if(/^0\d/.test(raw)||raw.replaceAll(",","").length>9)return null;
+  if(/[\d+\-–—]|만원|만\s*원|천\s*원/.test(rest))return null;
+  if(!unit&&!symbol&&(!/^\d{1,3}(?:,\d{3})+$/.test(raw)&&!/^[1-9]\d{4,}$/.test(raw)))return null;
+  if(!unit&&/^[^;,.() /\t]/.test(rest))return null;
+  const value=Number(raw.replaceAll(",",""))*(unit?.startsWith("만")?10000:1);
+  return Number.isSafeInteger(value)?value:null;
+}
+function memoAmounts(memo,cover,mixed){
+  const s=typeof memo==="string"?memo.normalize("NFKC"):"";
+  const fields=[...s.matchAll(/부가\s*(?:가치\s*)?세|(?<![A-Z])VAT(?![A-Z])|면책\s*금?|자기\s*부담\s*금?|자부담\s*금?/gi)];
+  const vat=[],deductible=[];
+  fields.forEach((field,i)=>{
+    const target=/^(부가|VAT)/i.test(field[0])?vat:deductible;
+    const before=s.slice(Math.max(0,field.index-40),field.index);
+    const scope=before.match(/(자차|대물)\s*[:\-]?\s*$/)?.[1];
+    const after=s.slice(field.index+field[0].length,fields[i+1]?.index);
+    const unscoped=mixed&&!scope&&target===vat;
+    target.push(unscoped||scope&&scope!==cover?null:memoMoney(before,after));
+  });
+  return {deductible:cover==="자차"&&deductible.length===1?deductible[0]:null,
+    vat:vat.length===1?vat[0]:null,vatMarked:vat.length>0,deductibleMarked:deductible.length>0,caseMatched:true};
+}
+function caseMemo(c,visits){
+  const none={deductible:null,vat:null,vatMarked:false,deductibleMarked:false,caseMatched:false};
+  const id=v=>text(v,256).normalize("NFKC").toUpperCase().replace(/[\s\p{P}\p{S}]/gu,"");
+  const insurance=v=>id(v).replace(/^주식회사|주식회사$/g,"").replace(/(?:해상화재보험|화재해상보험|손해보험|손보)$/,"");
+  const cover=({"자차":"자차","자기차량손해":"자차","대물":"대물","대물배상":"대물"})[id(c.cover)];
+  const receipt=id(c.receiptNo);
+  if(!cover||!/\d/.test(receipt))return none;
+  const [number,insurer]=cover==="자차"?["jachaReceipt","insJacha"]:["daemulReceipt","insDaemul"];
+  const matched=visits.filter(r=>id(r[number])===receipt);
+  if(matched.length!==1)return none;
+  const r=matched[0],a=insurance(c.insurer),b=insurance(r[insurer]);
+  if(a&&b&&a!==b)return none;
+  const mixed=!!(id(r.jachaReceipt)&&id(r.daemulReceipt));
+  return memoAmounts(r.memo,cover,mixed);
+}
+// Only the matching vehicle(s) and specified fields leave the host's in-memory store.
+function lookupCEO(store,target){
+  if(!store||store.recordsReady===false)throw new Error("UN_NOT_READY");
+  const query=norm(target),suffix=/^\d{4}$/.test(query);
+  if(!suffix&&!plate.test(query))throw new Error("번호를 확인해 주세요.");
+  const matches=n=>plate.test(n)&&(suffix?n.endsWith(query):n===query);
+  const dates=Object.keys(store.aos||{}).filter(d=>d.length===10&&calendar(d)===d).sort();
+  const day=dates.at(-1);
+  const batch=day&&store.aos[day]?.claims;
+  const rows=[],records=[],visits=new Map();
+  for(const r of Object.values(store.records||{})){
+    if(!r||r._deletedAt)continue;
+    const n=norm(r.carNum);
+    if(!matches(n))continue;
+    if(!visits.has(n))visits.set(n,[]);
+    visits.get(n).push(r);
+  }
+  for(const c of Object.values(batch||{})){
+    const n=norm(c?.carNum);
+    if(!matches(n))continue;
+    rows.push({
+      plate:n,model:text(c.carName),insurer:text(c.insurer),claimNo:text(c.receiptNo),cover:text(c.cover),
+      amount:amount(c.claimAmount),claimDate:calendar(c.claimDate),paid:amount(c.payAmount),payDate:calendar(c.payDate),status:text(c.status),
+      ...caseMemo(c,visits.get(n)||[])
+    });
+  }
+  for(const [n,group] of visits)for(const r of group){
+    const status=text(r.status,30);
+    const closed=["출고","미수리 출고","전손처리"].includes(status);
+    const memo=text(r.repair,2501).replace(/\b0\d{1,2}[- .]?\d{3,4}[- .]?\d{4}\b/g,"[연락처]").replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,"[메일]");
+    records.push({plate:n,model:text(r.carModel),inDate:calendar(r.inDate),outDate:calendar(r.outDate),status,
+      location:closed?"":text(r.location,32),repair:memo.length>2500?memo.slice(0,2499)+"…":memo});
+  }
+  records.sort((a,b)=>b.inDate.localeCompare(a.inDate));
+  // Do not pass unrelated accident histories to the picker for a partial plate.
+  const candidates=[...new Set([...records,...rows].map(r=>r.plate))];
+  if(suffix&&candidates.length>1)return {rows:[],records:[],candidates,stamp:"UN · 전체 차량번호 선택"};
+  return {rows,records,stamp:batch?"UN · AOS 업로드 "+day:"UN · AOS 업로드 미확인"};
+}
+
+// Shared between the read-only UN check and the panel. outDate can be a plan.
+function describeUN(records){
+  const activeStates=["입고","수리대기","수리중","금일 출고예정","수리완료"];
+  const isOut=r=>["출고","미수리 출고"].includes(r.status);
+  const pending=records.filter(r=>activeStates.includes(r.status));
+  const first=records[0];
+  const blank=(kind,value,note)=>({kind,value,note,current:null,parts:[note]});
+  if(!first)return blank("missing","자료 없음","UN에서 이 차량의 입고 기록을 찾지 못했습니다.");
+  const ambiguous=()=>blank("ambiguous","기록 확인","입고 기록만으로 위치를 정하기 어렵습니다. 입고일과 상태를 확인해 주세요.");
+  if(records.some(r=>r.plate!==first.plate)||pending.length>1)return ambiguous();
+  if(records.some(r=>!activeStates.includes(r.status)&&!isOut(r)&&r.status!=="전손처리"))return ambiguous();
+  if(!pending.length){
+    if(records.length>1&&(!first.inDate||records.some(r=>!r.inDate)||first.inDate===records[1].inDate))return ambiguous();
+    if(first.status==="전손처리")return blank("total","전손처리","전손처리 기록이 있습니다. 현재 위치와 출고 여부는 별도 확인이 필요합니다.");
+    return {kind:"released",value:first.status,current:null,last:first,note:"출고 전 위치는 표시하지 않습니다.",
+      parts:["UN에서 마지막 입고 건은 ",first.status,"로 기록됐습니다."+(first.outDate?" 출고일은 "+first.outDate+"입니다.":" 출고일은 비어 있습니다.")]};
+  }
+  const r=pending[0];
+  if(records.length>1&&(!r.inDate||records.some(x=>x!==r&&(!x.inDate||x.inDate>=r.inDate||isOut(x)&&x.outDate>r.inDate))))return ambiguous();
+  const zones={"판금":"2층 판금","도장":"3층 도장","정비":"1층 정비","조립중":"2층 조립","1층":"1층","5층":"5층 주차장","지하":"지하","4층":"4층","2층":"2층","3층":"3층"};
+  const zone=Object.hasOwn(zones,r.location)?zones[r.location]:Object.values(zones).includes(r.location)?r.location:"";
+  const waiting=["도장대기중","조립대기중"].includes(r.location);
+  const detail=waiting?r.location+"으로 등록돼 있고 층은 미기재입니다.":"위치를 특정할 수 없습니다.";
+  return {kind:"active",current:r,value:zone||"위치 미확인",
+    parts:zone?["UN에 등록된 위치는 ",zone,", 차량 상태는 ",r.status,"입니다."]:["UN 상태는 ",r.status,"입니다. "+detail],
+    note:"UN에 입력된 기록 기준입니다. 수리내용은 입고 시 작성한 메모입니다."};
+}
+
+
+// Default centre assumptions for an own-damage repair, not policy terms.
+const kgmFeeDefaults=Object.freeze({feeRate:20,feeMin:200000,feeMax:500000,fee:null});
+function kgmOwnFee(row,settings,db,matchRef){
+ const positive=v=>Number.isSafeInteger(v)&&v>0;
+ if(!/^(자차|자기차량손해|자기차량)(?:\s|$|\()/.test((row.cover||"").trim())||/대물/.test(row.cover))return null;
+ if(row.paid<0||row.amount<0||/반송|취소|환수|거절|반려|회수|부지급|정정/.test(row.status||""))return null;
+ if(row.caseMatched&&Number.isSafeInteger(row.deductible)&&row.deductible>=0){
+   return {fee:row.deductible,source:"UN 메모"};
+ }
+ // A range, conflicting amounts or a condition in the memo requires a check.
+ if(row.deductibleMarked)return null;
+ const {fee,feeRate,feeMin,feeMax}={...kgmFeeDefaults,...settings};
+ if(positive(fee))return {fee,source:"센터 지정액"};
+ const bills=db.bills.filter(b=>matchRef(row,b));
+ const bill=bills.length===1&&bills[0].verified&&positive(bills[0].totals?.total)&&
+   db.rows.filter(c=>matchRef(c,bills[0])).length===1?bills[0]:null;
+ // Use the matched repair bill once. No separate VAT, payment or shortfall.
+ const basis=bill?bill.totals.total:row.amount;
+ if(!positive(basis)||!positive(feeRate)||feeRate>100||!positive(feeMin)||!positive(feeMax)||feeMin>feeMax)return null;
+ const raw=Math.round(basis*feeRate/100);
+ const limit=raw<feeMin?"최소액":raw>feeMax?"최대액":"";
+ return {fee:Math.max(feeMin,Math.min(feeMax,raw)),source:bill?"BOLT 수리비":"AOS 청구액",basis,feeRate,limit};
+}
+
+// All edits, validation and example previews stay in this browser. No user-supplied code.
+function createKgmReplies(onSaved){
+ "use strict";
+ const el=id=>document.getElementById(id), modal=el("replySettings");
+ const storageKey="kgm.jarvis.answerRules.v1", version=1;
+ const ex={"차량번호":"231가 1244","끝번호":"1244","지급금액":"1,240,000원","지급일":"2026-12-14","부위":"앞범퍼, 조수석 앞휀더","판수":"2","위치":"2층 판금","상태":"수리중","시스템":"AOS"};
+ Object.assign(ex,{"면책금":"300,000원","합계":"1,540,000원","부가세":"154,000원"});
+ const common=["차량번호","끝번호"];
+ const kinds={
+   paid:["보험사 지급액",["지급금액","지급일",...common],"지급액과 지급일이 확인된 건에만 적용합니다. 지급금액에 ‘원’이 포함됩니다."],
+   own:["자차 면책금과 합계",["면책금","합계","지급금액",...common],"같은 사고의 UN 메모에 적힌 면책금을 우선합니다. 합계는 보험사 지급액과 면책금을 더한 값입니다."],
+   feeCheck:["면책금 금액 미확인",[],"자차의 면책금이 확인되지 않으면 금액과 합계 대신 이 문구가 표시됩니다."],
+   vat:["UN 메모의 부가세",["부가세",...common],"같은 사고의 UN 메모에 부가세 금액이 명확하면 따로 읽습니다. 합계에는 넣지 않습니다."],
+   panels:["외판 도장 판수",["부위","판수",...common],"청구서에서 확인된 외판 부위만 셉니다. 판수에는 숫자만 들어갑니다."],
+   where:["UN 차량 위치",["위치","상태",...common],"위치와 상태가 확인된 입고 건에만 적용합니다."],
+   aos:["AOS 확인 안내",["시스템"],"지급 자료를 더 확인해야 할 때 쓰는 안내입니다. 자동 접속이나 전송은 하지 않습니다."],
+   bolt:["BOLT 확인 안내",["시스템"],"청구서 확인이 필요할 때 쓰는 안내입니다. 자동 접속이나 전송은 하지 않습니다."],
+   note:["직접 쓴 답변",[],"등록한 질문에 이 문장 그대로 답합니다. 차량별 금액과 고객 정보는 넣지 마세요."]
+ };
+ const defaults=()=>[
+   {id:"paid",name:"얼마 들어왔어?",kind:"paid",questions:["얼마 들어왔어","얼마 입금됐어","입금액 얼마야","실수금액","얼마 받았어","지급 조회","돈 들어왔어","입금 얼마야","입금됐어"],template:"AOS 기준 {지급금액}입니다."},
+   {id:"panels",name:"몇 판이야?",kind:"panels",questions:["몇 판이야","몇 판","몇 판 했어","도장 몇 판","몇 판 도장했어","외판 도장을 몇 판 했어","외판 몇 판이야","도장 몇 판이야","몇 판 칠했어","몇 판 나왔어"],template:"{부위}, 총 {판수}판입니다."},
+   {id:"own",name:"자차 면책금과 합계",kind:"own",questions:["면책금 얼마야","자기부담금은","면책금은","면책금 포함 얼마야","면책금 포함 합계","자차 면책금은","자기부담금 얼마야","면책금까지 합치면"],template:"자차 예상 면책금은 {면책금}이며, 합계는 {합계}입니다.",...kgmFeeDefaults},
+   {id:"vat",name:"부가세가 적혀 있을 때",kind:"vat",questions:["부가세 얼마야","부가세는","부가세","부가세 알려줘"],template:"UN 메모에 적힌 부가세는 {부가세}입니다."},
+   {id:"feeCheck",name:"면책금을 확인해야 할 때",kind:"feeCheck",questions:["면책금 확인 필요"],template:"자차 건으로 면책금이 예상됩니다. 정확한 금액은 AOS 확인이 필요합니다."},
+   {id:"where",name:"지금 어디 있어?",kind:"where",questions:["어디 있어","지금 어디 있어","위치","현재 위치","몇 층이야","어디야"],template:"{위치}에 있습니다. 현재 {상태}입니다."},
+   {id:"aos",name:"AOS 확인이 필요할 때",kind:"aos",questions:["AOS 확인해 줘","AOS 다시 확인해 줘","보험사에 확인해 줘"],template:"대표님, 정확한 금액을 확인하려면 {시스템} 조회에 시간이 조금 필요합니다. 하시던 일 보시면 확인되는 대로 정리해서 말씀드리겠습니다."},
+   {id:"bolt",name:"BOLT 확인이 필요할 때",kind:"bolt",questions:["볼트 확인해 줘","BOLT 확인해 줘","볼트에서 확인해 줘"],template:"대표님, {시스템}에서 작업 내역을 확인하는 데 시간이 조금 필요합니다. 하시던 일 보시면 확인을 마치는 대로 보고드리겠습니다."}
+ ];
+ const types=defaults().map(r=>r.id);
+ const clean=s=>s.normalize("NFC").toUpperCase().replace(/[\s?!,.~，。…·'’"“”\-]/gu,"").replace(/^(?:자비스야?|자비스)(?:그차량|해당차량|그차)?/,"").replace(/^(?:그차량|해당차량|이차량|그차|이차|방금본차)(?:는|은|의)?/,"").replace(/요$/,"");
+ const keyOf=s=>clean(s).replace(/^(?:차량번호|차번호|번호|끝자리|뒷자리|끝|뒤네자리|차량|뒤|차)?(?:[가-힣]{2})?\d{2,3}[가-힣]\d{4}(?:은|는|가|의|차량|차)?/,"").replace(/^(?:차량번호|차번호|번호|끝자리|뒷자리|끝|뒤네자리|차량|뒤|차)?\d{4}(?:은|는|가|의|차량|차)?/,"").replace(/^(?:그차량|해당차량|이차량|그차|이차)(?:는|은|의)?/,"");
+ function format(rule,fields){
+   return rule.template.replace(/\{([^{}]+)\}/g,(_,name)=>Object.hasOwn(fields,name)?String(fields[name]):"");
+ }
+ const feeFields={feeRate:"rsFeeRate",feeMin:"rsFeeMin",feeMax:"rsFeeMax",fee:"rsFee"};
+ function feeValues(row){
+   const rate=String(row.feeRate??kgmFeeDefaults.feeRate).trim();
+   if(!/^(?:[1-9]\d?|100)$/.test(rate))throw Error("수리비 비율은 1~100 사이의 정수로 입력해 주세요.");
+   const amount=(key,title)=>{
+     const raw=String(row[key]??kgmFeeDefaults[key]??"").trim();
+     if(!raw&&key==="fee")return null;
+     if(!/^(?:[1-9]\d{0,8}|[1-9]\d{0,2}(?:,\d{3}){1,2})$/.test(raw))throw Error(title+"은 원 단위 양의 정수로 입력해 주세요.");
+     return Number(raw.replaceAll(",",""));
+   };
+   const feeMin=amount("feeMin","최소액"),feeMax=amount("feeMax","최대액");
+   if(feeMin>feeMax)throw Error("최소액은 최대액을 초과할 수 없습니다.");
+   return {feeRate:Number(rate),feeMin,feeMax,fee:amount("fee","고정 예상액")};
+ }
+ function validate(rows){
+   if(!Array.isArray(rows)||rows.length<types.length||rows.length>45)throw Error("규칙 개수를 확인하세요. 최대 45개까지 저장할 수 있습니다.");
+   const labels=new Map(),ids=new Set();
+   return rows.map((row,i)=>{
+     const fail=msg=>{const e=Error((i+1)+"번째 규칙 · "+msg);e.index=i;throw e};
+     if(!row||typeof row.id!=="string"||!(types.includes(row.id)||/^custom\d+$/.test(row.id))||ids.has(row.id)||typeof row.kind!=="string"||!Object.hasOwn(kinds,row.kind)||(i<types.length&&(row.id!==types[i]||row.kind!==types[i]))||typeof row.name!=="string"||typeof row.template!=="string"||!Array.isArray(row.questions))fail("규칙 형식이 올바르지 않습니다.");
+     ids.add(row.id);
+     const {id,kind}=row, name=row.name.trim(),template=row.template.trim(),questions=[];
+     if(!name||name.length>30||!template||template.length>350)fail("제목과 답변을 입력하세요. 답변은 350자 이내입니다.");
+     if(/(?:sk[-_]|xi-api-key)[\w-]{12,}|01[016789][ -]?\d{3,4}[ -]?\d{4}/i.test([name,template,...row.questions].join("\n")))fail("연락처나 API 키는 저장할 수 없습니다.");
+     const allowed=kinds[kind][1];
+     if(/[{}]/.test(template.replace(/\{([^{}]+)\}/g,(whole,k)=>allowed.includes(k)?"":whole)))fail("아래에 표시된 항목만 중괄호 안에 넣어 주세요.");
+     if(row.questions.length>40)fail("질문은 규칙마다 40개까지 등록할 수 있습니다.");
+     for(const q of row.questions){
+       if(typeof q!=="string"||q.length>100)fail("질문은 한 줄에 100자까지입니다.");
+       if(!q.trim())continue;
+       const key=keyOf(q);
+       if(!key||/\d/.test(q)||/[\r\n]/.test(q))fail("차량번호와 숫자를 빼고 질문만 적어 주세요.");
+       if(labels.has(key)){
+         if(labels.get(key)!==i)fail("‘"+q+"’가 "+(labels.get(key)+1)+"번째 규칙에도 있습니다.");
+         continue;
+       }
+       labels.set(key,i);questions.push(q.trim());
+     }
+     if(!questions.length)fail("질문을 한 줄 이상 입력하세요.");
+     const item={id,kind,name,template,questions};
+     if(id==="own"){
+       try{Object.assign(item,feeValues(row))}catch(e){fail(e.message)}
+     }
+     return item;
+   });
+ }
+ const pack=rules=>JSON.stringify({version,rules},null,2);
+ function decode(raw){
+   if(raw.length>180000)throw Error("설정 파일이 너무 큽니다.");
+   let data;
+   try{data=JSON.parse(raw)}catch{throw Error("자비스 답변 설정 JSON 파일인지 확인하세요.")}
+   if(data?.version!==version)throw Error("지원하는 답변 설정 형식이 아닙니다.");
+   return validate(data.rules);
+ }
+ function getLocal(){
+   try{const saved=localStorage.getItem(storageKey);if(saved)return decode(saved)}catch{}
+   return defaults();
+ }
+ let rules=getLocal(),draft=[],current=0,sessionOnly=false;
+ const fields=["rsName","rsKind","rsQuestions","rsTemplate"].map(el);
+ const [name,kind,questions,body]=fields;
+ const message=(s="",error=false)=>{el("rsMessage").textContent=s;el("rsMessage").style.color=error?"#ffc182":"#87e6dc"};
+ function make(tag,s){const v=document.createElement(tag);v.textContent=s;return v}
+ for(const [key,info] of Object.entries(kinds))kind.add(new Option(info[0],key));
+ function menu(){
+   const mobile=el("rsMobileRule");
+   mobile.replaceChildren(...draft.map((r,i)=>new Option(r.name||"새 질문",String(i))));
+   mobile.value=String(current);
+   el("rsList").replaceChildren(...draft.map((r,i)=>{
+     const b=make("button","");b.type="button";b.setAttribute("aria-pressed",String(i===current));
+     b.append(make("strong",r.name||"새 질문"),make("small",kinds[r.kind][0]+" · 질문 "+r.questions.filter(Boolean).length+"개"));
+     b.onclick=()=>load(i);return b;
+   }));
+ }
+ function example(){
+   const r=draft[current];
+   el("rsExample").textContent=(["paid","panels","where","own","vat"].includes(r.kind)?"1244 ":"")+(r.questions.find(q=>q.trim())||"질문을 입력해 주세요");
+   let amount=300000;
+   if(r.kind==="own"){
+     try{
+       const settings=feeValues(draft.find(q=>q.id==="own"));
+       const sample=kgmOwnFee({cover:"자차",amount:1500000},settings,{rows:[],bills:[]},()=>false);
+       amount=sample.fee;
+       el("rsExample").textContent+=" · 메모 없음, "+(settings.fee?"고정 예상액 적용":"청구액 1,500,000원 가정");
+     }catch(e){el("rsPreview").textContent=e.message;return}
+   }
+   const preview={...ex,시스템:r.kind==="bolt"?"BOLT":"AOS",면책금:amount.toLocaleString("ko-KR")+"원",합계:(1240000+amount).toLocaleString("ko-KR")+"원"};
+   el("rsPreview").textContent=format(r,preview)||"답변을 입력해 주세요.";
+ }
+ function tokens(){
+   const info=kinds[kind.value];
+   el("rsHint").textContent=info[2];
+   el("rsTokens").replaceChildren(...info[1].map(key=>{
+     const b=make("button","{"+key+"}");b.type="button";b.title="답변에 "+key+" 넣기";
+     b.onclick=()=>{body.setRangeText(b.textContent,body.selectionStart,body.selectionEnd,"end");body.focus();edit()};return b;
+   }));
+ }
+ function load(i){
+   current=i;const r=draft[i];
+   name.value=r.name;kind.value=r.kind;questions.value=r.questions.join("\n");body.value=r.template;
+   kind.disabled=types.includes(r.id);el("rsDelete").hidden=kind.disabled;
+   el("rsFeeBox").hidden=r.id!=="own";
+   for(const [key,id] of Object.entries(feeFields))el(id).value=r[key]??kgmFeeDefaults[key]??"";
+   message();menu();tokens();example();
+   if(modal.open)el("rsList").children[current]?.scrollIntoView({block:"nearest",inline:"nearest"});
+ }
+ function edit(){
+   Object.assign(draft[current],{name:name.value,kind:kind.value,questions:questions.value.split(/\r?\n/),template:body.value});
+   if(draft[current].id==="own")for(const [key,id] of Object.entries(feeFields))draft[current][key]=el(id).value;
+   menu();example();message("저장하면 변경 내용이 적용됩니다.");
+ }
+ for(const f of fields)f.oninput=edit;
+ el("rsMobileRule").onchange=()=>load(Number(el("rsMobileRule").value));
+ for(const id of Object.values(feeFields))el(id).oninput=edit;
+ kind.onchange=()=>{edit();tokens()};
+ el("rsOpen").onclick=()=>{
+   draft=structuredClone(rules);load(0);modal.showModal();
+   if(sessionOnly)message("현재 창에서만 적용 중입니다. 설정을 내보내 보관하세요.",true);
+ };
+ el("rsClose").onclick=()=>modal.close();
+ el("rsAdd").onclick=()=>{
+   if(draft.length>=45)return message("규칙은 45개까지 등록할 수 있습니다.",true);
+   let n=1;while(draft.some(r=>r.id==="custom"+n))n++;
+   draft.push({id:"custom"+n,kind:"note",name:"새 질문",questions:[],template:""});
+   load(draft.length-1);name.focus();name.select();
+ };
+ el("rsDelete").onclick=()=>{if(!types.includes(draft[current].id)){draft.splice(current,1);load(0);message("저장하면 이 규칙이 삭제됩니다.")}};
+ el("rsReset").onclick=()=>{draft=defaults();load(0);message("기본값을 불러왔습니다. 저장하기 전에 닫으면 취소됩니다.")};
+ function checked(){
+   try{return validate(draft)}catch(e){if(Number.isInteger(e.index))load(e.index);message(e.message,true);return null}
+ }
+ el("rsSave").onclick=()=>{
+   const next=checked();if(!next)return;
+   sessionOnly=false;
+   try{localStorage.setItem(storageKey,pack(next))}catch{sessionOnly=true}
+   rules=next;modal.close();onSaved(sessionOnly?"현재 창에서만 적용됩니다. 내보내기로 설정을 보관하세요.":"답변 설정을 이 브라우저에 저장했습니다.");
+ };
+ el("rsExport").onclick=()=>{
+   const data=checked();if(!data)return;
+   const url=URL.createObjectURL(new Blob([pack(data)],{type:"application/json;charset=UTF-8"}));
+   const a=make("a","");a.href=url;a.download="JARVIS-답변설정.json";a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),5000);message("질문과 답변 형식만 내보냈습니다.");
+ };
+ el("rsImport").onclick=()=>el("rsFile").click();
+ el("rsFile").onchange=async e=>{
+   const f=e.target.files[0];e.target.value="";if(!f)return;
+   try{
+     if(f.size>400000)throw Error("설정 파일이 너무 큽니다.");
+     const next=decode(await f.text());if(!modal.open)return;
+     draft=next;load(0);message("설정을 불러왔습니다. 검토 후 저장하세요.");
+   }catch(err){message(err.message,true)}
+ };
+ window.addEventListener("storage",e=>{if(e.key===storageKey&&!modal.open){rules=getLocal();onSaved("이 브라우저의 답변 설정이 변경됐습니다.")}});
+ return {
+   match(s){const k=keyOf(s);return k?rules.find(r=>r.questions.some(q=>keyOf(q)===k))||null:null},
+   get(id){return rules.find(r=>r.id===id)},
+   text(id,values={}){const rule=rules.find(r=>r.id===id);return rule?format(rule,values):""}
+ };
+}
+
+// Microphone recognition is always local. The dedicated launcher can supply a consented voice.
+function createKgmConversation(options){
+  "use strict";
+  const {button,input,state,notice,ask,ready,offerPack,readButton}=options;
+  let voice=null;
+  const label=button.getAttribute("aria-label")||"기기에서 음성으로 질문";
+  const title=button.title||label;
+  const noMic="이 기기에서 한국어 음성 인식을 사용할 수 없습니다.";
+  const noVoice="기기에 설치된 한국어 음성으로 답변을 읽을 수 없습니다.";
+  const fallback=" 검색창에 직접 입력하고 Enter를 눌러 주세요. Windows 음성 입력(Win+H)은 별도 서비스입니다.";
+  const ending=/^(?:자비스야?)?(?:그만|그만해|그만할게|그만하자|대화그만|대화종료|종료|종료해|멈춰|멈춰줘|중지|끝|됐어|됐어요|됐습니다)$/;
+  let session=null;
+  function stop(){
+    const s=session;
+    if(!s)return;
+    session=null; // Ignore late events, including synchronous callbacks from abort/cancel.
+    clearTimeout(s.timer);
+    s.detach?.();
+    s.playback?.abort();
+    try{s.rec?.abort()}catch{}
+    try{if(s.utter)s.synth.cancel()}catch{}
+    button.setAttribute("aria-pressed","false");
+    button.setAttribute("aria-label",label);button.title=title;
+    state("idle");
+  }
+  function safe(){
+    return !document.hidden&&!button.disabled&&!document.querySelector("dialog[open]")&&ready();
+  }
+  function current(s){
+    if(session!==s)return false;
+    if(safe())return true;
+    stop();return false;
+  }
+  function fail(s,message){
+    if(!current(s))return;
+    stop();
+    notice(message+(s.mic?fallback:" 화면에서 답변을 확인해 주세요."));
+    if(s.mic)input.focus();
+  }
+  function later(s,ms,fn){
+    clearTimeout(s.timer);
+    s.timer=setTimeout(()=>{if(current(s))fn()},ms);
+  }
+  function localVoice(s){
+    return s.synth.getVoices().find(v=>v.localService===true&&/^ko(?:[-_]KR)?$/i.test(v.lang));
+  }
+  function heard(s){
+    if(!current(s))return;
+    if(!s.mic||s.turns>=5){stop();return}
+    state("thinking");
+    later(s,220,()=>listen(s));
+  }
+  function speak(s,text){
+    if(!current(s))return;
+    if(typeof text!=="string"||!text.trim()){stop();return}
+    if(voice){
+      if(!voice.enabled()||s.rec){stop();return}
+      const job=s.playback=new AbortController();
+      const failVoice=err=>{
+        if(!current(s)||s.playback!==job)return;
+        stop();notice(voice.explain(err));
+      };
+      state("thinking");
+      later(s,54000,()=>failVoice("timeout"));
+      voice.play(text,job.signal,()=>{
+        if(!current(s)||s.playback!==job)return;
+        state("speaking");
+        later(s,Math.max(30000,text.length*480),()=>failVoice("playback"));
+      }).then(()=>{
+        if(!current(s)||s.playback!==job)return;
+        s.playback=null;heard(s);
+      },failVoice);
+      return;
+    }
+    try{
+      const voice=localVoice(s);
+      if(!voice||s.rec||s.synth.speaking||s.synth.pending)throw Error();
+      const u=new window.SpeechSynthesisUtterance(text.trim());
+      u.lang="ko-KR";u.voice=voice;
+      if(u.voice?.localService!==true)throw Error();
+      s.utter=u;
+      u.onerror=()=>{if(s.utter===u)fail(s,noVoice)};
+      u.onend=()=>{
+        if(!current(s)||s.utter!==u)return;
+        s.utter=null;
+        heard(s);
+      };
+      state("speaking");
+      later(s,Math.max(15000,text.length*350),()=>fail(s,noVoice));
+      s.synth.speak(u);
+    }catch{fail(s,noVoice)}
+  }
+  function listen(s){
+    if(!current(s))return;
+    try{
+      if(s.utter||s.playback||s.synth?.speaking||s.synth?.pending||(!voice&&!s.screenOnly&&!localVoice(s))){fail(s,noVoice);return}
+      const r=new s.SR();
+      r.lang="ko-KR";r.processLocally=true;r.interimResults=false;r.continuous=false;
+      if(r.processLocally!==true)throw Error();
+      s.rec=r;
+      let raw="";
+      const listening=()=>current(s)&&s.rec===r;
+      r.onstart=()=>{
+        if(!listening())return;
+        state("listening",s.screenOnly);later(s,12000,stop);
+      };
+      r.onresult=e=>{
+        if(!listening()||raw)return;
+        const result=e.results[e.resultIndex||0];
+        if(!result?.isFinal)return;
+        raw=result[0]?.transcript?.trim()||"";
+        if(!raw||ending.test(raw.replace(/[\s.?!,。！？]+/g,""))){stop();if(raw)options.endScene?.();return}
+        // Never speak until recognition reports that it has released the microphone.
+        state("thinking");later(s,3000,()=>fail(s,noMic));
+      };
+      r.onerror=e=>{
+        if(!listening())return;
+        if(e.error==="no-speech"||e.error==="aborted")stop();
+        else fail(s,e.error==="not-allowed"?"마이크 권한을 확인해 주세요.":noMic);
+      };
+      r.onnomatch=()=>{if(listening())fail(s,"말씀을 알아듣지 못했습니다.")};
+      r.onend=()=>{
+        if(!listening())return;
+        clearTimeout(s.timer);s.rec=null;
+        if(!raw){stop();return}
+        s.turns++;
+        let answer;
+        s.asking=true;
+        try{answer=ask(raw)}catch{fail(s,"질문을 처리할 수 없습니다.");return}
+        finally{s.asking=false}
+        if(s.screenOnly){
+          if(s.turns>=5)stop();
+          else later(s,400,()=>listen(s));
+        }else speak(s,answer);
+      };
+      later(s,12000,stop);
+      r.start();
+    }catch{fail(s,noMic)}
+  }
+  function prepareVoice(s,text){
+    if(!current(s))return;
+    function screenAnswer(){
+      if(!current(s))return;
+      s.detach?.();s.detach=null;
+      if(!s.mic){fail(s,noVoice);return}
+      s.screenOnly=true;
+      listen(s);
+    }
+    try{
+      s.synth=window.speechSynthesis;
+      if(!s.synth||!window.SpeechSynthesisUtterance)throw Error();
+      const check=()=>{
+        if(!current(s))return;
+        try{
+          if(!localVoice(s))return;
+          clearTimeout(s.timer);s.detach?.();s.detach=null;
+          if(s.mic)listen(s);else speak(s,text);
+        }catch{fail(s,noVoice)}
+      };
+      // Browsers may populate the initial voice list asynchronously.
+      s.synth.addEventListener?.("voiceschanged",check);
+      s.detach=()=>s.synth.removeEventListener?.("voiceschanged",check);
+      later(s,1500,screenAnswer);
+      check();
+    }catch{screenAnswer()}
+  }
+  async function start(mic,text){
+    if(!safe())return;
+    voice=options.currentVoice();
+    const s=session={mic,turns:0};
+    if(mic){
+      button.setAttribute("aria-pressed","true");
+      button.title="대화 종료 · Esc";
+      button.setAttribute("aria-label","음성 대화 종료");
+    }
+    state("thinking");
+    if(mic){
+      try{
+        const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if(!SR||!("processLocally" in SR.prototype)||typeof SR.available!=="function")throw Error();
+        later(s,5000,()=>fail(s,noMic));
+        const result=await SR.available({langs:["ko-KR"],processLocally:true});
+        if(!current(s))return;
+        if((result==="downloadable"||result==="downloading")&&typeof SR.install==="function"&&offerPack){
+          stop();offerPack(SR,result);return;
+        }
+        if(result!=="available")throw Error();
+        s.SR=SR;
+      }catch{fail(s,noMic);return}
+    }
+    if(voice){
+      s.screenOnly=!voice.enabled();
+      if(mic)listen(s);
+      else if(s.screenOnly){stop();voice.choose()}
+      else speak(s,text);
+    }else prepareVoice(s,text);
+  }
+  button.addEventListener("click",()=>{if(session)stop();else start(true)});
+  window.addEventListener("blur",stop);
+  window.addEventListener("pagehide",stop);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"||(e.target!==button&&e.target!==readButton)||!["Enter"," "].includes(e.key))stop();
+  },true);
+  document.addEventListener("pointerdown",e=>{if(!button.contains(e.target)&&!readButton?.contains(e.target))stop()},true);
+  document.addEventListener("focusin",e=>{if(!session?.asking&&e.target!==button&&e.target!==readButton)stop()},true);
+  if(window.MutationObserver){
+    const dialogs=new window.MutationObserver(()=>{if(session&&!safe())stop()});
+    dialogs.observe(document,{subtree:true,attributes:true,attributeFilter:["open"]});
+  }
+  for(const event of ["beforeinput","input","compositionstart"])input.addEventListener(event,stop);
+  return Object.freeze({
+    stop,active:()=>session!==null,
+    read(text){
+      stop();
+      if(typeof text==="string"&&text.trim())start(false,text);
+    }
+  });
+}
+
+(() => {
+ "use strict";
+ const $=s=>document.querySelector(s), by=id=>document.getElementById(id);
+ const money=n=>Number.isSafeInteger(n)?n.toLocaleString("ko-KR")+"원":"기록 없음";
+ const tidy=s=>String(s||"").normalize("NFC").replace(/[\s-]+/g,"").toUpperCase();
+ const short=n=>n?("끝 "+String(n).slice(-4)):"번호 없음";
+ const fmt=p=>p?p.slice(0,-4)+" "+p.slice(-4):"차량 선택";
+ const say=(id,text)=>{by(id).textContent=text};
+ const make=(tag,txt,cls="")=>{
+   const el=document.createElement(tag);el.textContent=txt;el.className=cls;return el;
+ };
+ const button=(txt,fn)=>{
+   const el=make("button",txt,"edgeButton");el.type="button";el.onclick=fn;return el;
+ };
+ const input=by("query"), detail=by("detail"),picker=by("picker");
+ const examples=()=>empty();
+ const empty=()=>({rows:[],bills:[],sample:false,stamp:"",collisions:0});
+ const hosted=!!window.ceoHosted;
+ let office=null,db=hosted?empty():examples(),plate=hosted?"":db.rows[0].plate,tab=0,pick=[null,null],busy=false,seq=0,feedback=0,choices=[];
+ const normalize=arr=>arr.filter(r=>tidy(r.plate)===plate);
+ let ruleId="",configuredDraft="";
+ const reply=createKgmReplies(msg=>{
+   if(!reply.get(ruleId))ruleId="";
+   render();setInfo(msg);
+ });
+ const baseFields=()=>({차량번호:fmt(plate),끝번호:plate.slice(-4)});
+ const replySection={paid:0,own:0,feeCheck:0,vat:0,panels:4,where:3,aos:5,bolt:6,note:7};
+ function words(kind,values={}){
+   const active=reply.get(ruleId);
+   return reply.text(active?.kind===kind?active.id:kind,{...baseFields(),...values});
+ }
+ function promptCheck(system,reason){
+   const isAos=system==="AOS";
+   const line=words(isAos?"aos":"bolt",{시스템:system});
+   configuredDraft=line;
+   response(system+" 원본 확인","확인 필요","·","안내 문구",[line],reason+" 자동 조회와 후속 회신은 연결 전입니다.");
+   cap("확인할 자료",system);
+   detail.append(make("p","이 화면에서 외부 시스템 조회나 후속 답변 전송은 시작되지 않습니다.","unLog"));
+   if(!isAos||!hosted)detail.append(button(isAos?"AOS 엑셀 선택":"청구서 PDF 추가",()=>by(isAos?"xlsx":"pdf").click()));
+   if(hosted&&isAos&&plate)detail.append(button("등록된 자료 다시 조회",()=>{ruleId="";refreshPlate(plate,0)}));
+ }
+ function paymentAnswer(r,rule=reply.get(ruleId)){
+   const phraseFor=(kind,values={})=>reply.text(rule?.kind===kind?rule.id:kind,{차량번호:fmt(tidy(r.plate)),끝번호:tidy(r.plate).slice(-4),...values});
+   const own=/^(자차|자기차량손해|자기차량)(?:\s|$|\()/.test((r.cover||"").trim())&&!/대물/.test(r.cover);
+   const ready=!!(r.paid>0&&r.payDate&&!(r.amount<0)&&!/반송|취소|환수|거절|반려|회수|부지급|정정|미지급|지급보류/.test(r.status||""));
+   const values={지급금액:money(r.paid),지급일:r.payDate};
+   const lines=[],extras=[];
+   const focus=rule?.kind;
+   if(ready&&focus!=="vat"&&focus!=="own")lines.push(phraseFor("paid",values));
+   if(own&&focus!=="vat"){
+     const estimate=kgmOwnFee(r,reply.get("own"),db,matchRef);
+     if(estimate){
+       const {fee,source,basis,feeRate,limit}=estimate;
+       if(basis&&source==="BOLT 수리비")extras.push(["면책금 계산 기준",money(basis),"BOLT 청구서 총액"]);
+       const origin=[source,feeRate&&feeRate+"%",limit].filter(Boolean).join(" · ");
+       extras.push(["예상 면책금",money(fee),origin]);
+       if(ready&&Number.isSafeInteger(r.paid+fee)){
+         const phrase=phraseFor("own",{...values,면책금:money(fee),합계:money(r.paid+fee)});
+         lines.push(source+(/예상|추정/.test(phrase)?" 기준 ":" 기준 예상입니다. ")+phrase);
+         extras.push(["지급액 + 면책금",money(r.paid+fee),"예상 합계"]);
+       }else lines.push(source+" 기준 예상 면책금은 "+money(fee)+"입니다. 합계는 지급액 확인 후 안내할 수 있습니다.");
+     }else{
+       lines.push(phraseFor("feeCheck"));extras.push(["자차 면책금","확인 필요","AOS"]);
+     }
+   }else if(focus==="own")lines.push("이 청구 건은 자차 담보로 확인되지 않습니다.");
+   if(r.caseMatched&&r.vatMarked){
+     if(Number.isSafeInteger(r.vat)&&r.vat>=0){
+       lines.push(phraseFor("vat",{부가세:money(r.vat)}));extras.push(["부가세",money(r.vat),"UN 메모 · 별도"]);
+     }else lines.push("UN 메모에 부가세 표시가 있어 금액 확인이 필요합니다.");
+   }else if(focus==="vat")lines.push("이 사고와 일치하는 UN 메모에서 부가세 금액을 확인할 수 없습니다.");
+   return {ready:ready||focus==="vat",line:lines.join(" "),extras};
+ }
+ const allPlates=()=>[...new Set([...db.rows,...db.bills,...(db.records||[])].map(r=>tidy(r.plate)).filter(Boolean).concat(db.candidates||[]))];
+ const matchRef=(a,b)=>a&&b&&a.claimNo&&b.claimNo&&a.insurer&&b.insurer&&
+   a.claimNo.trim()===b.claimNo.trim()&&a.insurer.trim()===b.insurer.trim()&&tidy(a.plate)===tidy(b.plate);
+ function setInfo(t=""){say("notice",t);by("notice").hidden=!t}
+ function blink(state="thinking"){
+   if(conversation.active())return;
+   clearTimeout(feedback);
+   window.jarvisState?.(state);
+   feedback=setTimeout(()=>window.jarvisState?.("idle"),850);
+ }
+ function response(label,value,dial,when,parts,note,fraction=0){
+   say("metric",label);say("value",value);
+   by("value").classList.toggle("long",value.length>9);
+   say("when",when);say("gaugeText",dial);
+   by("arc").style.width=(Math.max(0,Math.min(1,fraction))*100)+"%";
+   const message=by("jv-sentence");message.replaceChildren();
+   parts.forEach((s,i)=>message.append(i%2?make("b",s):document.createTextNode(s)));
+   say("annotation",note);
+ }
+ function cap(title,right){
+   by("caption").replaceChildren(make("span",title),make("small",right));
+ }
+ function row(parent,label,v,tag=""){
+   const r=make("div","","detailLine"),key=make("span","");
+   if(tag)key.append(make("small",tag));
+   key.append(document.createTextNode(label));r.append(key,make("strong",v));parent.append(r);
+ }
+ function summary(items){
+   const r=make("div","","summaryRow");
+   for(const [k,v] of items){let e=make("span",k);e.append(make("b",v));r.append(e)}
+   detail.append(r)
+ }
+ function choiceLabel(r,kind,i){
+   const label=[r.insurer||"보험사 미상",short(r.claimNo)];
+   if(kind===0)label.push(r.cover||"담보 미상",r.claimDate||"청구일 미상",money(r.amount),r.sourceRow?"엑셀 "+r.sourceRow+"행":"UN 기록 "+(i+1));
+   else label.push(r.date||"발행일 미상","문서 "+(i+1));
+   return label.join(" · ");
+ }
+ function choose(kind,options){
+   const select=make("select","");select.setAttribute("aria-label",kind?"청구서 선택":"보험 청구 건 선택");
+   select.add(new Option((kind?"청구서":"청구")+" "+options.length+"건 중 선택",""));
+   options.forEach((r,i)=>select.add(new Option(choiceLabel(r,kind,i),String(i))));
+   const current=options.indexOf(pick[kind]);select.value=current<0?"":String(current);
+   select.onchange=()=>{
+     pick[kind]=select.value===""?null:options[Number(select.value)];
+     if(!kind)pick[1]=null;
+     blink();render();
+     picker.querySelector("select")?.focus();
+   };
+   picker.append(select);
+ }
+ function showUN(records,report){
+   const {current:r,last,kind,note,value,parts}=report;
+   const limited=!hosted&&!db.sample;
+   const day=r?.inDate||last?.inDate;
+   const result=limited?"연동 전":value;
+   const info=limited?["이 창에는 UN 연결이 없습니다. 대표님용 연동 화면에서 조회해 주세요."]:
+     r&&value!=="위치 미확인"?[words("where",{위치:value,상태:r.status})]:parts;
+   if(!limited&&r)configuredDraft=info.join("");
+   const source=db.sample?"예시 차량 · ":hosted?"":"내 파일 · ";
+   response(r?"UN 등록 위치":"UN 입고 상태",result,"UN",day?"입고 "+day:"입출고 기록",info,
+     source+(limited?"엑셀과 청구서만으로 차량 위치를 판단하지 않습니다.":note));
+   cap("UN 입출고",db.sample?"예시 자료":limited?"미연결":db.checked||"조회 기준");
+   if(r){
+     summary([["입고일",r.inDate||"미기재"],["상태",r.status],["출고예정일",r.outDate||"미정"]]);
+     detail.append(make("p","입고 시 수리내용","unLog"),make("p",r.repair||"수리내용 미기재","unMemo"));
+     if(r.location&&!value.includes(r.location))detail.append(make("p","UN 위치 항목 · "+r.location,"unLog"));
+     say("foot","도장 부위와 금액은 해당 입고 건의 청구서를 확인하세요.");
+   }else if(last){
+     summary([["입고일",last.inDate||"미기재"],["상태",last.status],["출고일",last.outDate||"미기재"]]);
+     detail.append(make("p","마지막 입고 시 수리내용","unLog"),make("p",last.repair||"수리내용 미기재","unMemo"));
+   }else if(kind==="ambiguous")detail.append(make("p","아래 기록 "+records.length+"건을 입고일별로 확인하세요.","unLog"));
+   if(hosted)detail.append(button("UN 다시 조회",()=>refreshPlate(plate,3)));
+ }
+ // Included inside the dashboard closure. Only present the result of this render.
+ const sky=by("jv-sky"),horizon=$(".jv-horizon"),sources=by("sources");
+ const plainText=node=>node?.textContent?.trim()||"";
+ let lastQuery="",lastAccess=0;
+ function offerPack(SR,status){
+   const banner=by("notice");
+   if(status==="downloading"){setInfo("한국어 음성 인식팩을 받는 중입니다. 설치 후 마이크를 다시 눌러 주세요.");return}
+   setInfo("기기에서 대화하려면 브라우저의 한국어 음성 인식팩이 필요합니다. ");
+   banner.append(button("한국어 음성팩 받기",async()=>{
+     setInfo("브라우저에서 한국어 인식팩을 설치하고 있습니다. 완료 후 마이크를 눌러 주세요.");
+     const note=plainText(banner);
+     try{
+       if(!await SR.install({langs:["ko-KR"],processLocally:true}))throw Error();
+       if(plainText(banner)===note)setInfo("설치했습니다. 마이크를 눌러 질문해 주세요.");
+     }catch{if(plainText(banner)===note)setInfo("인식팩을 설치할 수 없습니다. 검색창에 입력하고 Enter를 눌러 주세요.")}
+   }));
+ }
+ let answerVoice=null;
+ const conversation=createKgmConversation({
+   endScene:dismissScene,button:by("mic"),input,notice:setInfo,offerPack,currentVoice:()=>answerVoice,readButton:by("listenAnswer"),
+   ready:()=>!busy&&!sky.hidden&&!document.querySelector("dialog[open]"),
+   state(mode,screenOnly=false){
+     clearTimeout(feedback);window.jarvisState?.(mode);
+     input.placeholder=mode==="listening"?"듣고 있어요. 질문해 주세요":mode==="speaking"?"답변 중 · Esc로 멈추기":"차량번호나 궁금한 내용을 물어보세요";
+     by("idleTitle").textContent=mode==="listening"?"듣고 있습니다.":mode==="speaking"?"말씀드리고 있습니다.":"대표님, 무엇을 도와드릴까요?";
+     if(mode==="listening"){
+       say("hint",(screenOnly?"듣고 있습니다 · 화면으로 답합니다":"듣고 있습니다")+"　·　종료하려면 “그만”이라고 말씀하세요");
+     }else if(mode!=="thinking")showPrompt();
+     by("listenAnswer").setAttribute("aria-pressed",String(mode==="speaking"));
+   },
+   ask(raw){input.value=raw;query();return pronounced(narration())}
+ });
+ by("mic").addEventListener("click",()=>setInfo(""),true);
+ function showPrompt(){
+   if(sky.dataset.scene==="idle"&&!lastQuery&&db.sample){say("hint","“1244 얼마 들어왔어?”　 · 　“몇 판이야?”");return}
+   if(lastQuery&&lastQuery.length<=96&&by("notice").hidden)say("hint","“"+lastQuery+"”");
+   else if(db.sample)say("hint","예시 질문　“1244 얼마 들어왔어?”　→　“몇 판이야?”");
+   else say("hint",hosted?"UN · 전체 차량번호나 뒤 네 자리로 조회":"AOS "+db.rows.length.toLocaleString()+"건　·　청구서 "+db.bills.length+"건");
+ }
+ function narration(){
+   const warning=plainText(by("loadWarning"));
+   if(!by("loadWarning").hidden&&warning)return warning;
+   if(choices.length)return "같은 끝번호 차량이 "+choices.length+"대입니다. 전체 차량번호를 말씀해 주세요.";
+   if(picker.querySelector("select")?.value===""){
+     const covers=normalize(db.rows).map(r=>r.cover);
+     if(tab===0&&covers.length===2&&covers.includes("자차")&&covers.includes("대물"))return "자차와 대물 중 어느 쪽을 확인할까요?";
+     return plainText(by("jv-sentence"))+" 목록에서 선택해 주세요.";
+   }
+   if(!by("notice").hidden&&plainText(by("notice")))return plainText(by("notice"));
+   if(sky.dataset.scene==="idle")return "차량번호와 질문을 말씀해 주세요.";
+   return plainText(by("jv-sentence"));
+ }
+ function pronounced(text){
+   // Keep the visual figures unchanged and read group separators as Korean place values.
+   function won(match,digits){
+     const n=digits.replaceAll(",","");
+     if(n.length>15||n.length>1&&n[0]==="0")return match;
+     const result=[];
+     for(let end=n.length,group=0;end>0;end-=4,group++){
+       const d=n.slice(Math.max(0,end-4),end);
+       let value="";
+       for(let i=0;i<d.length;i++){
+         const digit=+d[i],unit=d.length-1-i;
+         if(digit)value+=(unit&&digit===1?"":"영일이삼사오육칠팔구"[digit])+" 십백천"[unit].trim();
+       }
+       if(value)result.unshift(value+["","만","억","조"][group]);
+     }
+     return (result.join(" ")||"영")+" 원";
+   }
+   return text.replace(/(?<![\d,.-])(\d{1,3}(?:,\d{3})+|\d+)원/g,won)
+     .replace(/(?<!\d)([1-9])판/g,(m,k)=>["","한","두","세","네","다섯","여섯","일곱","여덟","아홉"][+k]+" 판")
+     .replace(/\bAOS\b/g,"에이오에스").replace(/\bBOLT\b/g,"볼트").replace(/\bUN\b/g,"유엔");
+ }
+ by("listenAnswer").onclick=()=>conversation.active()?conversation.stop():conversation.read(pronounced(narration()));
+ function submitQuestion(){
+   const raw=input.value.trim();
+   if(busy||!raw)return;
+   if(stopWords.test(tidy(raw))){dismissScene();return}
+   query();
+   if(!answerVoice?.enabled()||conversation.active()||!by("loadWarning").hidden||!by("notice").hidden)return;
+   if(/^(?:원본|조회|상세|근거)?(?:자료|내역)/.test(tidy(raw)))return;
+   conversation.read(pronounced(narration()));
+ }
+ function chooseBySpeech(raw){
+   const text=tidy(raw).replace(/[?!.,~]/g,"").replace(/(?:으로|로)?(?:해줘|봐줘|보여줘|알려줘|이야|요)$/,"");
+   const select=picker.querySelector("select");
+   if(select&&tab===0&&/^(?:자차|대물)$/.test(text)){
+     const indexes=normalize(db.rows).flatMap((r,i)=>r.cover===text?[i]:[]);
+     input.value="";
+     if(indexes.length!==1){setInfo("해당 담보를 한 건으로 정할 수 없습니다. 목록에서 선택해 주세요.");return true}
+     select.value=String(indexes[0]);setInfo();select.onchange();return true;
+   }
+   if(/^(?:원본|조회|상세|근거)?(?:자료|내역)(?:화면)?(?:펼쳐줘|열어줘|띄워줘|닫아줘|접어줘)?$/.test(text)&&!sources.hidden){
+     input.value="";setInfo();sources.open=!/닫아줘|접어줘/.test(text);
+     (sources.open?sources:sky).scrollIntoView({block:"start",behavior:sky.hasAttribute("data-still")?"instant":"smooth"});return true;
+   }
+   if(/^(?:다시말해줘|다시들려줘|한번더)$/.test(tidy(raw))){input.value="";if(!conversation.active())conversation.read(pronounced(narration()));return true}
+   return false;
+ }
+ function addData(id,label,value){
+   if(!value)return;
+   const line=make("div","");line.append(make("span",label),make("b",value));
+   line.title=label+" · "+value;by(id).append(line);
+ }
+// Original schematic parts. User data never enters the SVG markup.
+function cinemaPartArt(name){
+  const bumper=name==="앞범퍼",mirror=name==="운전석 앞휀더";
+  if(!bumper&&!mirror&&name!=="조수석 앞휀더")return "";
+  const id=bumper?"jvcB":mirror?"jvcL":"jvcR";
+  const shape=bumper?
+    "M8 30Q9 19 18 19L37 22Q42 23 45 27L50 34Q52 37 57 38Q94 46 119 46Q123 46 125 41L128 35L155 35Q173 35 184 29L214 10L220 13L218 21L214 24L214 28L208 31Q194 44 200 65L204 74L191 83L190 87L175 100Q170 111 153 111Q87 104 24 80Q13 76 11 67L7 43Z":
+    "M6 62Q15 43 65 32Q93 26 146 21L164 17L177 10L193 10L203 5L218 7L223 13L213 19L205 20L196 29Q187 62 188 80L192 100L188 104L189 111L182 116L150 115L144 110C145 78 125 55 96 54C64 53 40 74 34 103L23 101L16 86L28 80L47 60Q27 58 6 62Z";
+  const contour=bumper?
+    "M15 20Q8 27 10 41L15 67L19 77M24 20L18 38L24 71L30 82M33 22L29 38Q36 41 41 44L45 52L39 72L40 86M44 26L42 41L48 49L54 53L49 75L50 89M54 37L55 44L62 55L59 78L60 92M66 40L69 46L73 57L71 81L72 95M81 43L84 49L86 59L85 84L86 99M97 45L98 51L100 61L99 87L100 102M112 46L113 53L115 62L114 88L115 105M129 35L124 51L126 60L130 71L128 90L130 107M140 35L135 51L139 63L142 88L143 110M153 35Q145 51 148 60L153 91L156 111M168 34L162 51L165 68L164 93L164 109M180 31L176 52L175 81L169 107M190 25L188 49L186 69L181 95M202 18L199 37L194 53L195 71L198 79M213 11L210 21L208 31M9 27Q91 49 162 41Q184 39 218 16M8 33Q78 52 157 48Q181 48 217 22M7 40Q85 61 158 54Q176 54 211 30M8 48Q87 69 160 63Q178 62 201 42M10 57Q86 81 157 75Q178 73 198 53M12 65Q83 89 159 86Q175 86 200 66M15 72Q92 101 158 99Q173 98 200 76":
+    "M13 54L27 54L42 61L35 81L29 102M29 44L40 47L51 54L47 72L41 93M43 39L53 43L62 49L61 65M56 34L66 39L73 46L74 57M71 31L79 36L85 43L86 55M87 28L94 33L100 41L100 55M104 26L111 31L116 40L116 60M122 24L128 29L132 39L129 68M140 22L146 26L148 37L144 84M157 19L163 24L165 36Q155 81 159 115M175 11L179 23L180 34Q169 77 173 116M194 10L196 20L195 30M209 6L211 20M13 54Q82 24 202 18M8 58Q55 33 199 24M9 61Q71 34 195 32M33 59Q79 43 193 39M37 65Q89 47 192 46M31 76Q79 52 191 53M23 84Q82 56 190 60M19 91Q84 65 189 69M20 97Q93 73 188 78M136 86L189 86M141 95L191 94M144 103L188 102M144 109L188 109";
+  const marks=bumper?[[17,18],[132,34],[182,28],[215,14],[160,104],[22,75]]:[[43,37],[81,29],[137,21],[211,12],[160,109],[25,91]];
+  const art=bumper?`
+    <path d="M18 19L40 7L57 8L53 14L42 24L37 22Z M40 7L41 15L24 26L13 24Z M218 21L211 28Q189 37 194 62L202 75L204 74L200 65Q194 44 208 31L214 28L214 24Z" fill="#0d405b" stroke="#79d2ee"/>
+    <path d="M18 19L37 11L48 11L41 18M41 15L51 16M17 21L35 15" stroke="#79cfea" stroke-width=".55"/>
+    <path d="M8 30Q6 19 15 15L27 16L25 19M35 22L39 18L45 20L46 28M126 40L129 31L135 31L135 35M152 35L155 31L163 31L164 35M174 33L178 26L184 24L186 28M196 21L198 15L206 10L208 14" stroke="#8de6fa" fill="#0d4461"/>
+    <path d="M7 38C55 54 142 61 165 56Q181 54 208 32L210 26L201 26Q152 32 112 40L32 19L9 19Z" fill="url(#_light)" clip-path="url(#_clip)" stroke="none"/>
+    <path d="M8 31Q34 40 54 43Q118 55 162 51C178 50 203 31 214 24L216 16Q185 38 169 39L131 40L125 48L119 49Q86 49 53 40L43 30L13 23Z" fill="#32d4ff" fill-opacity=".18" stroke="#82e4ff" stroke-width=".7"/>
+    <path d="M10 22Q24 32 42 31L47 38L53 40M128 36L134 41L166 41Q177 41 190 32L218 14M8 36Q70 54 159 55Q176 54 207 32" stroke="#b6faff"/>
+    <path d="M191 26L218 11L218 18Q206 28 198 30L186 49L180 82L198 66L204 74L175 100L172 75L177 52Z" fill="#054064" fill-opacity=".46" stroke="none"/>
+    <path d="M208 31L193 42L189 52L189 59L191 72L194 77M213 20L198 30L183 52L180 79L196 69M185 64L189 64M190 77L178 87L174 97" stroke="#6dd7f6" stroke-width=".8"/>
+    <path d="M30 68L36 47Q36 45 40 46Q81 56 123 57Q126 57 128 60L139 84Q140 90 134 90Q77 85 33 71Z" fill="#092945" stroke="#9aefff"/>
+    <path d="M36 68L40 51Q80 60 123 61L134 86Q79 81 36 68Z" fill="#031827" stroke="#34a9cf"/>
+    <path d="M36 68L40 51Q80 60 123 61L134 86Q79 81 36 68Z" fill="url(#_mesh)" stroke="none"/>
+    <path d="M36 47L40 51M33 71L36 68M128 60L123 61M139 88L134 86M38 58Q89 69 127 70M37 63Q90 75 129 76" opacity=".9" stroke="#459ec5" stroke-width=".7"/>
+    <path d="M11 40L27 45L26 55L21 64L15 61L12 52Z M137 62Q156 63 172 58L170 75L165 91L151 90Z" fill="#04213b" stroke="#a6f5ff" stroke-width="1.1"/>
+    <path d="M15 45L24 48L20 60L16 58Z M143 66Q158 66 168 63L166 74L162 87L153 86Z" fill="url(#_mesh)" stroke="#42a2c8" stroke-width=".75"/>
+    <path d="M14 48L24 51M15 53L22 56M145 70L168 68M148 76L166 74M151 82L164 80" stroke="#86e4ff" stroke-width="1.35"/>
+    <path d="M137 62L143 66M172 58L168 63M165 91L162 87M151 90L153 86M26 46L24 48M11 40L15 45" stroke="#58b9e4"/>
+    <path d="M12 65L23 71L29 75Q74 92 137 96L145 93L167 95L176 86L191 79L201 71L204 74L190 85L175 100Q168 107 160 107Q86 102 19 75Z" fill="url(#_light)" stroke="#79dcff"/>
+    <path d="M14 73L21 78L33 84Q88 106 152 113Q169 115 177 102L192 88L189 85L170 100Q165 104 153 103Q88 97 26 76L19 71Z" fill="#083c60" stroke="#83d3ec" stroke-width=".8"/>
+    <path d="M21 78Q104 107 156 109Q168 109 175 100M30 80L34 75M137 96L141 102M146 94L151 102M164 95L167 101" stroke="#b8f6ff"/>
+    <path d="M9 36L35 43M67 49Q103 55 132 55M138 62L152 62M167 34L176 32M185 93L175 102" stroke="#e1ffff" stroke-width="1.5"/>
+    <circle cx="131" cy="48" r="2.1"/><circle cx="31" cy="34" r="1.4"/><circle cx="183" cy="61" r="1.5"/>
+    <path d="M140 46L154 46L153 50L138 50Z" stroke-width=".6"/>`:`
+    <path d="M6 62L12 62L26 61L36 63L20 80L12 84L20 102L33 103L34 100L23 98L19 88L41 72L49 60L45 54Z M34 103C41 71 63 55 95 54C125 55 145 78 144 110L151 114L135 111C140 82 119 58 94 58C64 57 44 76 39 101Z M196 29L193 53L193 78L197 103L190 113L181 115L182 28Z" fill="#0b4869" stroke="#6fcce8"/>
+    <path d="M35 103C42 73 65 54 94 56C124 58 144 80 140 110M17 86L21 99L33 100M197 33L190 78L194 102L188 108" stroke="#5bb1d2" stroke-width=".7"/>
+    <path d="M35 42L43 34L50 33L56 35L67 30L78 26L85 28L122 23L129 18L143 17L145 21L164 17L168 10L179 6L190 7L191 11" stroke="#80dff8" fill="#083652"/>
+    <path d="M9 57Q37 38 85 31Q151 22 170 20L181 13L205 9L221 11L206 19L195 27Q124 27 63 44L30 46Z" fill="url(#_light)" stroke="#90dff5" stroke-width=".8"/>
+    <path d="M146 21L172 19L178 15L189 14M163 27L169 21L183 20L197 14L205 15M174 24L180 22M76 36Q115 27 168 25" stroke="#78d5f1" stroke-width=".7"/>
+    <path d="M7 62Q48 30 196 29L194 35L135 42L73 47L47 60Q19 59 7 62Z" fill="#4ad1ff" fill-opacity=".19" stroke="#8edfff"/>
+    <path d="M11 58Q46 45 88 39Q149 30 196 29M17 57L45 55L53 49Q101 39 194 35" stroke="#c3faff"/>
+    <path d="M127 44Q157 37 192 34L189 48L188 80L192 100L159 102Q158 66 127 44Z" fill="#036497" fill-opacity=".38" stroke="#66cae5" stroke-width=".6"/>
+    <path d="M132 46L192 36L178 60Q172 72 160 90Q155 59 132 46Z" fill="url(#_light)" stroke="none" opacity=".5"/>
+    <path d="M156 51L187 45L181 52L157 55Z" stroke="#92dff3" fill="#021d31" stroke-width=".85"/>
+    <path d="M160 52L183 48M166 50L167 53M170 49L171 52M175 48L176 51" stroke="#5dc6ef" stroke-width=".75"/>
+    <path d="M18 85L39 82Q59 49 99 50Q146 53 152 110L166 103Q163 62 132 46L113 41L78 44L61 49L47 60L28 80Z" fill="url(#_light)" stroke="#4dcee9" stroke-width=".8"/>
+    <path d="M23 101Q33 55 75 45Q109 37 131 51Q157 67 159 108L144 110C145 78 125 55 96 54C64 53 40 74 34 103Z" fill="#093e60" stroke="#99ecff"/>
+    <path d="M24 100L31 84Q48 51 78 46Q110 40 130 53Q155 70 157 109L151 108Q150 72 123 57Q93 41 63 57Q39 69 30 101Z" fill="#5fd8ff" fill-opacity=".26" stroke="#7cdcf6" stroke-width=".7"/>
+    <path d="M29 97L36 98M33 85L41 89M44 71L49 77M55 60L60 68M69 52L73 60M83 48L85 56M99 47L99 55M113 49L111 56M128 54L123 61M141 65L135 70M150 80L142 83M156 96L145 97M158 106L145 106M34 93L41 77M122 45L135 44L157 41" stroke="#5ec5e4" stroke-width=".66"/>
+    <path d="M155 96L184 73L187 81L191 99L159 104ZM144 110L161 109L167 105L187 104L186 110L182 115L150 115Z" stroke="#57c3ec" fill="#136b90" fill-opacity=".49" stroke-width=".8"/>
+    <path d="M163 38L193 33M18 51Q23 45 45 39M48 60L37 59M158 100L171 97M148 115L180 115M44 75Q61 51 97 54" stroke="#d0fbff" stroke-width="1.5"/>
+    <circle cx="190" cy="15" r="1.4"/><circle cx="181" cy="109" r="1.35"/><circle cx="172" cy="110" r="1.35"/>`;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 122" width="100%" height="100%" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">'+
+    '<defs><linearGradient id="'+id+'base" x1="0" y1="0" x2="0.25" y2="1"><stop stop-color="#5fe8ff" stop-opacity=".51"/><stop offset=".34" stop-color="#124a73" stop-opacity=".75"/><stop offset=".67" stop-color="#106494" stop-opacity=".69"/><stop offset="1" stop-color="#062641" stop-opacity=".87"/></linearGradient>'+
+    '<linearGradient id="'+id+'light" x1="0" y1="0" x2=".12" y2="1"><stop stop-color="#befaff" stop-opacity=".71"/><stop offset=".41" stop-color="#33ddff" stop-opacity=".34"/><stop offset="1" stop-color="#2383d2" stop-opacity=".1"/></linearGradient>'+
+    '<clipPath id="'+id+'clip"><path d="'+shape+'"/></clipPath>'+
+    '<pattern id="'+id+'mesh" width="4" height="3.3" patternUnits="userSpaceOnUse" patternTransform="rotate(8)"><path d="M0 1.65L2 0L4 1.65L2 3.3Z" stroke="#47bded" stroke-width=".49" opacity=".9"/></pattern></defs>'+
+    '<g stroke="#81e4ff" stroke-width=".98"'+(mirror?' transform="translate(230) scale(-1 1)"':'')+'>'+
+    '<path d="'+shape+'" stroke="#00b3fa" stroke-width="4.4" opacity=".13"/>'+
+    '<path d="'+shape+'" fill="url(#'+id+'base)" stroke="#b5f7ff" stroke-width="1.2"/>'+
+    '<path d="'+contour+'" clip-path="url(#'+id+'clip)" stroke="#69e1ff" opacity=".56" stroke-width=".49"/>'+
+    art.replaceAll('url(#_', 'url(#'+id)+'<path d="'+shape+'" stroke="#a6f4ff" stroke-width=".8"/>'+
+    marks.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.3" stroke="#ffb650" fill="#5f3212" stroke-width=".82"/><circle cx="'+x+'" cy="'+y+'" r="1.05" stroke="none" fill="#ffdc92"/>').join("")+
+    '</g></svg>';
+}
+
+// The same records and query engine drive each instrument. No separate movie dataset.
+ let calmTimer=0;
+ function refreshIdle(){
+   clearTimeout(calmTimer);
+   if(sky.dataset.scene!=="result")return;
+   calmTimer=setTimeout(()=>{
+     if(document.querySelector("dialog[open]")||conversation.active()||busy||sources.open||tidy(input.value)){refreshIdle();return}
+     dismissScene();
+   },60000);
+ }
+ function dismissScene(){
+   if(busy)return;
+   conversation.stop();clearTimeout(feedback);clearTimeout(calmTimer);window.jarvisState?.("idle");
+   ruleId=lastQuery=input.value="";lastAccess=0;pick=[null,null];
+   sources.open=false;
+   selectPlate("",0);
+   if(scrollY)sky.scrollIntoView({behavior:"instant",block:"start"});
+ }
+ function paintPlans(floor){
+   let s='<svg viewBox="0 0 255 194" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linejoin="round" aria-hidden="true">';
+   const unit="M8 0 101 -27 194 -1 101 27Z";
+   for(let i=1;i<=5;i++){
+     const lit=i===floor,y=155-30*(i-1);
+     const hue=lit?"#ffc383":i===4?"#547583":"#6ddeff";
+     s+='<g style="transform:translateY(calc('+y+'px + '+((i-3)*25)+'px * var(--split,0)))" stroke="'+hue+'" stroke-width="'+(lit?1.45:.9)+'" opacity="'+(lit?1:i===4?.38:.63)+'">';
+     s+='<path d="M8 0 101 27 194 -1V4L101 32 8 5Z" fill="'+hue+'" fill-opacity="'+(lit?.53:.105)+'"/>';
+     s+='<path d="'+unit+'" fill="'+(lit?'#a66129':'#104965')+'" fill-opacity="'+(lit?.87:.34)+'"/>';
+     s+='<path opacity=".52" d="M32 -7 125 20M55 -14 147 13M78 -20 171 6M31 7 124 -20M54 13 147 -14M78 20 171 -7M101 27V32"/>';
+     if(lit)s+='<path stroke="#ffe3b3" d="M17 0 101 -24 185 -1 101 24Z"/><circle r="4" cx="130" cy="4" fill="#fff"/><circle r="8" cx="130" cy="4"/><path d="M140 4H191L200 -1H221"/>';
+     s+='<path d="M201 0h21"/><text x="228" y="4" font-family="Consolas" font-size="12" fill="'+hue+'" stroke="none">'+i+'F</text></g>';
+   }
+   return s+"</svg>";
+ }
+ function makeScene({ref,tag,paid,atUN,atBill,items,claim,bill,un,choice}){
+   const sheet=by("folio"),diagram=by("diagram");
+   diagram.replaceChildren();
+   const result=!!(plate||choices.length||[5,6,7].includes(tab));
+   const title=plainText(by("value"));
+   sheet.setAttribute("aria-hidden",String(!result));
+   by("vehicleId").hidden=!plate;
+   if(!result){
+     by("idleTitle").textContent="대표님, 무엇을 도와드릴까요?";
+     say("jv-sentence","");say("annotation","");say("hint",db.sample?"“1244 얼마 들어왔어?”　 · 　“몇 판이야?”":"차량번호를 말씀하신 뒤 이어서 질문해 주세요.");
+     sources.hidden=true;
+     window.cinemaScene(false);return;
+   }
+   const labeled=atUN&&/^[1-5]층/.test(title);
+   const isPanel=tag==="외판 도장"&&items.length;
+   const type=choice||!plate?"pick":isPanel?"parts":labeled?"map":paid?"pay":atBill?"order":atUN?"loc":"lookup";
+   sheet.dataset.kind=type;
+   const caption=type==="pick"&&choices.length?"차량 선택":ref==="AOS"?"보험 청구":ref==="BOLT"?"수리비 청구서":ref==="UN"?"입출고 기록":"안내";
+   by("readoutTitle").replaceChildren(make("b",choices.length?"KGM":ref),make("span",caption));
+   const date=choice?null:paid?claim.payDate:atBill?bill?.date:atUN?un?.inDate:null;
+   say("folioDate",date&&paid?"지급일  "+date:"");
+   if(atUN)by("when").hidden=true;
+   if(type==="map")diagram.innerHTML=paintPlans(Number(title.charAt(0)));
+   if(type==="parts"){
+     for(const [part] of items.slice(0,2)){
+       const art=cinemaPartArt(part);if(!art)continue;
+       const cell=make("div","","part");cell.innerHTML=art;cell.append(make("span",part));diagram.append(cell);
+     }
+     if(diagram.childElementCount!==items.length||items.length>2)diagram.replaceChildren();
+   }
+   sheet.classList.toggle("illustrated",!!diagram.firstChild);
+   if(type==="parts"&&diagram.firstChild)say("folioDate","부위 예시");
+   const main=by("value");
+   main.classList.toggle("tight",title.length>12);
+   if(/^[\d,]+(?:원|판)$/.test(title))main.replaceChildren(document.createTextNode(title.slice(0,-1)),make("small",title.at(-1)));
+   if(!choice&&paid&&tag==="AOS 지급액"&&plainText(by("metric"))==="AOS 지급액"){
+     say("metric","보험사 지급액");
+     if(date)say("annotation",plainText(by("annotation")).replace("지급일 "+date+" · ",""));
+   }
+   by("vehicleId").title=plate?fmt(plate):"";
+   window.cinemaScene(true);refreshIdle();
+ }
+ const stopWords=/^(?:자비스야?)?(?:그만|그만해|됐어|됐어요|종료|끝|수고했어|대화종료|처음으로|기본화면|화면닫아줘|닫아줘|대기화면)(?:[~.!?,。]+)?$/;
+ document.addEventListener("keydown",e=>{
+   if(e.key==="Escape"&&!document.querySelector("dialog[open]")&&!e.isComposing&&sky.dataset.scene==="result"){e.preventDefault();dismissScene()}
+   else refreshIdle();
+ });
+ document.addEventListener("pointerdown",refreshIdle);
+ document.addEventListener("wheel",refreshIdle,{passive:true});
+ $(".jv-visual").onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();e.currentTarget.click()}};
+ document.addEventListener("visibilitychange",()=>{if(document.hidden&&sky.dataset.scene==="result")dismissScene()});
+
+ function describeResult(){
+   const claims=normalize(db.rows),bills=normalize(db.bills),records=normalize(db.records||[]);
+   const current=describeUN(records);
+   const un=current.current||current.last;
+   const claim=pick[0]||(claims.length===1?claims[0]:null),bill=pick[1]||(bills.length===1?bills[0]:null);
+   const tag=plainText(by("metric")),label=plainText(by("caption").firstElementChild);
+   const atUN=tab===3||label.startsWith("UN"),atBill=!atUN&&[1,2,4,6].includes(tab);
+   const one=atUN?null:atBill?bill:claim;
+   const paid=tag==="AOS 지급액"&&claim;
+   const choice=picker.querySelector("select")?.value==="";
+   const spoken=plainText(by("jv-sentence"));
+   const ref=atUN?"UN":atBill?"BOLT":tab===7?"JARVIS":"AOS";
+   say("readoutTitle",tag==="조회 대기"?"STANDBY":ref+(atUN?"  /  LOCATION":atBill?"  /  REPAIR":tab===7?"":"  /  PAYMENT"));
+   say("coverTag",!choice&&one?one.cover||"":choices.length?"번호 선택":"");
+   by("carInfo").replaceChildren();by("readout").replaceChildren();
+   if(plate){
+     if(atUN&&un){
+       addData("carInfo","입고일",un.inDate);
+       addData("carInfo","진행 상태",un.status);
+       addData("carInfo",un.status==="출고"?"출고일":"출고 예정",un.outDate);
+     }else if(!choice&&one){
+       addData("carInfo","보험사",one.insurer);
+       addData("carInfo","접수번호",short(one.claimNo));
+       addData("carInfo",atBill?"발행일":"청구일",one.date||one.claimDate);
+     }else{
+       addData("carInfo","AOS 청구",claims.length?claims.length+"건":"미확인");
+       addData("carInfo","수리비 청구서",bills.length?bills.length+"건":"미확인");
+     }
+   }
+   const items=Array.from(detail.querySelectorAll(".detailLine")).map(r=>[r.firstElementChild.lastChild.textContent,plainText(r.lastElementChild)]);
+   const focused=paid&&({own:"예상 면책금",vat:"부가세"})[reply.get(ruleId)?.kind];
+   let focusValue;
+   if(paid){
+     const extras=items.filter(([label])=>["예상 면책금","지급액 + 면책금","부가세","자차 면책금"].includes(label));
+     if(focused){
+       focusValue=extras.find(([k])=>k===focused)?.[1]||"확인 필요";
+       say("value",focusValue);say("metric",focused);say("gaugeText","");by("when").hidden=true;
+       by("value").classList.toggle("long",focusValue.length>9);
+     }
+     if(!extras.length)addData("readout","청구금액",money(claim.amount));
+     if(extras.length<3)addData("readout","지급일",claim.payDate||"미확인");
+     for(const [k,v] of extras)if(k!==focused)addData("readout",k==="지급액 + 면책금"?"예상 합계":k==="부가세"?"부가세 별도":k,v);
+   }else if(atUN&&un){
+     addData("readout","수리내용",un.repair?.split("\n")[0]);
+     addData("readout","기록",db.sample?"예시 자료":db.checked);
+   }else if(!choice){
+     for(const [k,v] of items.slice(0,3))addData("readout",k,v);
+   }
+   const hasRatio=paid&&/^\d+%$/.test(plainText(by("gaugeText")));
+   by("track").hidden=!hasRatio;
+   by("when").hidden=!!focused||hasRatio||!!items.length&&tab!==4;
+   if(hasRatio){say("gaugeText","청구액의 "+plainText(by("gaugeText")))}
+   const message=by("jv-sentence");
+   if(paid&&message.childNodes.length===1){
+     const split=spoken.match(/^(.+?[.!?])\s+(.+)$/s);
+     if(split)message.replaceChildren(document.createTextNode(split[1]+" "),make("span",split[2],"explain"));
+   }
+   const title=label||(!by("unRecord").hidden?"UN 입고 기록":"");
+   say("sourceTitle",title);
+   sources.hidden=!title;
+   if(sources.hidden)sources.open=false;
+   showPrompt();
+   makeScene({ref,tag,paid,atUN,atBill,items,claim,bill,un,choice});
+   if(!conversation.active())input.placeholder=innerWidth<550?"음성 또는 문자로 질문":"차량번호나 궁금한 내용을 물어보세요";
+ }
+ function render(){
+   renderRecords();
+   describeResult();
+ }
+
+ function renderRecords(){
+   const claims=normalize(db.rows),bills=normalize(db.bills);
+   configuredDraft="";
+   const records=normalize(db.records||[]);
+   const un=by("unRecord");
+   const report=describeUN(records);
+   const history=tab===3?records.filter(r=>r!==report.current&&r!==report.last):records;
+   un.hidden=!history.length;
+   un.replaceChildren();
+   if(history.length){
+     un.append(make("h2",(tab===3&&history.length<records.length?"다른 입고 기록 ":"UN 입고 기록 ")+history.length+"건"));
+     for(const r of history){
+       const box=make("details","");
+       const dateLabel=["출고","미수리 출고"].includes(r.status)?"출고일 ":"출고예정일 ";
+       box.open=report.kind==="ambiguous"||tab===1&&!bills.length;
+       box.append(make("summary",[r.inDate||"입고일 미기재",r.model,r.status,r===report.current?report.value:""].filter(Boolean).join(" · ")));
+       if(r.outDate&&r.status!=="전손처리")box.append(make("small",dateLabel+r.outDate));
+       box.append(make("p",r.repair||"수리내용 미기재"));
+       un.append(box);
+     }
+     un.append(make("small","같은 차량번호의 입고 기록입니다. 청구서와 같은 사고인지 확인해 주세요."));
+   }
+   say("modeText",hosted?"UN 조회":db.sample?"예시 자료":"내 파일");
+   say("jv-plate",fmt(plate));
+   const models=[...new Set([...claims,...records].map(r=>r.model).filter(Boolean))];
+   say("model",!plate?"전체 번호 조회":models.length===1?models[0]:"차량번호 기준");
+   by("model").title=models.join(", ");
+   say("hint",db.sample?"예시 질문 · 1244 얼마 들어왔어?　→　몇 판이야?":(db.rows.length?"AOS "+db.rows.length.toLocaleString()+"행 · "+db.stamp:"AOS 미선택")+"　/　청구서 "+db.bills.length+"건");
+   say("importState",db.sample?"예시 차량 4대 · 실제 파일을 열면 예시는 지워집니다.":(db.rows.length?"AOS "+db.rows.length.toLocaleString()+"행 · 기존 기준으로 겹치는 "+db.collisions+"행도 유지":"AOS 미선택")+" · 청구서 "+db.bills.length+"건");
+   if(hosted){
+     say("hint",tab===3?"UN · 전체 차량번호나 뒤 네 자리로 조회":(db.stamp||"UN · 차량번호로 조회")+"　/　청구서 "+db.bills.length+"건");
+     say("importState","청구서 "+db.bills.length+"건 · UN의 최신 업로드 자료는 차량 조회 시 다시 확인합니다.");
+   }
+   if(db.sample)say("hint","예시 질문　“1244 얼마 들어왔어?”　→　“몇 판이야?”");
+   detail.replaceChildren();picker.replaceChildren();say("foot","");
+   const kind=Number(tab>0),items=kind?bills:claims;
+   by("facts").hidden=false;
+   if(!choices.length&&tab===7&&reply.get(ruleId)?.kind==="note"){
+     configuredDraft=words("note");by("facts").hidden=true;un.hidden=true;
+     return response("등록된 답변","안내","·","답변 설정",[configuredDraft],"직접 등록한 안내 문구입니다.");
+   }
+   if(!choices.length&&(tab===5||tab===6))return promptCheck(tab===5?"AOS":"BOLT","외부 시스템에서 확인이 필요한 질문입니다.");
+   if(!plate){
+     const msg=choices.length?"같은 끝번호가 여러 대입니다. 전체 번호를 선택해 주세요.":hosted||allPlates().length?"차량번호를 입력해 주세요.":"AOS 엑셀 또는 BOLT 수리비 청구서를 열어 주세요.";
+     by("facts").hidden=true;
+     return response("조회 대기","—","·","대표님용",[msg],hosted?"UN에 올라온 AOS 자료와 입고 기록을 확인합니다.":"이 기기에서만 자료를 읽습니다.");
+   }
+   if(tab===3)return showUN(records,report);
+   const label=kind?"BOLT 수리비 청구서":"AOS 보험청구 현황";
+   cap(label,kind?"같은 차량 "+bills.length+"건":db.stamp);
+   if(!items.length){
+     if(tab===4||tab===2||tab===1&&!records.length)return promptCheck("BOLT","일치하는 청구서를 확인할 수 없습니다.");
+     if(!kind&&ruleId)return promptCheck("AOS","이 차량의 지급 자료를 확인할 수 없습니다.");
+     if(tab===1&&records.length){
+       const msg=records.length===1?(records[0].repair||"수리내용 미기재"):"입고 기록이 여러 건입니다. 아래에서 입고일별로 확인해 주세요.";
+       response("UN 입고 기록",records.length+"건","UN","수리내용",["UN · ",msg.length>85?msg.slice(0,84)+"…":msg],"청구 금액과 도장비는 수리비 청구서에서 확인합니다.");
+       detail.append(button("청구서 PDF 추가",()=>by("pdf").click()));return;
+     }
+     const text=kind?"이 차량의 청구서가 없습니다.":"이 차량의 AOS 자료가 없습니다.";
+     response(label,"자료 없음","—","확인 필요",[text],kind?"BOLT에서 출력한 수리비 청구서 PDF로 확인할 수 있습니다.":"기록이 없으면 지급 여부를 판단할 수 없습니다.");
+     if(hosted&&!kind){detail.append(make("p",db.stamp||"UN의 자료 수신 여부를 확인해 주세요."));return}
+     detail.append(button(kind?"청구서 PDF 추가":"AOS 엑셀 선택",()=>by(kind?"pdf":"xlsx").click()));
+     return;
+   }
+   if(!items.includes(pick[kind]))pick[kind]=null;
+   const otherSet=kind?claims:bills;
+   const other=pick[1-kind]||(otherSet.length===1?otherSet[0]:null);
+   const uniqueMatch=item=>other&&matchRef(item,other)&&claims.filter(r=>matchRef(r,item)).length===1&&bills.filter(r=>matchRef(r,item)).length===1;
+   const separate=kind&&items.length===1&&claims.length>0&&!uniqueMatch(items[0]);
+   const needChoice=items.length>1||separate;
+   if(needChoice)choose(kind,items);
+   const item=pick[kind]||(!needChoice?items[0]:null);
+   if(!item){
+     response(label,items.length+"건","선택","선택 필요",separate?["AOS 청구 건과 같은 사고인지 확인해 주세요."]:["같은 차량에 ",items.length+"건","이 있습니다. 조회할 건을 선택해 주세요."],"검색창 아래 목록에서 접수번호와 날짜를 확인하고 선택해 주세요.");
+     items.forEach((r,i)=>row(detail,choiceLabel(r,kind,i),kind?"PDF":r.paid>0?"지급 기록":"확인 필요"));
+     return;
+   }
+   const sourceDate=kind?item.date:item.claimDate;
+   const earlier=sourceDate&&report.current?.inDate&&sourceDate<report.current.inDate;
+   const warn=earlier?"현재 입고일보다 앞선 기록입니다.":otherSet.length&&!uniqueMatch(item)?"같은 차량의 별도 기록입니다. 같은 사고·담보인지 원본에서 확인해 주세요.":"";
+   if(!kind){
+     const r=item;
+     const pos=r.paid>0,negative=r.paid<0,ref=r.insurer||"보험사 미상";
+     const reportPay=paymentAnswer(r);
+     const paidMessage=reportPay.ready?[reportPay.line]:[[words("aos",{시스템:"AOS"}),reportPay.line].filter(Boolean).join(" ")];
+     configuredDraft=paidMessage.join("");
+     const note=[warn,pos?"지급일 "+(r.payDate||"미기재"):"",db.stamp,"실제 계좌 입금은 별도 확인"].filter(Boolean).join(" · ");
+     const ratio=(r.amount>0&&pos)?r.paid/r.amount:null;
+     const percent=ratio===null||ratio>=10?"—":ratio>0.99&&ratio<1?">99%":ratio>1&&ratio<1.01?">100%":ratio>0&&ratio<0.01?"<1%":Math.round(ratio*100)+"%";
+     response("AOS 지급액",pos||negative?money(r.paid):"미확인",percent,ratio!==null?"청구액 대비 지급액":"지급일 "+(r.payDate||"미기재"),paidMessage,note,ratio||0);
+     cap("AOS 보험청구 현황",hosted?db.stamp:db.sample?"예시":"엑셀 "+r.sourceRow+"행");
+     summary([["보험사",ref],["담보",r.cover||"미기재"],["접수번호",short(r.claimNo)]]);
+     row(detail,"청구금액",money(r.amount),r.claimDate||"일자 미기재");
+     row(detail,"지급금액",money(r.paid),r.payDate||"일자 미기재");
+     for(const entry of reportPay.extras)row(detail,...entry);
+     if(!reportPay.ready)detail.append(make("p","지급금액과 지급일을 확인해야 합니다. AOS 조회나 후속 전송은 시작되지 않았습니다.","unLog"));
+     if(reportPay.extras.length)detail.append(make("p","면책금과 부가세의 실제 수납 여부는 별도로 확인하세요.","unLog"));
+     if(pos&&r.amount>0&&r.amount!==r.paid){
+       row(detail,"청구액과 지급액의 차이",money(Math.abs(r.amount-r.paid)),r.paid>r.amount?"지급액이 큼":"청구액이 큼");
+       say("foot","금액 차이는 미수금으로 자동 분류하지 않습니다.");
+     }
+     if(r.status)detail.append(make("p","AOS 상태 · "+r.status));
+     if(hosted)say("foot","UN 최신 업로드에 남은 기록 기준입니다. 빠진 담보나 금액은 AOS 원본에서 확인해 주세요.");
+   }else{
+     const b=item;
+     cap("BOLT 수리비 청구서",b.date?b.date+" 발행":"발행일 미상");
+     if(!b.verified){
+       promptCheck("BOLT","청구서의 세부 금액 또는 페이지 구성을 검증하지 못했습니다.");
+       sourceButton(b);return;
+     }
+     if(tab===4){
+       const counted=countKgmPanels(b.lines);
+       if(!counted.ok){promptCheck("BOLT",counted.reason);sourceButton(b);return}
+       configuredDraft=words("panels",{부위:counted.parts.join(", "),판수:counted.count});
+       response("외판 도장",counted.count+"판","BOLT","청구서 기준",[configuredDraft],
+         [warn,"범퍼 포함 · 같은 부위는 한 번만 계산합니다."].filter(Boolean).join(" "));
+       cap("외판 도장 부위",b.date?b.date+" 발행":"청구서 기준");
+       counted.parts.forEach((part,i)=>row(detail,part,"1판",String(i+1)));
+       sourceButton(b);return;
+     }
+     const paint=b.lines.filter(r=>r.name.replace(/\s/g,"").includes("도장"));
+     const amount=paint.reduce((s,r)=>s+r.amount,0),work=tab===2?paint:b.lines;
+     const ratio=tab===2&&b.totals.labor>0?amount/b.totals.labor:null;
+     const note=warn||(other?"같은 보험사·접수번호의 자료입니다. 담보와 발행일을 확인해 주세요.":"청구서의 기재 내용입니다. 실제 작업 완료 여부는 별도 확인이 필요합니다.");
+     const summaryParts=work.slice(0,3).map(l=>l.name).join(", ")+(work.length>3?" 외 "+(work.length-3)+"건":"");
+     if(tab===2)response("도장 공임",paint.length?money(amount):"미기재",paint.length+"항목","부가세 별도",paint.length?[summaryParts+" · ",money(amount)]:["작업명에 도장이 명시된 항목이 없습니다."],note,ratio||0);
+     else response("청구서 수납금액",money(b.totals.total),b.lines.length+"항목","부가세 포함",["청구 작업 · ",summaryParts],note,1);
+     summary([["보험사",b.insurer||"미기재"],["접수번호",short(b.claimNo)],["쪽 수",b.pages+"쪽"]]);
+     if(tab===1)summary([["부품대",money(b.totals.parts)],["공임비",money(b.totals.labor)],["외주비",money(b.totals.outsource)],["부가세",money(b.totals.vat)]]);
+     let more=null;
+     work.forEach((line,i)=>{
+       if(i===7){more=make("details","");more.append(make("summary","작업 "+(work.length-7)+"건 더 보기"));detail.append(more)}
+       row(more||detail,line.name,money(line.amount),line.page+"쪽");
+     });
+     say("foot",tab===2?"청구서 작업명에 ‘도장’이 포함된 공임만 합산했습니다. 부품대와 부가세는 제외했습니다.":"작업 내역과 금액은 청구서 기준입니다. 수납금액은 보험사 지급액과 다를 수 있습니다.");
+     sourceButton(b);
+   }
+ }
+ function sourceButton(b){
+   if(!b.file)return;
+   detail.append(button("선택한 PDF 원본 열기",()=>{
+     const url=URL.createObjectURL(new Blob([b.file],{type:"application/pdf"}));
+     window.open(url,"_blank","noopener,noreferrer");
+     setTimeout(()=>URL.revokeObjectURL(url),60000);
+   }));
+ }
+ function selectPlate(p,next){
+   lastAccess=p?Date.now():0;
+   if(plate!==p)pick=[null,null];
+   plate=p;tab=next;choices=[];by("candidates").hidden=true;by("candidates").replaceChildren();setInfo();blink();render();
+ }
+ function instruction(t){
+   if(/몇판|몇개판|도장판수|외판수/.test(t))return 4;
+   if(/도장비|도장료|도장공임|어디도장|도장했|도장부위/.test(t))return 2;
+   if(/입고|출고|위치|몇층|상태|주차|어디까지|어디있|어디에있|어디야|어디갔|수리내용|수리중|수리끝|어떻게됐|어디[?!.]*$/.test(t))return 3;
+   return /도장|도색|페인트/.test(t)?2:/정비|작업|수리|어디했|뭐했|청구서|부품|판금/.test(t)?1:/청구|입금|지급|미수|들어|보험|돈/.test(t)?0:null;
+ }
+ const digitMap=Object.fromEntries([..."영일이삼사오육칠팔구"].map((ch,i)=>[ch,String(i)]));digitMap.공="0";
+ function digits(s){
+   if(!/[십백천]/.test(s))return [...s].map(c=>digitMap[c]??c).join("");
+   const unit={십:10,백:100,천:1000};
+   let n=0,num=null,prev=10000;
+   for(const k of s){
+     if(unit[k]){if(prev<=unit[k])return "";n+=(num??1)*unit[k];num=null;prev=unit[k]}
+     else{if(num!==null)return "";num=Number(digitMap[k]??k)}
+   }
+   return String(n+(num??0));
+ }
+ const spoken=/([0-9영공일이삼사오육칠팔구십백천]{1,7})([가나다라마거너더러머버서어저고노도로모보소오조구누두루무부수우주아바사자배하허호])([0-9영공일이삼사오육칠팔구십백천]{3,10})/;
+ function readOffice(key,target){
+   if(!hosted)return true;
+   try{
+     const result=office(key);
+     target.rows=result.rows;target.records=result.records;target.stamp=result.stamp;target.candidates=result.candidates||[];
+     target.checked="조회 "+new Date().toLocaleTimeString("ko-KR",{timeZone:"Asia/Seoul",hour12:false});
+     pick=[null,null];return true;
+   }catch(e){
+     db=empty();pick=[null,null];selectPlate("",0);
+     setInfo(e?.message==="UN_NOT_READY"?"UN 입고 기록을 아직 받지 못했습니다. 연결을 확인하고 다시 조회해 주세요.":"UN 연결을 확인할 수 없습니다. 기존 창을 닫고 대표님 계정으로 다시 열어 주세요.");return false;
+   }
+ }
+ function refreshPlate(p,next){
+   if(hosted&&!readOffice(p,db))return;
+   if(!allPlates().includes(p)){selectPlate("",next);setInfo("이 차량의 기록이 변경됐습니다. 전체 번호로 다시 확인해 주세요.");return}
+   selectPlate(p,next);input.value="";
+ }
+ function followUp(t){
+   const question=t.replace(/^(?:그|이|방금본|방금|해당)(?:차량|차|건)(?:는|은|에|의)?/,"");
+   const rest=question.replace(/지금|현재|UN|수리내용|상태|위치|입고일|출고예정일|출고일|입고|출고|언제|예정|날짜|어디에|몇층|주차|있|됐|중|끝|어떻게|까지|갔|인가|돼|에|좀|다/g,"");
+   return !rest.replace(/보험사|보험|대물|자차|청구서|청구|입금|지급|미수|들어왔|들어온|도장비|도장|도색|정비|작업|수리|공임|얼마|부위|어디|내역|내용|판금|뭐|무슨|했|금액|돈|금|알려|보여|궁금|확인|해|줘|었|는|어|이|가|지|고|도|와|한|을|를|야|요|니|나|건|까|봐|할|[?.!~,]/g,"");
+ }
+ function query(forced){
+   if(busy)return;
+   const original=input.value.trim(),normalized=normalizeKgmVoiceQuestion(original);
+   if(lastAccess&&Date.now()-lastAccess>300000){lastAccess=0;lastQuery="";selectPlate("",0)}
+   if(stopWords.test(tidy(original))){dismissScene();return}
+   if(chooseBySpeech(original))return;
+   const raw=tidy(normalized);
+   if(!raw){setInfo("차량번호나 질문을 말씀해 주세요.");return}
+   if(!reply.match(original)&&/(?:말고|빼고|제외|아닌|아니고|맞아\??$|취소|하지마|보지마|찾지마|지워|삭제|보내|전송|처리해|인쇄|등록해|저장해)/.test(tidy(original))){
+     selectPlate("",0);setInfo("차량 한 대의 조회 질문을 말씀해 주세요.");return;
+   }
+   lastQuery=original;
+   if(sources.open){sources.open=false;sky.scrollIntoView({block:"start",behavior:"instant"})}
+   let t=raw.replace(/하나/g,"일").replace(/둘/g,"이").replace(/셋/g,"삼").replace(/넷/g,"사");
+   if(!/\d{2,3}[가-힣]\d{4}/.test(t))t=t.replace(spoken,(m,l,a,r)=>digits(l)+a+digits(r));
+   const choiceOnly=choices.includes(t);
+   const rule=choiceOnly?reply.get(ruleId):Number.isInteger(forced)?null:reply.match(original)||reply.match(raw)||reply.match(t);
+   ruleId=rule?.id||"";
+   const intent=choiceOnly?tab:Number.isInteger(forced)?forced:rule?replySection[rule.kind]:instruction(raw);
+   const full=t.match(/(?:서울|인천|대전|부산|대구|광주|울산|세종|경기|충북|충남|강원|전북|전남|경북|경남|제주)?\d{2,3}[가-힣]\d{4}/g)||[];
+   const seqs=t.match(/\d+/g)||[];
+   const suffix=seqs.length===1&&seqs[0].length===4&&/^(?:(?:자비스|차량|차번호|뒤|끝|번호|차|뒷자리|끝자리|차량번호|뒤네자리|[,，:·])*)\d{4}/.test(t);
+   if(!seqs.length&&rule&&intent>=5){selectPlate(plate,intent);input.value="";return}
+   if(!seqs.length&&intent!==null&&plate&&(rule||followUp(t)||intent===4&&/^(?:그차|외판|도장|칠|총|은|는|을|이|야|몇|판|했|어|요|니|이지|\?)+$/.test(raw))){refreshPlate(plate,intent);return}
+   const next=intent??(hosted?3:0);
+   const valid=full.length===1&&seqs.length===2&&full[0].replace(/\D/g,"")===seqs.join("");
+   if((valid||suffix)&&!readOffice(valid?full[0]:seqs[0],db))return;
+   const all=allPlates();
+   const matches=valid?all.filter(p=>p===full[0]):suffix?all.filter(p=>p.endsWith(seqs[0])):[];
+   if(matches.length===1){
+     if(plate===matches[0]&&picker.querySelector("select"))pick=[null,null];
+     selectPlate(matches[0],next);input.value="";return;
+   }
+   selectPlate("",next);
+   if(!matches.length){
+     if((valid||suffix)&&rule&&[0,4].includes(next)){
+       tab=next===4?6:5;ruleId="";render();input.value="";
+       setInfo("일치하는 차량이 없습니다. 전체 번호와 선택한 자료를 확인해 주세요.");return;
+     }
+     setInfo(valid||suffix?"일치하는 차량이 없습니다. 전체 번호와 선택한 자료를 확인해 주세요.":"전체 차량번호 또는 뒤 네 자리를 한 대씩 입력해 주세요.");input.focus();return
+   }
+   choices=matches;
+   const cand=by("candidates");cand.hidden=false;
+   for(const p of matches)cand.append(button(fmt(p),()=>refreshPlate(p,next)));
+   render();
+ }
+ by("search").onclick=submitQuestion;
+ input.onkeydown=e=>{
+   if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;
+   e.preventDefault(); // Prevent the search field's late beforeinput from cancelling speech.
+   if(!e.repeat)submitQuestion();
+ };
+ // Use the same route for spoken and typed questions.
+ function shelf(show){
+   by("fileShelf").hidden=!show;by("openFiles").setAttribute("aria-expanded",String(show));
+ }
+ by("openFiles").onclick=()=>shelf(by("fileShelf").hidden);
+ function reset(sample){
+   ruleId="";lastQuery="";conversation.stop();
+   sample=sample&&!hosted;
+   seq++;db=sample?examples():empty();pick=[null,null];input.value="";
+   say("loadWarning","");by("loadWarning").hidden=true;
+   selectPlate(sample?db.rows[0].plate:"",0);
+   if(sample)shelf(false);
+ }
+ by("resetData").onclick=()=>reset(false);
+ by("useSample").onclick=()=>reset(true);
+ by("pdfOpen").onclick=()=>by("pdf").click();
+ by("xlsxOpen").onclick=()=>by("xlsx").click();
+ function lock(yes){
+   busy=yes;for(const el of document.querySelectorAll("#jv-sky button,#jv-sky input,#jv-sky select"))el.disabled=yes;
+   if(yes){clearTimeout(feedback);window.jarvisState?.("thinking")}else blink("idle");
+ }
+ async function load(fileList,isExcel){
+   if(!fileList.length||busy||hosted&&isExcel)return;
+   shelf(true);lock(true);setInfo();const id=++seq;
+   try{
+     const next=db.sample?empty():{...db,bills:[...db.bills]};
+     let accepted=0,failed=0,unverified=0,start="",dup=0;
+     {
+       const lib=await window.jarvisPdf();
+       for(const [i,f] of fileList.entries()){
+         if(seq!==id)return;say("importState","청구서 검산 중 · "+(i+1)+" / "+fileList.length);
+         try{
+           if(!/\.pdf$/i.test(f.name)||f.size>24*1024*1024)throw new Error();
+           const data=new Uint8Array(await f.arrayBuffer());
+           const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",data))).join("-");
+           if(next.bills.some(x=>x.hash===hash)){dup++;continue}
+           const b=await readKgmBill(lib,data);b.file=f;b.hash=hash;
+           if(!b.verified)unverified++;
+           next.bills.push(b);accepted++;if(!start)start=tidy(b.plate)
+         }catch{failed++}
+       }
+       if(!accepted&&!dup)throw new Error();
+     }
+     if(id!==seq)return;
+     const prev=db.sample?"":plate;db=next;pick=[null,null];input.value="";ruleId="";lastQuery="";
+     const selected=allPlates().includes(prev)?prev:(!isExcel&&accepted===1?start:"");
+     if(selected&&!readOffice(selected,db))return;
+     selectPlate(selected,selected&&selected===start?1:0);
+     if(by("loadWarning").dataset.type===String(isExcel))by("loadWarning").hidden=true;
+     const notices=[];
+     if(failed)notices.push("열 수 없는 PDF "+failed+"건");
+     if(dup)notices.push("같은 PDF "+dup+"건 제외");
+     if(unverified)notices.push("검산이 필요한 청구서 "+unverified+"건");
+     if(!isExcel&&accepted)notices.unshift("청구서 "+accepted+"건 추가");
+     if(notices.length)setInfo(notices.join(" · "));
+   }catch{
+     if(id!==seq)return;
+     render();
+     by("loadWarning").hidden=false;by("loadWarning").dataset.type=String(isExcel);
+     say("loadWarning",isExcel?"엑셀을 열지 못해 기존 자료를 유지했습니다. AOS 보험청구 현황 원본과 크기(16MB 이하)를 확인해 주세요.":"청구서를 열지 못해 기존 자료를 유지했습니다. BOLT 수리비 청구서 원본 PDF(24MB 이하)를 사용해 주세요. 스캔본은 지원하지 않습니다.");
+   }finally{lock(false)}
+ }
+ for(const key of ["xlsx","pdf"])by(key).onchange=e=>{
+   const files=Array.from(e.target.files);e.target.value="";load(files,key==="xlsx")
+ };
+ // Speech is bound in the stage controller.
+ if(hosted){
+   by("xlsxOpen").hidden=true;by("useSample").hidden=true;
+   $("#fileShelf p").textContent="직접 선택한 BOLT 청구서는 이 창에서만 읽습니다. 창을 닫으면 비워집니다.";
+   window.mountKgmCEO=fn=>{
+     if(office||window.parent===window||typeof fn!=="function")return false;
+     office=fn;by("jv-sky").hidden=false;
+     window.stopKgmCinema=()=>{conversation.stop();answerVoice=null;office=null;sky.hidden=true};
+     window.setKgmVoice=voice=>{conversation.stop();answerVoice=voice;by("listenAnswer").title=voice?"내 목소리로 답변 듣기":"기기의 한국어 음성으로 답변 듣기"};
+     $(".jv-visual").onclick=()=>by("mic").click();
+     if(matchMedia("(pointer:fine)").matches)input.focus({preventScroll:true});
+     window.dispatchEvent(new Event("resize"));return true;
+   };
+ }
+ window.addEventListener("pagehide",()=>{conversation.stop();if(!db.sample)reset(false);if(hosted){office=null;by("jv-sky").hidden=true}});
+ plate="";
+ render();
+})();
+
+})();
+</script>
+
+</body>
+</html>
