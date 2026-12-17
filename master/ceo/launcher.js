@@ -105,13 +105,13 @@ export function lookupCEO(store,target){
 
 // The same Google login and the same records + aosClaims listeners as the host.
 // No independent data fetch, worker prompt, remote speech, or stored login token.
-export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onData,logout}){
+export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onData,logout,showMaster,chooseClassic,showDataError}){
   const anchor=document.getElementById("logoutBtn");
   const button=document.createElement("button");
   button.id="ceoLookup";button.textContent="시네마";button.hidden=true;
   button.style.cssText="white-space:nowrap;color:#9feaff;opacity:1;border-color:#357493";
   anchor.before(button);
-  let active=null,expires=0,epoch=0,dialog=null,finish=null,first=true,resetTimer=0;
+  let active=null,expires=0,epoch=0,dialog=null,finish=null,resetTimer=0;
   const valid=()=>{
     if(!active||auth.currentUser!==active||Date.now()>=expires)return false;
     const s=snapshot();
@@ -124,15 +124,12 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
   }
   function refresh(){
     button.hidden=!valid();
-    if(button.hidden){close();return}
-    if(!first)return;
-    first=false;
-    if(!document.querySelector("#settingsModal:not([hidden])")&&!interacted)open();
+    if(button.hidden){
+      if(dialog){close();showDataError()}
+      return;
+    }
+    if(document.documentElement.dataset.view!=="classic"&&!dialog)open();
   }
-  let interacted=false;
-  const touched=()=>{if(auth.currentUser&&document.getElementById("app")?.style.display==="flex")interacted=true};
-  document.addEventListener("pointerdown",touched,{capture:true});
-  document.addEventListener("keydown",touched,{capture:true});
   onData(refresh);
   onIdTokenChanged(auth,async user=>{
     const version=++epoch;
@@ -144,7 +141,7 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
       const until=Date.parse(token.expirationTime);
       if(!(until>Date.now()))throw Error();
       active=user;expires=until;refresh();
-    }catch{if(version===epoch){active=null;refresh()}}
+    }catch{if(version===epoch){active=null;refresh();showDataError()}}
   });
   setInterval(()=>{if(active&&!valid())refresh()},1000);
   window.addEventListener("pagehide",close);
@@ -163,14 +160,14 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
       b.style.cssText="border:0;background:none;font:inherit;color:#a4d1df;height:100%;padding:0 6px;cursor:pointer;white-space:nowrap";
       bar.append(b);return b;
     };
-    action("‹ 기존 자비스",close);
+    action("‹ 기존 자비스",()=>{close();chooseClassic()});
     const status=action("연결 중…",()=>{});status.disabled=true;status.style.color="#77d7de";status.style.cursor="default";
-    action("로그아웃",()=>{close();logout()});
-    d.addEventListener("cancel",ev=>{ev.preventDefault();close()});
+    action("로그아웃",()=>{close();showMaster("waiting","로그아웃하고 있습니다");logout()});
+    d.addEventListener("cancel",ev=>{ev.preventDefault()});
     frame.style.cssText="display:block;width:100%;height:calc(100% - 36px - env(safe-area-inset-top));border:0;background:#01060e";
     frame.title="자비스 · UN 차량 조회와 보험사 지급 내역";
     frame.referrerPolicy="no-referrer";
-    const src=new URL("./panel.html?v=v24-cinema-20261217",import.meta.url);
+    const src=new URL("./panel.html?v=v25-cinema-20261217",import.meta.url);
     if(src.origin!==location.origin)return;
     const current=()=>dialog===d&&active===user&&valid();
     const resume=suspendVoice();
@@ -181,7 +178,7 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
     };
     const failed=()=>{
       if(dialog!==d)return;
-      close();button.textContent="시네마 재시도";button.focus();
+      close();showMaster("issue","시네마 화면을 열지 못했습니다. 다시 시도해 주세요.");
     };
     resetTimer=setTimeout(failed,18000);
     frame.onload=()=>{
@@ -195,11 +192,14 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
         });
         if(!ok)throw Error();
         clearTimeout(resetTimer);button.textContent="시네마";
+        d.style.visibility="visible";showMaster("cinema");
         status.textContent="기기 음성";
         status.title="이 기기의 한국어 음성을 사용합니다. 복제 음성은 전용 실행 창에서 연결할 수 있습니다.";
         releaseVoice=connectVoice({win,status,current});
       }catch{failed()}
     };
+    showMaster("waiting","자비스를 시작합니다");
+    d.style.visibility="hidden";
     frame.src=src.href;dialog=d;d.append(bar,frame);document.body.append(d);d.showModal();
   }
 }

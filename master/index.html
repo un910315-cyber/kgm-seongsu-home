@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-master="v25-cinema-20261217">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
@@ -41,14 +41,6 @@
     gap: 22px; padding: 32px;
     background: radial-gradient(ellipse at 50% 38%, #0e1626 0%, #000 64%);
   }
-  #loginScreen .li-orb {
-    width: 96px; height: 96px; border-radius: 50%;
-    background: radial-gradient(circle at 42% 36%, #fff, #00cfff 55%, #0069aa 100%);
-    box-shadow: 0 0 50px 8px #00cfff, 0 0 120px 30px rgba(0,207,255,.35);
-    animation: jxBreathe 4s ease-in-out infinite;
-  }
-  #loginScreen h1 { margin: 6px 0 0; font-size: 22px; font-weight: 800; letter-spacing: 1px; }
-  #loginScreen p { margin: 0; color: var(--dim); font-size: 13px; text-align: center; }
   #googleLoginBtn {
     display: flex; align-items: center; gap: 10px;
     background: #fff; color: #1f2937; border: 0; border-radius: 12px;
@@ -202,24 +194,93 @@
     padding: 13px; font-size: 14px; font-weight: 700;
   }
   .set-test:active { transform: scale(.98); }
+html:not([data-view="classic"]) #app,html:not([data-view="classic"]) #settingsModal,
+html[data-view="classic"] #cinemaStart,html[data-view="cinema"] #cinemaStart,
+html:not([data-view="login"]) #loginScreen,#c-help[hidden],#c-help button[hidden],
+html[data-view="login"] .c-line,html[data-view="login"] #c-message,html[data-view="issue"] .c-line {display:none!important}
+#cinemaStart{
+  position:fixed;inset:0;display:grid;place-items:center;text-align:center;color:#e1f8ff;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 46%,#062335 0%,#02121f 46%,#01070e 82%);overflow:auto
+}
+#cinemaStart::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#62c7e836 .8px,transparent 1px);background-size:23px 23px;mask-image:radial-gradient(ellipse,#000,transparent 72%)}
+.c-shell{width:min(94vw,530px);padding:24px 0;display:flex;flex-direction:column;align-items:center}
+.c-mark{width:clamp(125px,min(49vw,32vh),262px);color:#60dcff;margin:0 0 clamp(9px,2.2vh,20px);filter:drop-shadow(0 0 9px #1eceff73)}
+.c-rotate,.c-twist{transform-origin:center;animation:c-turn 9s linear infinite}
+.c-twist{animation-duration:19s;animation-direction:reverse}
+.c-name{font-size:13px;margin-top:15px;letter-spacing:2px;color:#9bbcca}
+.c-wordmark svg{width:174px;max-width:64vw;height:auto;display:block;fill:currentColor}
+#c-message{margin:32px 12px 0;font-size:14px;line-height:1.7;color:#b9ddea;word-break:keep-all}
+.c-line{height:1px;width:180px;overflow:hidden;background:#184355;margin-top:17px}
+.c-line:after{content:"";display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,#a2f7ff,transparent);animation:c-scan 1.4s ease-in-out infinite alternate}
+#c-help{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+#c-help button,#googleLoginBtn{font-size:14px;height:44px;padding:0 18px;color:#ccf5ff;border:1px solid #2e677b;border-radius:24px;background:#082332}
+#c-help button:focus-visible,#c-help button:hover,#googleLoginBtn:hover{border-color:#78e6ff;background:#12384b}
+#loginScreen{position:static;background:transparent;padding:30px 0 0;gap:12px}
+#googleLoginBtn{height:50px;padding:0 26px}
+#googleLoginBtn svg{background:#fff;border-radius:50%;padding:3px;width:23px;height:23px}
+@keyframes c-turn{to{transform:rotate(360deg)}}
+@keyframes c-scan{from{transform:translateX(-60%)}to{transform:translateX(180%)}}
+@media(prefers-reduced-motion:reduce){.c-rotate,.c-twist,.c-line:after{animation:none}}
 @media(max-width:460px){.topbar{padding-inline:8px;gap:3px}.topbar button{padding-inline:6px}.topver{display:none}}
+
 </style>
 </head>
 <body>
 
   <!-- 로그인 -->
-  <div id="loginScreen">
-    <div class="li-orb"></div>
-    <div style="text-align:center;">
-      <h1>KGM 자비스</h1>
-      <p style="margin-top:6px;">성수서비스센터 음성 비서</p>
+<main id="cinemaStart" aria-label="KGM 자비스 시작">
+  <div class="c-shell">
+    <svg class="c-mark" aria-hidden="true" viewBox="-120 -120 240 240" fill="none" stroke="currentColor">
+      <defs>
+       <radialGradient id="c-halo"><stop stop-color="#dffaff"/><stop offset=".09" stop-color="#62eaff"/><stop offset=".28" stop-color="#14bde7" stop-opacity=".3"/><stop offset="1" stop-color="#086490" stop-opacity="0"/></radialGradient>
+       <g id="c-strand"><ellipse rx="67" ry="27"/><ellipse rx="64" ry="37" opacity=".55"/><ellipse rx="61" ry="50" opacity=".4"/></g>
+      </defs>
+      <circle r="104" stroke-opacity=".2"/><circle r="95" stroke-dasharray="1 4" stroke-width="4" stroke-opacity=".35"/>
+      <g class="c-rotate">
+        <circle r="104" stroke-dasharray="54 148 73 41 2 94 12 240" stroke-width="1.4"/>
+        <circle r="88" stroke-dasharray="162 39 52 39 116 17 28 112" stroke-opacity=".7"/>
+        <circle r="95" stroke="#ffd070" stroke-dasharray="4 220 4 400" stroke-width="2"/>
+      </g>
+      <circle r="78" fill="url(#c-halo)" stroke-opacity=".2"/>
+      <g stroke-width=".8" class="c-twist">
+        <use href="#c-strand"/><use href="#c-strand" transform="rotate(30)"/><use href="#c-strand" transform="rotate(60)"/>
+        <use href="#c-strand" transform="rotate(90)"/><use href="#c-strand" transform="rotate(120)"/><use href="#c-strand" transform="rotate(150)"/>
+      </g>
+      <path d="M-113 0h226M0-113v226" opacity=".2"/>
+      <circle r="16" stroke-opacity=".65"/><circle r="5" fill="#efffff"/>
+    </svg>
+    <div class="c-wordmark" aria-label="JARVIS"><svg viewBox="0 0 190 23" role="img" aria-label="JARVIS" class="jv-name">
+          <g fill="none" stroke="currentColor" stroke-width="3.1">
+            <path d="M0 20H16Q22 20 22 14V2H7M34 21L47 2H49L62 21M41 15H55M75 22V3H92L96 6V10L92 13H76M88 13L98 21M109 2L122 21L135 2M148 1V22M189 3H171L167 6V9L170 12H185L188 15V18L185 21H166"/>
+          </g>
+        </svg></div>
+    <div class="c-name">KGM 성수서비스센터</div>
+    <div id="c-message" role="status">자비스를 준비하고 있습니다</div>
+    <div class="c-line" aria-hidden="true"></div>
+    <div id="c-help" hidden>
+      <button type="button" id="c-retry" onclick="location.reload()">다시 시도</button>
+      <button type="button" id="c-classic" hidden>기존 자비스</button>
+      <button type="button" id="c-logout" hidden>로그아웃</button>
     </div>
+      <div id="loginScreen">
     <button id="googleLoginBtn">
       <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.4 5.4 2.5 13.2l7.9 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.1 5.3-4.6 7l7.2 5.6c4.2-3.9 6.6-9.6 6.6-16.6z"/><path fill="#FBBC05" d="M10.4 28.3c-.5-1.4-.7-2.9-.7-4.3s.3-2.9.7-4.3l-7.9-6.1C.9 16.7 0 20.2 0 24s.9 7.3 2.5 10.4l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.6 2.2-8.7 2.2-6.3 0-11.7-3.7-13.6-9.8l-7.9 6.1C6.4 42.6 14.6 48 24 48z"/></svg>
       Google 계정으로 시작
     </button>
     <div id="loginError"></div>
   </div>
+
+
+  </div>
+</main>
+<script>
+  window.cinemaSlow=setTimeout(function(){
+    if(!document.documentElement.dataset.view){
+      document.getElementById("c-message").textContent="연결이 지연되고 있습니다. 네트워크를 확인해 주세요.";
+      document.getElementById("c-help").hidden=false;
+    }
+  },12000);
+</script>
 
   <!-- 메인 -->
   <div id="app">
@@ -272,6 +333,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=v24-cinema-20261217"></script>
+  <script type="module" src="app.js?v=v25-cinema-20261217"></script>
 </body>
 </html>

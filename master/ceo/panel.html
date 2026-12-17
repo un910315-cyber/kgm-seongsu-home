@@ -1024,8 +1024,8 @@ html,body{background:#01060b;min-height:100%;scrollbar-color:#265164 #04101a}
 </script>
 <script>
 let pdfReady;
-window.jarvisPdf=()=>pdfReady??=Promise.all([import('./pdf.js?v=v24-cinema-20261217'),import('./pdf-worker.js?v=v24-cinema-20261217')]).then(([pdf,worker])=>{
-  globalThis.pdfjsWorker=worker;pdf.GlobalWorkerOptions.workerSrc='./pdf-worker.js?v=v24-cinema-20261217';return pdf;
+window.jarvisPdf=()=>pdfReady??=Promise.all([import('./pdf.js?v=v25-cinema-20261217'),import('./pdf-worker.js?v=v25-cinema-20261217')]).then(([pdf,worker])=>{
+  globalThis.pdfjsWorker=worker;pdf.GlobalWorkerOptions.workerSrc='./pdf-worker.js?v=v25-cinema-20261217';return pdf;
 }).catch(err=>{pdfReady=null;throw err});
 </script>
 <script>

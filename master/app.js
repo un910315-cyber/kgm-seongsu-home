@@ -46,7 +46,7 @@ const inputWrap = $('inputWrap');
 const handsfreeBtn = $('handsfreeBtn');
 
 // 버전 표시 — 캐시 갱신 확인용
-const JARVIS_VERSION = 'v24';
+const JARVIS_VERSION = 'v25';
 { const _ve = document.getElementById('appVer'); if (_ve) _ve.textContent = JARVIS_VERSION; }
 
 // ── 데이터 저장소 (Firebase 실시간 동기화) ──
@@ -107,6 +107,36 @@ if (window.matchMedia('(display-mode: standalone)').matches) {
   if (installBtn) installBtn.hidden = true;
 }
 
+// "classic" is an explicit user action, never a startup or error fallback.
+let bootDelay;
+function showMaster(view, note) {
+  clearTimeout(window.cinemaSlow);
+  clearTimeout(bootDelay);
+  document.documentElement.dataset.view = view;
+  const classic = view === 'classic';
+  appEl.style.display = classic ? 'flex' : 'none';
+  loginScreen.style.display = view === 'login' ? 'flex' : 'none';
+  $('c-help').hidden = view !== 'issue';
+  $('c-classic').hidden = $('c-logout').hidden = !auth.currentUser;
+  if (note) $('c-message').textContent = note;
+  if (classic) {
+    greet((auth.currentUser?.displayName || '').trim());
+    window.dispatchEvent(new Event('resize'));
+  } else if (view === 'waiting') {
+    bootDelay = setTimeout(() => showMaster('issue', '연결이 지연되고 있습니다. 다시 시도하거나 기존 자비스를 열어 주세요.'),12000);
+  }
+}
+function chooseClassic() {
+  if (auth.currentUser?.uid === dataOwner && dataOwner) showMaster('classic');
+}
+$('c-classic').onclick = chooseClassic;
+$('c-logout').onclick = () => logoutBtn.click();
+function showDataError() {
+  if (auth.currentUser && document.documentElement.dataset.view !== 'classic') {
+    showMaster('issue','조회 자료에 연결하지 못했습니다. 로그인한 계정과 접근 권한을 확인해 주세요.');
+  }
+}
+
 onAuthStateChanged(auth, (user) => {
   if (dataOwner && dataOwner !== user?.uid) {
     appEl.style.display = 'none'; received.clear(); onCinemaData();
@@ -114,16 +144,11 @@ onAuthStateChanged(auth, (user) => {
     convoHistory = []; continuousMode = false; stopMasterAudio();
     location.reload(); return;
   }
-  if (user) dataOwner = user.uid;
   if (user) {
-    loginScreen.style.display = 'none';
-    appEl.style.display = 'flex';
+    dataOwner = user.uid;
+    showMaster('waiting','차량 자료를 연결하고 있습니다');
     if (!dataReady) startDataSync();
-    greet((user.displayName || '').trim());
-  } else {
-    appEl.style.display = 'none';
-    loginScreen.style.display = 'flex';
-  }
+  } else showMaster('login');
 });
 
 // ════════════════════════════════════════════════
@@ -138,6 +163,7 @@ function startDataSync() {
     },
     (err) => {
       store[key] = {}; received.delete(key); onCinemaData();
+      if (key === 'records' || key === 'aos') showDataError();
       console.warn('read fail:', path, err && err.message);
     }
   );
@@ -431,7 +457,7 @@ const jarvisAvatar = (function () {
   }
 
   function draw() {
-    if (cinemaOpen) { requestAnimationFrame(draw); return; }
+    if (document.documentElement.dataset.view !== 'classic') { requestAnimationFrame(draw); return; }
     t += 1;
     const mode = config[avState] || config.idle;
     if (w && h) {
@@ -1039,18 +1065,12 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
   });
-  // 새 버전이 배포되면 자동으로 새로고침 — 수동 갱신 불필요
-  let swRefreshed = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (swRefreshed) return;
-    swRefreshed = true;
-    location.reload();
-  });
+  // The index and scripts are versioned together. Never reload an active session on first SW control.
 }
 
 // Optional read-only cinema. Keep the existing UI usable on module failure.
-if (window.top === window) import("./ceo/launcher.js?v=v24-cinema-20261217").then(({installCinema}) => installCinema({
-  auth, onIdTokenChanged, logout: () => logoutBtn.click(),
+if (window.top === window) import("./ceo/launcher.js?v=v25-cinema-20261217").then(({installCinema}) => installCinema({
+  auth, onIdTokenChanged, logout: () => logoutBtn.click(), showMaster, chooseClassic, showDataError,
   onData: fn => { onCinemaData = fn; },
   snapshot: () => ({owner:dataOwner, recordsReady:received.has('records'), aosReady:received.has('aos'), records:store.records, aos:store.aos}),
   suspendVoice() {
@@ -1058,4 +1078,4 @@ if (window.top === window) import("./ceo/launcher.js?v=v24-cinema-20261217").the
     const wasContinuous = continuousMode; continuousMode = false; stopMasterAudio();
     return () => { continuousMode = wasContinuous; cinemaOpen = false; setStatus(IDLE_HINT); };
   }
-})).catch(() => console.warn('시네마를 불러오지 못했습니다. 기존 자비스를 사용해 주세요.'));
+})).catch(() => { if (auth.currentUser) showDataError(); });
