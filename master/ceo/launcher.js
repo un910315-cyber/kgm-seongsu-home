@@ -105,7 +105,7 @@ export function lookupCEO(store,target){
 
 // The same Google login and the same records + aosClaims listeners as the host.
 // No independent data fetch, worker prompt, remote speech, or stored login token.
-export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onData,logout,showMaster,chooseClassic,showDataError,voiceOrigin}){
+export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onData,logout,changeAccount,showMaster,chooseClassic,showDataError,voiceOrigin}){
   const anchor=document.getElementById("logoutBtn");
   const button=document.createElement("button");
   button.id="ceoLookup";button.textContent="시네마";button.hidden=true;
@@ -167,7 +167,7 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
     frame.style.cssText="display:block;width:100%;height:calc(100% - 36px - env(safe-area-inset-top));border:0;background:#01060e";
     frame.title="자비스 · UN 차량 조회와 보험사 지급 내역";
     frame.referrerPolicy="no-referrer";
-    const src=new URL("./panel.html?v=v27-cinema-20261217",import.meta.url);
+    const src=new URL("./panel.html?v=v28-cinema-20261217",import.meta.url);
     if(src.origin!==location.origin)return;
     const current=()=>dialog===d&&active===user&&valid();
     const resume=suspendVoice();
@@ -194,7 +194,7 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
         if(!ok)throw Error();
         clearTimeout(resetTimer);button.textContent="시네마";
         d.style.visibility="visible";showMaster("cinema");
-        releaseVoice=selectVoice({win,status,current,user,base:voiceOrigin});
+        releaseVoice=selectVoice({win,status,current,user,changeAccount,base:voiceOrigin});
       }catch{failed()}
     };
     showMaster("waiting","자비스를 시작합니다");
@@ -204,12 +204,12 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
 }
 
 // A locally opened companion keeps priority. Regular links use server voice.
-function selectVoice({win,status,current,user,base}){
+function selectVoice({win,status,current,user,changeAccount,base}){
   const silent={enabled:()=>false,choose:()=>status.focus()};
   win.setKgmVoice(silent);
   let remote,local,delay,paired=false;
   const activate=()=>{
-    if(!paired&&current())remote=connectRemote({win,status,current,user,base});
+    if(!paired&&current())remote=connectRemote({win,status,current,user,changeAccount,base});
   };
   if(window.opener){
     local=connectVoice({win,status,current,onPair:()=>{
@@ -288,7 +288,7 @@ function connectVoice({win,status,current,onPair}){
 
 // The master window owns the Firebase user and the audio. The same-origin
 // cinema receives only a player interface, never a token or ElevenLabs key.
-function connectRemote({win,status,current,user,base}){
+function connectRemote({win,status,current,user,changeAccount,base}){
   const cost="ElevenLabs 유료 · 답변·금액 전송";
   const details="답변 문장에 지급액 등 업무 정보가 포함될 수 있습니다. ElevenLabs에 전달해 합성하며 크레딧이 사용됩니다.";
   const problems={
@@ -312,11 +312,21 @@ function connectRemote({win,status,current,user,base}){
     service:["음성 연결 오류","음성 서버에 연결할 수 없습니다. 네트워크를 확인해 주세요."]
   };
   const reason=err=>typeof err==="string"&&Object.hasOwn(problems,err)?err:"service";
-  let disposed=false,mode="checking",context=null,pending=null;
+  let disposed=false,mode="checking",context=null,pending=null,needsAccount=false;
   const live=()=>!disposed&&current();
   const audible=()=>live()&&mode==="ready"&&!document.hidden&&!win.document.hidden;
   function display(next,err){
     mode=next;
+    needsAccount=next==="failed"&&err==="forbidden"&&typeof changeAccount==="function";
+    if(needsAccount){
+      const id=String(user.email||"").split("@")[0];
+      const safe=id.length>=8?id.slice(0,3)+"•••"+id.slice(-3):id?id[0]+"•••":"Google";
+      status.textContent="AI·음성 권한 없음\n"+safe+" · 계정 변경";
+      status.title="허용된 Google 계정으로 다시 로그인합니다. 같은 브라우저의 UN 로그인도 변경될 수 있습니다.";
+      status.setAttribute("aria-label",status.textContent+". "+status.title);
+      status.removeAttribute("aria-pressed");status.style.color="#ffd398";
+      return;
+    }
     const problem=problems[reason(err)];
     const label=next==="ready"?"내 목소리 켜짐 · 끄기":next==="checking"?"내 목소리 확인 중 · 끄기":
       next==="muted"?"내 목소리 꺼짐 · 켜기":problem[0]+" · 재시도";
@@ -450,6 +460,15 @@ function connectRemote({win,status,current,user,base}){
   status.disabled=false;
   status.onclick=event=>{
     if(!live())return;
+    if(needsAccount){
+      status.disabled=true;
+      changeAccount().catch(()=>{
+        if(!live())return;
+        status.disabled=false;display("failed","forbidden");
+        status.textContent="로그인 취소 또는 차단\n계정 변경 다시 시도";
+      });
+      return;
+    }
     cancel();win.setKgmVoice(voice);
     if(mode==="ready"||mode==="checking"){display("muted");closeAudio();return}
     unlock(event);check();
@@ -566,7 +585,7 @@ function makeKgmChat({snapshot,current,user,base}){
   const why={
     privacy:"차량번호나 개인 정보가 포함된 문장은 전송하지 않았습니다. 차량을 먼저 선택하고 질문만 말씀해 주세요.",
     review:"짧은 문장으로 다시 질문해 주세요.",
-    forbidden:"이 Google 계정에는 AI 대화 권한이 없습니다. 허용된 계정으로 로그인해 주세요.",
+    forbidden:"현재 Google 계정에는 AI 대화 권한이 없습니다. 상단에서 계정 변경을 눌러 허용된 계정으로 로그인해 주세요.",
     unauthorized:"로그인을 다시 확인해 주세요.",
     config:"서버의 로그인 설정을 확인해 주세요.",
     no_key:"서버에 Claude API 키가 등록되지 않았습니다.",

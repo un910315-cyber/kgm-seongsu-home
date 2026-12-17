@@ -46,7 +46,7 @@ const inputWrap = $('inputWrap');
 const handsfreeBtn = $('handsfreeBtn');
 
 // 버전 표시 — 캐시 갱신 확인용
-const JARVIS_VERSION = 'v27';
+const JARVIS_VERSION = 'v28';
 { const _ve = document.getElementById('appVer'); if (_ve) _ve.textContent = JARVIS_VERSION; }
 
 // ── 데이터 저장소 (Firebase 실시간 동기화) ──
@@ -1069,8 +1069,15 @@ if ('serviceWorker' in navigator) {
 }
 
 // Optional read-only cinema. Keep the existing UI usable on module failure.
-if (window.top === window) import("./ceo/launcher.js?v=v27-cinema-20261217").then(({installCinema}) => installCinema({
+if (window.top === window) import("./ceo/launcher.js?v=v28-cinema-20261217").then(({installCinema}) => installCinema({
   auth, onIdTokenChanged, logout: () => logoutBtn.click(), showMaster, chooseClassic, showDataError,
+  async changeAccount() {
+    const picker = new GoogleAuthProvider();
+    picker.setCustomParameters({prompt:'select_account'});
+    const session = await signInWithPopup(auth, picker);
+    if (session?.user === auth.currentUser) await session.user.getIdToken(true);
+    location.reload();
+  },
   voiceOrigin: WORKER_URL,
   onData: fn => { onCinemaData = fn; },
   snapshot: () => ({owner:dataOwner, recordsReady:received.has('records'), aosReady:received.has('aos'), records:store.records, aos:store.aos}),
