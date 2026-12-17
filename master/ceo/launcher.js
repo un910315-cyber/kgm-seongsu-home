@@ -168,14 +168,14 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
     frame.title="자비스 · UN 차량 조회와 보험사 지급 내역";
     frame.allow="microphone 'self'; autoplay 'self'";
     frame.referrerPolicy="no-referrer";
-    const src=new URL("./panel.html?v=v29-cinema-20261218",import.meta.url);
+    const src=new URL("./panel.html?v=v30-cinema-20261218",import.meta.url);
     if(src.origin!==location.origin)return;
     const current=()=>dialog===d&&active===user&&valid();
     const resume=suspendVoice();
-    let releaseVoice,chat;
+    let releaseVoice,chat,scribe;
     finish=()=>{
       try{frame.contentWindow?.stopKgmCinema?.()}catch{}
-      chat?.clear();releaseVoice?.();resume();
+      scribe?.stop();chat?.clear();releaseVoice?.();resume();
     };
     const failed=()=>{
       if(dialog!==d)return;
@@ -188,6 +188,8 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
         const win=frame.contentWindow;
         if(!current()||win.location.href!==src.href)throw Error();
         chat=makeKgmChat({user,current,snapshot,base:voiceOrigin});
+        scribe=makeKgmScribe({user,current,base:voiceOrigin,win});
+        if(scribe)win.kgmAskScribe=scribe;
         const ok=win.mountKgmCEO(key=>{
           if(!current())throw new Error("로그인 확인 필요");
           return lookupCEO(snapshot(),key);
@@ -428,6 +430,22 @@ function connectRemote({win,status,current,user,changeAccount,base}){
     try{context?.close().catch(()=>{})}catch{}
     context=null;
   }
+  // On iOS releasing a recording stream can interrupt the output context.
+  // Resume the context primed on the tap before requesting paid audio.
+  async function ensurePlayback(ctx,j){
+    if(!ctx||ctx!==context||ctx.state==="closed")throw "playback";
+    if(ctx.state!=="running"){
+      let timer;
+      try{
+        await Promise.race([ctx.resume(),new Promise((_,reject)=>{
+          timer=setTimeout(()=>reject("playback"),2400);
+        })]);
+      }catch{throw "playback"}finally{clearTimeout(timer)}
+    }
+    j.check();
+    if(!audible()||ctx!==context)throw "cancelled";
+    if(ctx.state!=="running")throw "playback";
+  }
   const voice=Object.freeze({
     enabled:audible,
     choose(){if(live())status.focus()},
@@ -438,12 +456,12 @@ function connectRemote({win,status,current,user,changeAccount,base}){
       try{
         await run(52000+Math.max(30000,text.length*480),signal,async j=>{
           const ctx=context;
-          if(!ctx||ctx.state!=="running")throw "playback";
+          await ensurePlayback(ctx,j);
           const bytes=await request(j,text);
           const buffer=await ctx.decodeAudioData(bytes).catch(()=>{throw "invalid_audio"});
           j.check();
           if(!audible())throw "cancelled";
-          if(ctx.state!=="running")throw "playback";
+          await ensurePlayback(ctx,j);
           const src=j.src=ctx.createBufferSource();
           src.buffer=buffer;src.connect(ctx.destination);
           await new Promise(resolve=>{src.onended=resolve;src.start();started()});
@@ -647,4 +665,247 @@ function makeKgmChat({snapshot,current,user,base}){
   }
   chat.clear=clear;
   return chat;
+}
+
+// Called synchronously by the host during one consented tap. This function
+// owns its own audio graph. It never plays the mic or stores or sends audio.
+function captureKgmQuestion({signal,onListening,onLevel}={}){
+  const hz=16000,max=15*hz,block=hz/50;
+  const bytes=new Uint8Array(max*2),pcm=new DataView(bytes.buffer);
+  let resolve,reject;
+  const audio=new Promise((ok,fail)=>{resolve=ok;reject=fail});
+  let done=false,ctx,stream,track,source,node,url;
+  let startup,workletTimer,silence,limit;
+  let size=0,phase=0,sum=0,power=0,noise=.002,hits=0,first=-1,last=0;
+  const cancel=()=>end("cancelled");
+  const failed=()=>end("capture");
+  const finish=()=>end();
+  function stopTracks(s){
+    for(const t of s?.getTracks()||[])try{t.stop()}catch{}
+  }
+  function revoke(){
+    clearTimeout(workletTimer);
+    if(url){URL.revokeObjectURL(url);url=null}
+  }
+  function end(error){
+    if(done)return;
+    done=true;
+    clearTimeout(startup);clearTimeout(silence);clearTimeout(limit);revoke();
+    signal?.removeEventListener("abort",cancel);
+    track?.removeEventListener?.("ended",failed);
+    stopTracks(stream);
+    if(node?.port){
+      node.onprocessorerror=null;node.port.onmessage=null;node.port.close();
+    }else if(node)node.onaudioprocess=null;
+    try{source?.disconnect()}catch{}
+    try{node?.disconnect()}catch{}
+    try{ctx?.close()?.catch(()=>{})}catch{}
+    if(!error&&(first<0||size<hz/4))error="no_speech";
+    // Keep a little lead-in and final consonants, not seconds of room noise.
+    if(!error){
+      const start=Math.max(0,first-16*block);
+      const stop=Math.min(size,last+14*block);
+      resolve(bytes.slice(2*start,2*stop));
+    }
+    bytes.fill(0);sum=power=0;
+    if(error)reject(error);
+  }
+  function meter(){
+    const rms=Math.sqrt(power/block);
+    power=0;
+    const hot=rms>=Math.max(first<0?.006:.004,noise*(first<0?2.8:1.8));
+    if(hot){
+      if(first<0&&++hits>=3){
+        first=size-3*block;clearTimeout(silence);
+      }
+      last=size;
+    }else{
+      hits=Math.max(0,hits-1);
+      noise=Math.min(.018,noise*.92+rms*.08);
+    }
+    if(size%(2*block)===0)onLevel?.(Math.min(1,rms*8));
+    if(first>=0&&size-last>=65*block)finish();
+    else if(first<0&&size>=6*hz)end("no_speech");
+  }
+  function receive(input){
+    if(done||!input?.length)return;
+    // Sample intervals in common integer ticks. Carry unfinished intervals
+    // across packets, including non-integral ratios such as 44.1 to 16 kHz.
+    const rate=ctx.sampleRate;
+    for(let i=0;i<input.length&&!done;i++){
+      let left=hz;
+      while(left&&!done){
+        const n=Math.min(rate-phase,left);
+        sum+=input[i]*n;phase+=n;left-=n;
+        if(phase<rate)continue;
+        const sample=Math.max(-1,Math.min(1,sum/rate));
+        phase=sum=0;
+        pcm.setInt16(2*size++,Math.round(sample*(sample<0?32768:32767)),true);
+        power+=sample*sample;
+        if(size%block===0)meter();
+        if(size===max)finish();
+      }
+    }
+  }
+  async function loadWorklet(){
+    if(!ctx.audioWorklet||!window.AudioWorkletNode)return false;
+    try{
+      // Transfer short mono packets. The default output stays silent. Stop
+      // producing packets at the cap even if the UI thread becomes busy.
+      const code=`
+        class KgmInput extends AudioWorkletProcessor{
+          constructor(){
+            super();this.packet=new Float32Array(1024);this.at=0;this.left=15*sampleRate;
+          }
+          process(inputs){
+            const mono=inputs[0][0];
+            if(mono)for(let i=0;i<mono.length&&this.left>0;i++){
+              this.packet[this.at++]=mono[i];
+              if(--this.left===0||this.at===this.packet.length){
+                this.port.postMessage(this.packet.subarray(0,this.at),[this.packet.buffer]);
+                this.packet=new Float32Array(1024);this.at=0;
+              }
+            }
+            return this.left>0;
+          }
+        }
+        registerProcessor("kgm-input",KgmInput);`;
+      url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
+      await Promise.race([ctx.audioWorklet.addModule(url),new Promise((_,fail)=>{
+        workletTimer=setTimeout(fail,1200);
+      })]);
+      return true;
+    }catch{return false}
+    finally{revoke()}
+  }
+  function processor(loaded){
+    if(loaded)try{
+      const n=new window.AudioWorkletNode(ctx,"kgm-input",{
+        channelCount:1,channelCountMode:"explicit",outputChannelCount:[1]
+      });
+      n.onprocessorerror=failed;
+      n.port.onmessage=e=>{
+        try{receive(e.data)}catch{failed()}finally{e.data.fill(0)}
+      };
+      return n;
+    }catch{}
+    // Legacy WebKit or a host policy blocking blob modules.
+    if(!ctx.createScriptProcessor)throw "unsupported";
+    const n=ctx.createScriptProcessor(1024,1,1);
+    n.onaudioprocess=e=>{
+      try{
+        e.outputBuffer.getChannelData(0).fill(0);
+        receive(e.inputBuffer.getChannelData(0));
+      }catch{failed()}
+    };
+    return n;
+  }
+  async function start(){
+    const Context=window.AudioContext||window.webkitAudioContext;
+    if(!Context||!navigator.mediaDevices?.getUserMedia||window.isSecureContext===false)throw "unsupported";
+    if(signal?.aborted)return cancel();
+    signal?.addEventListener("abort",cancel,{once:true});
+    startup=setTimeout(()=>end("timeout"),20000);
+    // Both calls must start within the original gesture, before any await.
+    ctx=new Context();
+    if(!Number.isFinite(ctx.sampleRate)||ctx.sampleRate<8000)throw "unsupported";
+    ctx.resume().catch(()=>{});
+    const pending=navigator.mediaDevices.getUserMedia({
+      audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false
+    });
+    const ready=loadWorklet();
+    const granted=await pending;
+    // Browsers cannot cancel an open permission prompt. Release a late grant
+    // immediately without ever attaching it to a recorder or graph.
+    if(done){stopTracks(granted);return}
+    stream=granted;
+    track=stream.getAudioTracks()[0];
+    if(!track||track.readyState==="ended")return failed();
+    track.addEventListener?.("ended",failed,{once:true});
+    clearTimeout(startup);startup=setTimeout(()=>end("timeout"),5000);
+    if(ctx.state!=="running")await ctx.resume();
+    const loaded=await ready;
+    if(done)return;
+    if(ctx.state!=="running")return failed();
+    source=ctx.createMediaStreamSource(stream);
+    node=processor(loaded);
+    node.connect(ctx.destination);source.connect(node);
+    clearTimeout(startup);
+    silence=setTimeout(()=>end(size?"no_speech":"timeout"),6000);
+    limit=setTimeout(finish,15000);
+    onListening?.();
+  }
+  start().catch(e=>{
+    const name=e?.name;
+    if(["NotAllowedError","PermissionDeniedError","SecurityError"].includes(name))end("permission");
+    else if(e==="unsupported"||name==="NotSupportedError"||name==="NotFoundError")end("unsupported");
+    else failed();
+  });
+  return {finish,audio};
+}
+
+// Privileged parent adapter. The frame never receives the PCM, user token or API key.
+function makeKgmScribe({user,current,base,win}){
+  if(window.top!==window||location.origin!=="https://kgm-seongsu.co.kr"||
+     base!=="https://trusty-crane-45.un910315-cyber.deno.net/"||
+     !window.isSecureContext||!navigator.mediaDevices?.getUserMedia||
+     !(window.AudioContext||window.webkitAudioContext))return null;
+  let active=null,disposed=false;
+  function stop(){disposed=true;active?.abort()}
+  function begin({event,signal,onListening,onUploading}){
+    if(disposed||active||!current()||!event?.isTrusted||event.currentTarget?.id!=="kgmScribe"||
+       event.currentTarget.ownerDocument!==win.document||signal.aborted||document.hidden||win.document.hidden)
+      throw "cancelled";
+    const ctrl=active=new AbortController();
+    const end=()=>ctrl.abort();
+    const hidden=()=>{if(document.hidden)end()};
+    signal.addEventListener("abort",end,{once:true});
+    document.addEventListener("visibilitychange",hidden);
+    window.addEventListener("pagehide",end);
+    let job,expired=false,timer;
+    const live=()=>!disposed&&active===ctrl&&!ctrl.signal.aborted&&current()&&!document.hidden&&!win.document.hidden;
+    const check=()=>{if(!live())throw "cancelled"};
+    function deadline(ms){
+      clearTimeout(timer);timer=setTimeout(()=>{expired=true;end()},ms);
+    }
+    async function recognize(){
+      let audio;
+      try{
+        deadline(45000);
+        job=captureKgmQuestion({signal:ctrl.signal,onListening:()=>{if(live())onListening()}});
+        audio=await job.audio;
+        check();
+        if(!(audio instanceof Uint8Array)||audio.length<8000||audio.length>480000||audio.length%2)throw "no_speech";
+        onUploading();
+        deadline(35000);
+        const token=await user.getIdToken();
+        check();if(!token)throw "unauthorized";
+        const response=await fetch(new URL("/v1/voice/transcribe",base),{
+          method:"POST",credentials:"omit",mode:"cors",redirect:"error",cache:"no-store",
+          referrerPolicy:"no-referrer",signal:ctrl.signal,body:audio,
+          headers:{"Content-Type":"application/octet-stream",Authorization:"Bearer "+token}
+        });
+        check();
+        if(!/^application\/json\b/i.test(response.headers.get("content-type")||"")||
+           Number(response.headers.get("content-length"))>8192)throw "service";
+        const obj=await response.json();
+        check();
+        if(!response.ok)throw obj?.error==="permission"?"scope":typeof obj?.error==="string"?obj.error:"service";
+        if(typeof obj?.text!=="string"||!obj.text.trim()||obj.text.length>500)throw "no_speech";
+        return obj.text.trim();
+      }catch(err){
+        throw expired?"timeout":ctrl.signal.aborted?"cancelled":typeof err==="string"?err:"service";
+      }finally{
+        clearTimeout(timer);signal.removeEventListener("abort",end);
+        document.removeEventListener("visibilitychange",hidden);
+        window.removeEventListener("pagehide",end);
+        if(audio instanceof Uint8Array)audio.fill(0);
+        if(active===ctrl)active=null;
+      }
+    }
+    const result=recognize();
+    return {result,finish:()=>{if(live())job?.finish()}};
+  }
+  begin.stop=stop;
+  return begin;
 }

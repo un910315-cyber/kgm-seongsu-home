@@ -693,6 +693,14 @@ html,body{background:#01060b;min-height:100%;scrollbar-color:#265164 #04101a}
   letter-spacing:0;font:600 13px system-ui;touch-action:manipulation;
 }
 #jv-sky #notice .mic-actions button:first-child {background:#a3f1ff;color:#012533;border-color:#c4f9ff}
+#jv-sky #notice #kgmCancel {
+  min-height:40px;padding:0 14px;margin:3px 4px;color:#ffe3bc;background:#332413;
+  border-radius:24px;border:1px solid #d59950;align-items:center;justify-content:center;
+}
+#jv-sky #notice[data-mic-help=recording]{display:flex;align-items:center;justify-content:center;gap:8px}
+#jv-sky #mic[aria-pressed=true] svg{stroke:#492500;color:#492500}
+#jv-sky #notice[data-mic-help][hidden]{display:none}
+@media(max-width:400px){#jv-sky #notice .mic-actions button{padding:0 9px;font-size:12px}}
 @media (pointer:coarse) {
   #jv-sky #query {font-size:16px}
 }
@@ -1071,8 +1079,8 @@ html,body{background:#01060b;min-height:100%;scrollbar-color:#265164 #04101a}
 </script>
 <script>
 let pdfReady;
-window.jarvisPdf=()=>pdfReady??=Promise.all([import('./pdf.js?v=v29-cinema-20261218'),import('./pdf-worker.js?v=v29-cinema-20261218')]).then(([pdf,worker])=>{
-  globalThis.pdfjsWorker=worker;pdf.GlobalWorkerOptions.workerSrc='./pdf-worker.js?v=v29-cinema-20261218';return pdf;
+window.jarvisPdf=()=>pdfReady??=Promise.all([import('./pdf.js?v=v30-cinema-20261218'),import('./pdf-worker.js?v=v30-cinema-20261218')]).then(([pdf,worker])=>{
+  globalThis.pdfjsWorker=worker;pdf.GlobalWorkerOptions.workerSrc='./pdf-worker.js?v=v30-cinema-20261218';return pdf;
 }).catch(err=>{pdfReady=null;throw err});
 </script>
 <script>
@@ -2161,8 +2169,10 @@ function createMobileMic({input,notice,safe,start}){
   function action(row,id,text,fn){
     const el=document.createElement("button");
     el.id=id;el.type="button";el.textContent=text;
-    el.onclick=()=>{
-      if(!el.isConnected||box.hidden||!safe())return;
+    el.onclick=event=>{
+      if(!event.isTrusted||!el.isConnected||box.hidden||!safe())return;
+      // Keep the initiating button attached for the synchronous gesture check.
+      if(id==="kgmScribe"){fn(event);return}
       hide();fn();
     };
     row.append(el);
@@ -2172,18 +2182,39 @@ function createMobileMic({input,notice,safe,start}){
     const available=typeof recognizer()==="function";
     const description=available&&!failedAttempt?"브라우저가 음성을 외부 서버에서 처리할 수 있어요.":"";
     const hint=apple?"키보드 받아쓰기를 사용하거나 Safari에서 열어 보세요.":"키보드의 마이크로 질문할 수 있어요.";
-    notice([error,description||hint].filter(Boolean).join(" "));
+    const cloud=typeof window.kgmAskScribe==="function";
+    const explanation=cloud?"ElevenLabs에 이번 질문 녹음만 전송합니다. 최대 15초 · 유료":description||hint;
+    notice([error,explanation].filter(Boolean).join(" "));
     box.dataset.micHelp="choice";
     const row=document.createElement("div");row.className="mic-actions";
-    if(available&&!failedAttempt)action(row,"kgmBrowserMic","이번 질문 말하기",()=>start(true,null,true));
-    action(row,"kgmDictate","키보드 받아쓰기",keyboard);
+    if(cloud)action(row,"kgmScribe","동의하고 말하기",event=>start(true,null,true,event));
+    if(available&&!failedAttempt)action(row,"kgmBrowserMic",cloud?"브라우저":"이번 질문 말하기",()=>{
+      if(!cloud)start(true,null,true);
+      else{
+        notice("브라우저가 음성을 외부 서버에서 처리할 수 있어요.");
+        box.dataset.micHelp="choice";
+        const choices=document.createElement("div");choices.className="mic-actions";
+        action(choices,"kgmBrowserMic","이번 질문 말하기",()=>start(true,null,true));
+        action(choices,"kgmDictate","키보드 받아쓰기",keyboard);
+        box.append(choices);
+      }
+    });
+    action(row,"kgmDictate",cloud?"받아쓰기":"키보드 받아쓰기",keyboard);
     box.append(row);
   }
   input.addEventListener("input",hide);
   input.addEventListener("compositionstart",hide);
   document.getElementById("mic").addEventListener("click",hide,true);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)hide()});
-  return {recognizer,offer};
+  function progress(mode,cancel){
+    document.getElementById("hint").textContent=mode==="listening"?"전송 전에 취소하면 녹음이 삭제됩니다.":mode==="upload"?"인식이 끝나면 바로 답변합니다.":"한 번에 질문 하나만 듣습니다.";
+    notice(mode==="listening"?"말이 끝나면 자동 전송 · 마이크를 눌러 바로 전송":
+      mode==="upload"?"ElevenLabs가 질문을 텍스트로 바꾸고 있어요.":"마이크를 준비하고 있어요. 권한을 허용해 주세요.");
+    box.dataset.micHelp="recording";
+    const el=document.createElement("button");el.id="kgmCancel";el.type="button";
+    el.textContent=mode==="upload"?"중지":"취소";el.onclick=cancel;box.append(el);
+  }
+  return {recognizer,offer,progress,hide,cloud:()=>typeof window.kgmAskScribe==="function"};
 }
 
 // Prefer local recognition. The hosted phone UI can offer a one-question opt-in.
@@ -2205,6 +2236,10 @@ function createKgmConversation(options){
     if(s.asking)options.cancelAsk?.();
     session=null; // Ignore late events, including synchronous callbacks from abort/cancel.
     clearTimeout(s.timer);
+    if(s.cloud){
+      s.cloud.abort();s.finish=null;
+      if(document.getElementById("notice")?.dataset.micHelp==="recording")phone.hide();
+    }
     s.detach?.();
     s.playback?.abort();
     try{s.rec?.abort()}catch{}
@@ -2243,6 +2278,65 @@ function createKgmConversation(options){
     if(!s.mic||s.once||s.turns>=5){stop();return}
     state("thinking");
     later(s,220,()=>listen(s));
+  }
+  async function scribe(s,event){
+    const help={
+      permission:"브라우저에서 마이크 사용을 허용해 주세요.",
+      unsupported:"이 브라우저에서는 녹음을 지원하지 않습니다.",
+      capture:"마이크가 다른 앱에서 사용 중인지 확인해 주세요.",
+      unauthorized:"로그인 상태를 확인해 주세요.",
+      forbidden:"이 계정에는 음성 인식 권한이 없습니다.",
+      scope:"ElevenLabs 키의 음성 인식 권한을 확인해 주세요.",
+      key:"서버의 음성 인식 키를 확인해 주세요.",
+      no_key:"서버에 음성 인식 키가 없습니다.",
+      credits:"ElevenLabs 잔여 크레딧을 확인해 주세요.",
+      timeout:"음성 인식 시간이 초과됐습니다.",
+      no_speech:"말씀이 잘 들리지 않았어요. 가까이에서 다시 말해 주세요.",
+      review:"질문을 조금 짧게 말해 주세요.",
+      privacy:"민감한 정보를 빼고 다시 질문해 주세요.",
+      rate:"요청이 많습니다. 잠시 후 다시 시도해 주세요.",
+      busy:"앞선 질문을 먼저 처리하고 있어요."
+    };
+    try{
+      s.awaitingPermission=true;
+      s.cloud=new AbortController();
+      s.screenOnly=!voice?.enabled();
+      const job=window.kgmAskScribe({
+        event,signal:s.cloud.signal,
+        onListening(){
+          if(!current(s))return;
+          s.awaitingPermission=false;
+          s.capturing=true;
+          state("listening",s.screenOnly);
+          button.title="말하기 완료";button.setAttribute("aria-label",button.title);
+          phone.progress("listening",stop);
+        },
+        onUploading(){
+          if(!current(s))return;
+          s.awaitingPermission=false;s.capturing=false;s.finish=null;
+          state("thinking");phone.progress("upload",stop);
+          button.title="질문 중지";button.setAttribute("aria-label",button.title);
+        }
+      });
+      s.finish=job.finish;
+      if(!s.capturing)phone.progress("ready",stop);
+      later(s,85000,()=>fail(s,help.timeout));
+      const raw=await job.result;
+      if(!current(s))return;
+      clearTimeout(s.timer);s.finish=null;s.capturing=false;phone.hide();
+      if(ending.test(raw.replace(/[\s.?!,。！？]+/g,""))){stop();options.endScene?.();return}
+      let answer;
+      s.asking=true;
+      try{answer=await ask(raw)}finally{s.asking=false}
+      if(!current(s))return;
+      if(!answer||s.screenOnly||!voice?.enabled()){stop();return}
+      speak(s,answer);
+    }catch(error){
+      if(!current(s))return;
+      if(error==="cancelled"){stop();return}
+      stop();
+      phone.offer(typeof error==="string"&&Object.hasOwn(help,error)?help[error]:"음성 인식에 연결하지 못했습니다.");
+    }
   }
   function speak(s,text){
     if(!current(s))return;
@@ -2369,7 +2463,7 @@ function createKgmConversation(options){
       check();
     }catch{screenAnswer()}
   }
-  async function start(mic,text,once=false){
+  async function start(mic,text,once=false,cloudEvent=null){
     if(!safe())return;
     voice=options.currentVoice();
     const s=session={mic,turns:0};
@@ -2380,6 +2474,8 @@ function createKgmConversation(options){
       button.setAttribute("aria-label","음성 대화 종료");
     }
     state("thinking");
+    if(mic&&cloudEvent&&phone?.cloud())return scribe(s,cloudEvent);
+    if(mic&&!s.once&&phone?.cloud()){stop();phone.offer();return}
     if(s.once){
       // Called synchronously by an explicit button press in the phone UI.
       s.SR=phone?.recognizer();
@@ -2405,15 +2501,18 @@ function createKgmConversation(options){
       else speak(s,text);
     }else prepareVoice(s,text);
   }
-  button.addEventListener("click",()=>{if(session)stop();else start(true)});
+  button.addEventListener("click",()=>{
+    if(session?.capturing&&session.finish){session.finish();return}
+    if(session)stop();else start(true)
+  });
   window.addEventListener("blur",()=>{if(!session?.awaitingPermission)stop()});
   window.addEventListener("pagehide",stop);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
   document.addEventListener("keydown",e=>{
-    if(e.key==="Escape"||(e.target!==button&&e.target!==readButton)||!["Enter"," "].includes(e.key))stop();
+    if(e.key==="Escape"||(e.target!==button&&e.target!==readButton&&e.target?.id!=="kgmCancel")||!["Enter"," "].includes(e.key))stop();
   },true);
-  document.addEventListener("pointerdown",e=>{if(!button.contains(e.target)&&!readButton?.contains(e.target))stop()},true);
-  document.addEventListener("focusin",e=>{if(!session?.asking&&e.target!==button&&e.target!==readButton)stop()},true);
+  document.addEventListener("pointerdown",e=>{if(!button.contains(e.target)&&!readButton?.contains(e.target)&&e.target?.id!=="kgmCancel")stop()},true);
+  document.addEventListener("focusin",e=>{if(!session?.asking&&e.target!==button&&e.target!==readButton&&e.target?.id!=="kgmCancel")stop()},true);
   if(window.MutationObserver){
     const dialogs=new window.MutationObserver(()=>{if(session&&!safe())stop()});
     dialogs.observe(document,{subtree:true,attributes:true,attributeFilter:["open"]});
