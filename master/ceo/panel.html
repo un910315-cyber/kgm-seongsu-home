@@ -679,6 +679,29 @@ html,body{background:#01060b;min-height:100%;scrollbar-color:#265164 #04101a}
 }
 @media(max-width:610px){#jv-sky:has(#voiceSwitch){--head:82px}}
 
+#jv-sky #notice[data-mic-help] {
+  width:min(100%,510px);margin:0 auto 8px;padding:8px 9px;
+  font-size:13px;line-height:1.5;color:#d4eff9;text-align:center;
+  border-radius:15px;background:#091e2e;border:1px solid #276380;
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+}
+#jv-sky .mic-actions {display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+#jv-sky #notice .mic-actions button {
+  display:inline-flex;align-items:center;justify-content:center;
+  margin:0;padding:0 12px;min-height:44px;border:1px solid #59a6c0;
+  background:#0d2c3f;color:#dcf7ff;border-radius:24px;
+  letter-spacing:0;font:600 13px system-ui;touch-action:manipulation;
+}
+#jv-sky #notice .mic-actions button:first-child {background:#a3f1ff;color:#012533;border-color:#c4f9ff}
+@media (pointer:coarse) {
+  #jv-sky #query {font-size:16px}
+}
+@media(max-width:760px) {
+  #jv-sky .jv-horizon:has(#notice[data-mic-help]:not([hidden])) {
+    grid-template-rows:minmax(230px,1fr) max-content max-content;
+  }
+}
+
 
 #jv-sky .folio[data-kind=chat] {--tint:#91e9ff;--glow:#5cdfeb;justify-content:flex-start;gap:clamp(12px,2svh,24px)}
 #jv-sky .folio[data-kind=chat] .f-head {border-bottom:1px solid #97e6ff33;padding-bottom:clamp(8px,1.25svh,18px)}
@@ -775,7 +798,7 @@ html,body{background:#01060b;min-height:100%;scrollbar-color:#265164 #04101a}
       <div id="picker"></div>
       <div class="bar">
         <button type="button" id="mic" title="음성 대화 시작 또는 종료" aria-pressed="false" aria-label="음성 대화 시작 또는 종료"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button>
-        <input id="query" type="search" enterkeyhint="search" placeholder="차량번호나 궁금한 내용을 물어보세요" aria-label="전체 차량번호나 뒤 네 자리, 이어서 질문" autocomplete="off" spellcheck="false" maxlength="96">
+        <input id="query" type="search" enterkeyhint="search" placeholder="차량번호 또는 질문" aria-label="전체 차량번호나 뒤 네 자리, 이어서 질문" autocomplete="off" spellcheck="false" maxlength="96">
         <button id="listenAnswer" aria-label="답변 듣기" title="기기의 한국어 음성으로 답변 듣기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
         <button id="search" type="button" aria-label="질문하기" title="질문하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       </div>
@@ -1048,8 +1071,8 @@ html,body{background:#01060b;min-height:100%;scrollbar-color:#265164 #04101a}
 </script>
 <script>
 let pdfReady;
-window.jarvisPdf=()=>pdfReady??=Promise.all([import('./pdf.js?v=v28-cinema-20261217'),import('./pdf-worker.js?v=v28-cinema-20261217')]).then(([pdf,worker])=>{
-  globalThis.pdfjsWorker=worker;pdf.GlobalWorkerOptions.workerSrc='./pdf-worker.js?v=v28-cinema-20261217';return pdf;
+window.jarvisPdf=()=>pdfReady??=Promise.all([import('./pdf.js?v=v29-cinema-20261218'),import('./pdf-worker.js?v=v29-cinema-20261218')]).then(([pdf,worker])=>{
+  globalThis.pdfjsWorker=worker;pdf.GlobalWorkerOptions.workerSrc='./pdf-worker.js?v=v29-cinema-20261218';return pdf;
 }).catch(err=>{pdfReady=null;throw err});
 </script>
 <script>
@@ -2105,7 +2128,65 @@ function createKgmReplies(onSaved){
  };
 }
 
-// Microphone recognition is always local. The dedicated launcher can supply a consented voice.
+// Only included by the hosted dashboard. Do not start browser speech (which
+// may use an external service) until the user explicitly selects it.
+function createMobileMic({input,notice,safe,start}){
+  const ua=navigator.userAgent||"";
+  const apple=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
+  const mobile=apple||/Android|Mobile/i.test(ua)||navigator.userAgentData?.mobile;
+  if(!mobile)return null;
+  const box=document.getElementById("notice");
+  const recognizer=()=>{
+    // The host is the original HTTPS page. Prefer its recognition context
+    // when WebKit exposes the API differently inside the same-origin frame.
+    try {
+      if(window.top!==window&&window.parent.location.origin===location.origin){
+        const api=window.parent.SpeechRecognition||window.parent.webkitSpeechRecognition;
+        if(typeof api==="function")return api;
+      }
+    }catch{}
+    return window.SpeechRecognition||window.webkitSpeechRecognition;
+  };
+  function hide(){
+    if(!box.dataset.micHelp)return;
+    delete box.dataset.micHelp;notice("");
+  }
+  function keyboard(){
+    if(!safe())return;
+    hide();
+    notice(apple?"아이폰·아이패드 키보드의 마이크로 말한 뒤 전송 화살표를 눌러 주세요.":"키보드의 마이크로 말한 뒤 전송 화살표를 눌러 주세요.");
+    box.dataset.micHelp="keyboard";
+    input.focus();
+  }
+  function action(row,id,text,fn){
+    const el=document.createElement("button");
+    el.id=id;el.type="button";el.textContent=text;
+    el.onclick=()=>{
+      if(!el.isConnected||box.hidden||!safe())return;
+      hide();fn();
+    };
+    row.append(el);
+  }
+  function offer(error="",failedAttempt=false){
+    if(!safe())return;
+    const available=typeof recognizer()==="function";
+    const description=available&&!failedAttempt?"브라우저가 음성을 외부 서버에서 처리할 수 있어요.":"";
+    const hint=apple?"키보드 받아쓰기를 사용하거나 Safari에서 열어 보세요.":"키보드의 마이크로 질문할 수 있어요.";
+    notice([error,description||hint].filter(Boolean).join(" "));
+    box.dataset.micHelp="choice";
+    const row=document.createElement("div");row.className="mic-actions";
+    if(available&&!failedAttempt)action(row,"kgmBrowserMic","이번 질문 말하기",()=>start(true,null,true));
+    action(row,"kgmDictate","키보드 받아쓰기",keyboard);
+    box.append(row);
+  }
+  input.addEventListener("input",hide);
+  input.addEventListener("compositionstart",hide);
+  document.getElementById("mic").addEventListener("click",hide,true);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)hide()});
+  return {recognizer,offer};
+}
+
+// Prefer local recognition. The hosted phone UI can offer a one-question opt-in.
 function createKgmConversation(options){
   "use strict";
   const {button,input,state,notice,ask,ready,offerPack,readButton}=options;
@@ -2114,7 +2195,8 @@ function createKgmConversation(options){
   const title=button.title||label;
   const noMic="이 기기에서 한국어 음성 인식을 사용할 수 없습니다.";
   const noVoice="기기에 설치된 한국어 음성으로 답변을 읽을 수 없습니다.";
-  const fallback=" 검색창에 직접 입력하고 Enter를 눌러 주세요. Windows 음성 입력(Win+H)은 별도 서비스입니다.";
+  const fallback=" 입력칸에 질문을 적고 Enter를 눌러 주세요.";
+  const phone=typeof createMobileMic==="function"?createMobileMic({input,notice,safe,start}):null;
   const ending=/^(?:자비스야?)?(?:그만|그만해|그만할게|그만하자|대화그만|대화종료|종료|종료해|멈춰|멈춰줘|중지|끝|됐어|됐어요|됐습니다)$/;
   let session=null;
   function stop(){
@@ -2142,6 +2224,10 @@ function createKgmConversation(options){
   function fail(s,message){
     if(!current(s))return;
     stop();
+    if(phone&&s.mic){
+      phone.offer(message,s.once);
+      return;
+    }
     notice(message+(s.mic?fallback:" 화면에서 답변을 확인해 주세요."));
     if(s.mic)input.focus();
   }
@@ -2154,7 +2240,7 @@ function createKgmConversation(options){
   }
   function heard(s){
     if(!current(s))return;
-    if(!s.mic||s.turns>=5){stop();return}
+    if(!s.mic||s.once||s.turns>=5){stop();return}
     state("thinking");
     later(s,220,()=>listen(s));
   }
@@ -2203,14 +2289,19 @@ function createKgmConversation(options){
     try{
       if(s.utter||s.playback||s.synth?.speaking||s.synth?.pending||(!voice&&!s.screenOnly&&!localVoice(s))){fail(s,noVoice);return}
       const r=new s.SR();
-      r.lang="ko-KR";r.processLocally=true;r.interimResults=false;r.continuous=false;
-      if(r.processLocally!==true)throw Error();
+      r.lang="ko-KR";r.interimResults=false;r.continuous=false;
+      if(!s.once){
+        r.processLocally=true;
+        if(r.processLocally!==true)throw Error();
+      }
       s.rec=r;
+      s.awaitingPermission=!!s.once;
       let raw="";
       const listening=()=>current(s)&&s.rec===r;
       r.onstart=()=>{
         if(!listening())return;
-        state("listening",s.screenOnly);later(s,12000,stop);
+        s.awaitingPermission=false;
+        state("listening",s.screenOnly);later(s,12000,()=>s.once?fail(s,"말씀이 들리지 않았습니다."):stop());
       };
       r.onresult=e=>{
         if(!listening()||raw)return;
@@ -2220,17 +2311,21 @@ function createKgmConversation(options){
         if(!raw||ending.test(raw.replace(/[\s.?!,。！？]+/g,""))){stop();if(raw)options.endScene?.();return}
         // Never speak until recognition reports that it has released the microphone.
         state("thinking");later(s,3000,()=>fail(s,noMic));
+        if(s.once)try{r.stop?.()}catch{}
       };
       r.onerror=e=>{
         if(!listening())return;
-        if(e.error==="no-speech"||e.error==="aborted")stop();
-        else fail(s,e.error==="not-allowed"?"마이크 권한을 확인해 주세요.":noMic);
+        if(e.error==="no-speech"||e.error==="aborted"){
+          if(s.once)fail(s,e.error==="no-speech"?"말씀이 들리지 않았습니다.":"음성 인식이 중단됐습니다.");
+          else stop();
+        }else if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error))fail(s,"브라우저의 마이크와 음성 인식 권한을 허용해 주세요.");
+        else fail(s,e.error==="network"?"음성 인식 연결을 확인해 주세요.":noMic);
       };
       r.onnomatch=()=>{if(listening())fail(s,"말씀을 알아듣지 못했습니다.")};
       r.onend=async()=>{
         if(!listening())return;
-        clearTimeout(s.timer);s.rec=null;
-        if(!raw){stop();return}
+        clearTimeout(s.timer);s.rec=null;s.awaitingPermission=false;
+        if(!raw){if(s.once)fail(s,"인식된 말씀이 없습니다.");else stop();return}
         s.turns++;
         let answer;
         s.asking=true;
@@ -2239,13 +2334,13 @@ function createKgmConversation(options){
         if(!current(s))return;
         if(!answer){stop();return}
         if(s.screenOnly){
-          if(s.turns>=5)stop();
+          if(s.once||s.turns>=5)stop();
           else later(s,400,()=>listen(s));
         }else speak(s,answer);
       };
-      later(s,12000,stop);
+      later(s,s.once?20000:12000,()=>s.once?fail(s,"마이크 권한을 확인해 주세요."):stop());
       r.start();
-    }catch{fail(s,noMic)}
+    }catch(e){fail(s,e?.name==="NotAllowedError"?"브라우저의 마이크 권한을 허용해 주세요.":noMic)}
   }
   function prepareVoice(s,text){
     if(!current(s))return;
@@ -2274,17 +2369,22 @@ function createKgmConversation(options){
       check();
     }catch{screenAnswer()}
   }
-  async function start(mic,text){
+  async function start(mic,text,once=false){
     if(!safe())return;
     voice=options.currentVoice();
     const s=session={mic,turns:0};
+    s.once=mic&&once;
     if(mic){
       button.setAttribute("aria-pressed","true");
-      button.title="대화 종료 · Esc";
+      button.title=phone?"음성 대화 종료":"대화 종료 · Esc";
       button.setAttribute("aria-label","음성 대화 종료");
     }
     state("thinking");
-    if(mic){
+    if(s.once){
+      // Called synchronously by an explicit button press in the phone UI.
+      s.SR=phone?.recognizer();
+      if(!s.SR){fail(s,noMic);return}
+    }else if(mic){
       try{
         const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
         if(!SR||!("processLocally" in SR.prototype)||typeof SR.available!=="function")throw Error();
@@ -2296,7 +2396,7 @@ function createKgmConversation(options){
         }
         if(result!=="available")throw Error();
         s.SR=SR;
-      }catch{fail(s,noMic);return}
+      }catch{if(phone&&current(s)){stop();phone.offer()}else fail(s,noMic);return}
     }
     if(voice){
       s.screenOnly=!voice.enabled();
@@ -2306,7 +2406,7 @@ function createKgmConversation(options){
     }else prepareVoice(s,text);
   }
   button.addEventListener("click",()=>{if(session)stop();else start(true)});
-  window.addEventListener("blur",stop);
+  window.addEventListener("blur",()=>{if(!session?.awaitingPermission)stop()});
   window.addEventListener("pagehide",stop);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
   document.addEventListener("keydown",e=>{
@@ -2327,6 +2427,7 @@ function createKgmConversation(options){
     }
   });
 }
+
 
 (() => {
  "use strict";
@@ -2607,7 +2708,7 @@ function createKgmConversation(options){
    ready:()=>!busy&&!sky.hidden&&!document.querySelector("dialog[open]"),
    state(mode,screenOnly=false){
      clearTimeout(feedback);window.jarvisState?.(mode);
-     input.placeholder=mode==="listening"?"듣고 있어요. 질문해 주세요":mode==="speaking"?"답변 중 · Esc로 멈추기":"차량번호나 궁금한 내용을 물어보세요";
+     input.placeholder=mode==="listening"?"듣고 있어요. 질문해 주세요":mode==="speaking"?"답변 중 · 눌러서 멈추기":"차량번호 또는 질문";
      by("idleTitle").textContent=mode==="listening"?"듣고 있습니다.":mode==="speaking"?"말씀드리고 있습니다.":"대표님, 무엇을 도와드릴까요?";
      if(mode==="listening"){
        say("hint",(screenOnly?"듣고 있습니다 · 화면으로 답합니다":"듣고 있습니다")+"　·　종료하려면 “그만”이라고 말씀하세요");
@@ -2908,7 +3009,7 @@ function cinemaPartArt(name){
    if(sources.hidden)sources.open=false;
    showPrompt();
    makeScene({ref,tag,paid,atUN,atBill,items,claim,bill,un,choice});
-   if(!conversation.active())input.placeholder=innerWidth<550?"음성 또는 문자로 질문":"차량번호나 궁금한 내용을 물어보세요";
+   if(!conversation.active())input.placeholder=innerWidth<550?"음성 또는 문자로 질문":"차량번호 또는 질문";
  }
  function render(){
    restoreChat();renderRecords();

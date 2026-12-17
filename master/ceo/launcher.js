@@ -166,8 +166,9 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
     d.addEventListener("cancel",ev=>{ev.preventDefault()});
     frame.style.cssText="display:block;width:100%;height:calc(100% - 36px - env(safe-area-inset-top));border:0;background:#01060e";
     frame.title="자비스 · UN 차량 조회와 보험사 지급 내역";
+    frame.allow="microphone 'self'; autoplay 'self'";
     frame.referrerPolicy="no-referrer";
-    const src=new URL("./panel.html?v=v28-cinema-20261217",import.meta.url);
+    const src=new URL("./panel.html?v=v29-cinema-20261218",import.meta.url);
     if(src.origin!==location.origin)return;
     const current=()=>dialog===d&&active===user&&valid();
     const resume=suspendVoice();
