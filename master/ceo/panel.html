@@ -679,6 +679,30 @@ html,body{background:#01060b;min-height:100%;scrollbar-color:#265164 #04101a}
 }
 @media(max-width:610px){#jv-sky:has(#voiceSwitch){--head:82px}}
 
+
+#jv-sky .folio[data-kind=chat] {--tint:#91e9ff;--glow:#5cdfeb;justify-content:flex-start;gap:clamp(12px,2svh,24px)}
+#jv-sky .folio[data-kind=chat] .f-head {border-bottom:1px solid #97e6ff33;padding-bottom:clamp(8px,1.25svh,18px)}
+#jv-sky .folio[data-kind=chat] :is(.f-body,#carInfo) {display:none}
+#jv-sky .folio[data-kind=chat] #jv-sentence {
+ width:100%;max-width:100%;min-height:0;overflow:auto;text-align:left;white-space:pre-wrap;
+ font-size:clamp(16px,1.48cqw,23px);line-height:1.68;letter-spacing:-.018em;
+ margin:auto 0;overflow-wrap:anywhere;word-break:keep-all;padding:0 8px 0 0;
+ scrollbar-width:thin;scrollbar-color:#5b9cb8 #0c2333;
+}
+#jv-sky[data-chat=pending] .folio #jv-sentence {color:#9eefff;}
+#jv-sky[data-chat=pending] .folio #jv-sentence::after {content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:10px;background:var(--tint);box-shadow:0 0 16px currentColor;animation:chat-light .85s ease-in-out alternate infinite}
+#jv-sky[data-chat=failed] .folio {--tint:#ffc482;--glow:#f0a55f}
+#jv-sky[data-chat] #annotation {max-width:min(940px,90vw);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;text-align:center;font-size:clamp(15px,1.38cqw,23px);letter-spacing:-.022em;color:#c7e8f6}
+#jv-sky #vehicleId[hidden] {display:none!important}
+@keyframes chat-light {from {opacity:.2} to {opacity:1}}
+@media(prefers-reduced-motion:reduce){#jv-sky[data-chat=pending] .folio #jv-sentence::after{animation:none}}
+@container(max-width:760px) {
+ #jv-sky .folio[data-kind=chat]{gap:9px;inset-block:42% 1%;max-height:350px}
+ #jv-sky .folio[data-kind=chat] #jv-sentence{font-size:15px;line-height:1.55}
+ #jv-sky[data-chat] #annotation{font-size:14px}
+ #jv-sky[data-chat] #hint{font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -1024,8 +1048,8 @@ html,body{background:#01060b;min-height:100%;scrollbar-color:#265164 #04101a}
 </script>
 <script>
 let pdfReady;
-window.jarvisPdf=()=>pdfReady??=Promise.all([import('./pdf.js?v=v25-cinema-20261217'),import('./pdf-worker.js?v=v25-cinema-20261217')]).then(([pdf,worker])=>{
-  globalThis.pdfjsWorker=worker;pdf.GlobalWorkerOptions.workerSrc='./pdf-worker.js?v=v25-cinema-20261217';return pdf;
+window.jarvisPdf=()=>pdfReady??=Promise.all([import('./pdf.js?v=v27-cinema-20261217'),import('./pdf-worker.js?v=v27-cinema-20261217')]).then(([pdf,worker])=>{
+  globalThis.pdfjsWorker=worker;pdf.GlobalWorkerOptions.workerSrc='./pdf-worker.js?v=v27-cinema-20261217';return pdf;
 }).catch(err=>{pdfReady=null;throw err});
 </script>
 <script>
@@ -2096,6 +2120,7 @@ function createKgmConversation(options){
   function stop(){
     const s=session;
     if(!s)return;
+    if(s.asking)options.cancelAsk?.();
     session=null; // Ignore late events, including synchronous callbacks from abort/cancel.
     clearTimeout(s.timer);
     s.detach?.();
@@ -2202,15 +2227,17 @@ function createKgmConversation(options){
         else fail(s,e.error==="not-allowed"?"마이크 권한을 확인해 주세요.":noMic);
       };
       r.onnomatch=()=>{if(listening())fail(s,"말씀을 알아듣지 못했습니다.")};
-      r.onend=()=>{
+      r.onend=async()=>{
         if(!listening())return;
         clearTimeout(s.timer);s.rec=null;
         if(!raw){stop();return}
         s.turns++;
         let answer;
         s.asking=true;
-        try{answer=ask(raw)}catch{fail(s,"질문을 처리할 수 없습니다.");return}
+        try{answer=await ask(raw)}catch{fail(s,"질문을 처리할 수 없습니다.");return}
         finally{s.asking=false}
+        if(!current(s))return;
+        if(!answer){stop();return}
         if(s.screenOnly){
           if(s.turns>=5)stop();
           else later(s,400,()=>listen(s));
@@ -2464,6 +2491,116 @@ function createKgmConversation(options){
      }catch{if(plainText(banner)===note)setInfo("인식팩을 설치할 수 없습니다. 검색창에 입력하고 Enter를 눌러 주세요.")}
    }));
  }
+
+ let aiChat=null,chatJob=null,chatChoice="",chatScope="";
+ const chatHint="자유 질문과 필요한 자료 요약을 Claude에 보냅니다.";
+ function stopChat(){
+   const current=chatJob;
+   if(!current)return;
+   chatJob=null;current.abort();
+   window.jarvisState?.("idle");
+   if(sky.dataset.chat==="pending")showChat("stopped","답변을 중지했습니다.");
+ }
+ function forgetChat(){
+   stopChat();chatChoice="";chatScope="";aiChat?.clear?.();
+ }
+ function restoreChat(){
+   if(!sky.dataset.chat)return;
+   stopChat();delete sky.dataset.chat;
+   const sentence=by("jv-sentence");
+   by("annotation").before(sentence);sentence.textContent="";
+   sentence.removeAttribute("tabindex");sentence.removeAttribute("aria-busy");
+   by("folio").dataset.kind="";by("listenAnswer").disabled=busy;
+ }
+ function showChat(stage,message){
+   const folio=by("folio"),sentence=by("jv-sentence");
+   const starting=stage==="pending";
+   sky.dataset.chat=stage;
+   if(starting){
+     clearTimeout(feedback);window.jarvisState?.("thinking");
+     by("vehicleId").hidden=true;by("vehicleId").title="";
+     for(const id of ["jv-plate","model","coverTag","metric","value","diagram","readout","when","gaugeText","carInfo","detail","caption","unRecord","sourceTitle","foot","candidates","picker"])by(id).replaceChildren();
+     by("candidates").hidden=true;pick=[null,null];choices=[];
+     sources.open=false;sources.hidden=true;setInfo();
+     folio.classList.remove("illustrated");folio.dataset.kind="chat";
+     folio.setAttribute("aria-hidden","false");
+     by("readoutTitle").replaceChildren(make("b","CLAUDE"),make("span","자유 질문"));
+     sentence.tabIndex=0;folio.append(sentence);
+     say("folioDate","");say("modeText","AI 대화");
+     say("annotation",lastQuery);say("hint",chatHint);
+   }
+   sentence.setAttribute("aria-busy",String(starting));
+   sentence.textContent=message;sentence.scrollTop=0;
+   by("listenAnswer").disabled=stage!=="answered";
+   if(starting)window.cinemaScene(true);
+   else {
+     if(!conversation.active())window.jarvisState?.("idle");
+     if(stage==="failed")say("annotation","질문을 다시 입력해 주세요.");
+     showPrompt();
+   }
+   refreshIdle();
+ }
+ // Build only numeric labels verified by the same local lookup. Do not
+ // forward editable templates, invoice rows, customer details or free notes.
+ function knownFacts(key){
+   if(!key)return "";
+   const rows=db.rows.filter(r=>tidy(r.plate)===key);
+   const bills=db.bills.filter(b=>tidy(b.plate)===key);
+   const parts=[];
+   if(rows.length===1){
+     const r=rows[0],pay=paymentAnswer(r,null);
+     if(pay.ready)for(const [k,v] of pay.extras){
+       if(["예상 면책금","지급액 + 면책금","부가세"].includes(k)&&/^\d[\d,]*원$/.test(v))
+         parts.push((k==="지급액 + 면책금"?"지급액 + 예상 면책금":k)+" "+v);
+     }
+   }
+   const b=bills[0];
+   if(bills.length===1&&b?.verified&&(!rows.length||rows.length===1&&matchRef(rows[0],b))){
+     const counted=countKgmPanels(b.lines);
+     if(counted.ok&&Number.isSafeInteger(counted.count))parts.push("선택한 BOLT 청구서의 외판 도장 "+counted.count+"판");
+   }
+   return parts.join(" · ");
+ }
+ async function askClaude(question,key){
+   const reset=key!==chatScope;
+   if(reset)aiChat.clear?.();
+   chatScope=key;chatChoice="";lastQuery=question;lastAccess=Date.now();
+   plate=key;input.value="";ruleId="";
+   const job=chatJob=new AbortController();
+   showChat("pending","답변을 정리하고 있습니다");
+   const live=()=>chatJob===job&&!job.signal.aborted&&office&&!sky.hidden&&!document.hidden;
+   try{
+     const answer=await aiChat({question,plate:key,reset,summary:knownFacts(key)},job.signal);
+     if(!live())return false;
+     if(typeof answer!=="string"||!answer.trim())throw Error("응답을 받지 못했습니다.");
+     chatJob=null;
+     showChat("answered",answer.trim());
+     return true;
+   }catch(err){
+     if(!live())return false;
+     chatJob=null;
+     const msg=typeof err?.message==="string"&&/[가-힣]/.test(err.message)&&err.message.length<=190?err.message:"AI 답변을 불러오지 못했습니다.";
+     showChat("failed",msg);return false;
+   }
+ }
+ // Retain the selected car only for related follow-ups. A question about
+ // the whole workshop must not carry over one repair's totals.
+ function followContext(text){
+   if(/몇대|대수|입고현황|출고현황|전체차량|층별|구역별|집계|통계|총몇|현재차량수|공장현황|전체현황|센터현황/.test(text))return "";
+   if(/새질문|다른질문|다른이야기|다른얘기|주제바꿔|^(?:자비스야?)?(?:안녕|너는|넌|날씨|오늘날씨|몇시|현재시각|지금몇시)/.test(text))return "";
+   return plate;
+ }
+ function chatRoute(t,key,intent,rule,choiceOnly,forced){
+   if(!aiChat||rule||Number.isInteger(forced)||choiceOnly)return false;
+   const rest=(key?t.replace(key,""):t).replace(/^(?:자비스야?|JARVIS)?(?:차량번호|차번호|번호|끝자리|뒤네자리|뒷자리|끝|뒤|차량|차)?(?:번차량|번차|차량|차|번)?(?:은|는|가|의)?/,"").replace(/[?!.~,，·:]/g,"");
+   if(!rest||/^(조회|찾아줘|확인해줘|보여줘|알려줘|검색)$/.test(rest))return false;
+   if(intent!==null&&(followUp(rest)||/^(?:도장비|도장료|도장공임|도장부위|수리내역|입고일자|출고일자|금일출고예정|출고예정일|입금일|청구액|청구금액|작업내역|작업내용|수리내용|어디야|몇층이야)(?:은|는|얼마야|언제야|알려줘|보여줘|요)?$/.test(rest)))return false;
+   return true;
+ }
+ for(const event of ["beforeinput","input","compositionstart"])input.addEventListener(event,stopChat);
+ by("mic").addEventListener("click",stopChat,true);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)forgetChat()});
+
  let answerVoice=null;
  const conversation=createKgmConversation({
    endScene:dismissScene,button:by("mic"),input,notice:setInfo,offerPack,currentVoice:()=>answerVoice,readButton:by("listenAnswer"),
@@ -2477,16 +2614,20 @@ function createKgmConversation(options){
      }else if(mode!=="thinking")showPrompt();
      by("listenAnswer").setAttribute("aria-pressed",String(mode==="speaking"));
    },
-   ask(raw){input.value=raw;query();return pronounced(narration())}
+   cancelAsk:stopChat,
+   async ask(raw){input.value=raw;const waiting=query();if(waiting&&!await waiting)return "";return pronounced(narration())}
  });
  by("mic").addEventListener("click",()=>setInfo(""),true);
  function showPrompt(){
+   if(sky.dataset.chat){say("hint",sky.dataset.chat==="answered"?"이어서 질문하거나 “그만”으로 대화를 마칠 수 있어요.":chatHint);return}
+   if(aiChat&&sky.dataset.scene==="idle"&&!lastQuery){say("hint",chatHint);return}
    if(sky.dataset.scene==="idle"&&!lastQuery&&db.sample){say("hint","“1244 얼마 들어왔어?”　 · 　“몇 판이야?”");return}
    if(lastQuery&&lastQuery.length<=96&&by("notice").hidden)say("hint","“"+lastQuery+"”");
    else if(db.sample)say("hint","예시 질문　“1244 얼마 들어왔어?”　→　“몇 판이야?”");
    else say("hint",hosted?"UN · 전체 차량번호나 뒤 네 자리로 조회":"AOS "+db.rows.length.toLocaleString()+"건　·　청구서 "+db.bills.length+"건");
  }
  function narration(){
+   if(sky.dataset.chat)return sky.dataset.chat==="answered"?plainText(by("jv-sentence")):"";
    const warning=plainText(by("loadWarning"));
    if(!by("loadWarning").hidden&&warning)return warning;
    if(choices.length)return "같은 끝번호 차량이 "+choices.length+"대입니다. 전체 차량번호를 말씀해 주세요.";
@@ -2521,11 +2662,11 @@ function createKgmConversation(options){
      .replace(/\bAOS\b/g,"에이오에스").replace(/\bBOLT\b/g,"볼트").replace(/\bUN\b/g,"유엔");
  }
  by("listenAnswer").onclick=()=>conversation.active()?conversation.stop():conversation.read(pronounced(narration()));
- function submitQuestion(){
+ async function submitQuestion(){
    const raw=input.value.trim();
    if(busy||!raw)return;
    if(stopWords.test(tidy(raw))){dismissScene();return}
-   query();
+   const waiting=query();if(waiting&&!await waiting)return;
    if(!answerVoice?.enabled()||conversation.active()||!by("loadWarning").hidden||!by("notice").hidden)return;
    if(/^(?:원본|조회|상세|근거)?(?:자료|내역)/.test(tidy(raw)))return;
    conversation.read(pronounced(narration()));
@@ -2629,6 +2770,7 @@ function cinemaPartArt(name){
    },60000);
  }
  function dismissScene(){
+   forgetChat();
    if(busy)return;
    conversation.stop();clearTimeout(feedback);clearTimeout(calmTimer);window.jarvisState?.("idle");
    ruleId=lastQuery=input.value="";lastAccess=0;pick=[null,null];
@@ -2662,7 +2804,7 @@ function cinemaPartArt(name){
      by("idleTitle").textContent="대표님, 무엇을 도와드릴까요?";
      say("jv-sentence","");say("annotation","");say("hint",db.sample?"“1244 얼마 들어왔어?”　 · 　“몇 판이야?”":"차량번호를 말씀하신 뒤 이어서 질문해 주세요.");
      sources.hidden=true;
-     window.cinemaScene(false);return;
+     if(aiChat)say("hint",chatHint);window.cinemaScene(false);return;
    }
    const labeled=atUN&&/^[1-5]층/.test(title);
    const isPanel=tag==="외판 도장"&&items.length;
@@ -2769,7 +2911,7 @@ function cinemaPartArt(name){
    if(!conversation.active())input.placeholder=innerWidth<550?"음성 또는 문자로 질문":"차량번호나 궁금한 내용을 물어보세요";
  }
  function render(){
-   renderRecords();
+   restoreChat();renderRecords();
    describeResult();
  }
 
@@ -2920,6 +3062,7 @@ function cinemaPartArt(name){
    }));
  }
  function selectPlate(p,next){
+   if(aiChat&&chatScope!==p){forgetChat();chatScope=p}
    lastAccess=p?Date.now():0;
    if(plate!==p)pick=[null,null];
    plate=p;tab=next;choices=[];by("candidates").hidden=true;by("candidates").replaceChildren();setInfo();blink();render();
@@ -2965,15 +3108,16 @@ function cinemaPartArt(name){
    return !rest.replace(/보험사|보험|대물|자차|청구서|청구|입금|지급|미수|들어왔|들어온|도장비|도장|도색|정비|작업|수리|공임|얼마|부위|어디|내역|내용|판금|뭐|무슨|했|금액|돈|금|알려|보여|궁금|확인|해|줘|었|는|어|이|가|지|고|도|와|한|을|를|야|요|니|나|건|까|봐|할|[?.!~,]/g,"");
  }
  function query(forced){
+   stopChat();
    if(busy)return;
    const original=input.value.trim(),normalized=normalizeKgmVoiceQuestion(original);
-   if(lastAccess&&Date.now()-lastAccess>300000){lastAccess=0;lastQuery="";selectPlate("",0)}
+   if(lastAccess&&Date.now()-lastAccess>300000){forgetChat();lastAccess=0;lastQuery="";selectPlate("",0)}
    if(stopWords.test(tidy(original))){dismissScene();return}
    if(chooseBySpeech(original))return;
    const raw=tidy(normalized);
    if(!raw){setInfo("차량번호나 질문을 말씀해 주세요.");return}
-   if(!reply.match(original)&&/(?:말고|빼고|제외|아닌|아니고|맞아\??$|취소|하지마|보지마|찾지마|지워|삭제|보내|전송|처리해|인쇄|등록해|저장해)/.test(tidy(original))){
-     selectPlate("",0);setInfo("차량 한 대의 조회 질문을 말씀해 주세요.");return;
+   if(!reply.match(original)&&/(?:취소해|하지마|보지마|찾지마|지워|삭제해|보내줘|전송해|처리해|인쇄해|등록해|저장해)(?:줘|주세요|요|라)?[?!.,~]*$/.test(tidy(original))){
+     selectPlate("",0);setInfo("작업을 실행하지 않았습니다. 차량 조회나 설명을 요청해 주세요.");return;
    }
    lastQuery=original;
    if(sources.open){sources.open=false;sky.scrollIntoView({block:"start",behavior:"instant"})}
@@ -2985,15 +3129,22 @@ function cinemaPartArt(name){
    const intent=choiceOnly?tab:Number.isInteger(forced)?forced:rule?replySection[rule.kind]:instruction(raw);
    const full=t.match(/(?:서울|인천|대전|부산|대구|광주|울산|세종|경기|충북|충남|강원|전북|전남|경북|경남|제주)?\d{2,3}[가-힣]\d{4}/g)||[];
    const seqs=t.match(/\d+/g)||[];
-   const suffix=seqs.length===1&&seqs[0].length===4&&/^(?:(?:자비스|차량|차번호|뒤|끝|번호|차|뒷자리|끝자리|차량번호|뒤네자리|[,，:·])*)\d{4}/.test(t);
+   const suffix=seqs.length===1&&seqs[0].length===4&&!/\d{4}(?:년|원|만원|천원|키로|KM)/.test(t)&&(aiChat&&/(?:차량|차번|입고|보험|정비|작업|수리|도장|판금|입금|지급|청구|혹시|그러면|그럼|\d{4}(?:는|은|번|차))/.test(t)||/^(?:(?:자비스|차량|차번호|뒤|끝|번호|차|뒷자리|끝자리|차량번호|뒤네자리|[,，:·])*)\d{4}/.test(t));
    if(!seqs.length&&rule&&intent>=5){selectPlate(plate,intent);input.value="";return}
    if(!seqs.length&&intent!==null&&plate&&(rule||followUp(t)||intent===4&&/^(?:그차|외판|도장|칠|총|은|는|을|이|야|몇|판|했|어|요|니|이지|\?)+$/.test(raw))){refreshPlate(plate,intent);return}
    const next=intent??(hosted?3:0);
    const valid=full.length===1&&seqs.length===2&&full[0].replace(/\D/g,"")===seqs.join("");
+   const key=valid?full[0]:suffix?seqs[0]:"";
+   const free=choiceOnly?chatChoice:chatRoute(t,key,intent,rule,choiceOnly,forced)?original:"";
+   if(free&&!key&&!full.length&&!seqs.some(n=>n.length===4&&seqs.length>1)){
+     if(choices.length){setInfo("먼저 전체 차량번호를 선택하거나 “그만”으로 새 대화를 시작해 주세요.");return}
+     return askClaude(free,followContext(t));
+   }
    if((valid||suffix)&&!readOffice(valid?full[0]:seqs[0],db))return;
    const all=allPlates();
    const matches=valid?all.filter(p=>p===full[0]):suffix?all.filter(p=>p.endsWith(seqs[0])):[];
    if(matches.length===1){
+     if(free)return askClaude(free,matches[0]);
      if(plate===matches[0]&&picker.querySelector("select"))pick=[null,null];
      selectPlate(matches[0],next);input.value="";return;
    }
@@ -3005,9 +3156,11 @@ function cinemaPartArt(name){
      }
      setInfo(valid||suffix?"일치하는 차량이 없습니다. 전체 번호와 선택한 자료를 확인해 주세요.":"전체 차량번호 또는 뒤 네 자리를 한 대씩 입력해 주세요.");input.focus();return
    }
-   choices=matches;
+   choices=matches;chatChoice=free||"";
    const cand=by("candidates");cand.hidden=false;
-   for(const p of matches)cand.append(button(fmt(p),()=>refreshPlate(p,next)));
+   for(const p of matches)cand.append(button(fmt(p),()=>{
+     if(chatChoice){input.value=p;submitQuestion()}else refreshPlate(p,next);
+   }));
    render();
  }
  by("search").onclick=submitQuestion;
@@ -3022,6 +3175,7 @@ function cinemaPartArt(name){
  }
  by("openFiles").onclick=()=>shelf(by("fileShelf").hidden);
  function reset(sample){
+   forgetChat();
    ruleId="";lastQuery="";conversation.stop();
    sample=sample&&!hosted;
    seq++;db=sample?examples():empty();pick=[null,null];input.value="";
@@ -3034,6 +3188,7 @@ function cinemaPartArt(name){
  by("pdfOpen").onclick=()=>by("pdf").click();
  by("xlsxOpen").onclick=()=>by("xlsx").click();
  function lock(yes){
+   if(yes)forgetChat();
    busy=yes;for(const el of document.querySelectorAll("#jv-sky button,#jv-sky input,#jv-sky select"))el.disabled=yes;
    if(yes){clearTimeout(feedback);window.jarvisState?.("thinking")}else blink("idle");
  }
@@ -3085,10 +3240,12 @@ function cinemaPartArt(name){
  if(hosted){
    by("xlsxOpen").hidden=true;by("useSample").hidden=true;
    $("#fileShelf p").textContent="직접 선택한 BOLT 청구서는 이 창에서만 읽습니다. 창을 닫으면 비워집니다.";
-   window.mountKgmCEO=fn=>{
+   window.mountKgmCEO=(fn,chat)=>{
      if(office||window.parent===window||typeof fn!=="function")return false;
+     aiChat=typeof chat==="function"?chat:null;
      office=fn;by("jv-sky").hidden=false;
-     window.stopKgmCinema=()=>{conversation.stop();answerVoice=null;office=null;sky.hidden=true};
+     if(aiChat){say("hint",chatHint);input.maxLength=300;input.setAttribute("aria-label","차량 조회 또는 자유 질문")}
+     window.stopKgmCinema=()=>{forgetChat();aiChat=null;conversation.stop();answerVoice=null;office=null;sky.hidden=true};
      window.setKgmVoice=voice=>{conversation.stop();answerVoice=voice;by("listenAnswer").title=voice?"내 목소리로 답변 듣기":"기기의 한국어 음성으로 답변 듣기"};
      $(".jv-visual").onclick=()=>by("mic").click();
      if(matchMedia("(pointer:fine)").matches)input.focus({preventScroll:true});
