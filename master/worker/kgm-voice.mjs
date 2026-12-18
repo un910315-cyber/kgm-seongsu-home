@@ -253,6 +253,7 @@ async function synthesize(uid,key,id,text,signal) {
 export async function handleVoice(request,env) {
   const url=new URL(request.url);
   if(url.pathname==="/v1/voice/transcribe")return handleScribe(request,env);
+  if(url.pathname==="/v1/voice/agent")return handleAgent(request,env);
   if (url.protocol!=="https:" || request.headers.get("origin")!==ORIGIN)
     return json({error:"forbidden"},403,headers);
   const status=url.pathname==="/v1/voice/status",health=url.pathname==="/v1/voice/health";
@@ -530,5 +531,73 @@ export async function handleScribe(request,env){
     if(e instanceof Rejected)return json({error:e.message},e.status);
     if(e?.name==="TimeoutError"||e?.name==="AbortError"||request.signal.aborted)return json({error:"timeout"},504);
     return json({error:"service"},503);
+  }
+}
+
+// Concatenated after handler.mjs. Issues a one-time ElevenLabs conversation
+// token for the private "KGM 자비스 대화" agent, only to verified accounts.
+// The API key never leaves the server. Nothing about the conversation is stored here.
+const AGENT_NAME = "KGM 자비스 대화";
+const agentUsage = new Map();
+let agentPick;
+async function agentJSON(key, path) {
+  const r = await fetch(ELEVEN + path, {
+    headers: {"xi-api-key": key, Accept: "application/json"}, redirect: "error",
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!r.ok) {
+    await r.body?.cancel().catch(() => {});
+    if (r.status === 402) deny(429, "credits");
+    if (r.status === 429) deny(429, "rate");
+    if (r.status === 401) deny(503, "key");
+    if (r.status === 403) deny(503, "permission");
+    if (r.status === 404) deny(503, "missing");
+    console.warn("KGM agent", r.status);
+    deny(503, "service");
+  }
+  return readJSON(r, 262144);
+}
+async function resolveAgent(key, pin) {
+  if (pin) return pin;
+  const fingerprint = await digest(key);
+  if (agentPick?.fingerprint === fingerprint && agentPick.until > Date.now()) return agentPick.id;
+  const data = await agentJSON(key, "/v1/convai/agents?page_size=100&search=" + encodeURIComponent(AGENT_NAME));
+  const list = Array.isArray(data?.agents) ? data.agents : [];
+  const matches = list.filter(a => typeof a?.name === "string" && a.name.normalize("NFC") === AGENT_NAME);
+  if (matches.length !== 1) deny(503, matches.length ? "ambiguous" : "missing");
+  const id = matches[0].agent_id;
+  if (typeof id !== "string" || !/^[\w-]{1,80}$/.test(id)) deny(503, "config");
+  agentPick = {fingerprint, id, until: Date.now() + 600000};
+  return id;
+}
+export async function handleAgent(request, env) {
+  const url = new URL(request.url);
+  if (url.protocol !== "https:" || request.headers.get("origin") !== ORIGIN)
+    return json({error: "forbidden"}, 403, headers);
+  if (url.pathname !== "/v1/voice/agent" || url.search) return json({error: "route"}, 404);
+  if (request.method === "OPTIONS") return new Response(null, {status: 204, headers: {
+    ...cors, "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization", "Access-Control-Max-Age": "600"
+  }});
+  if (request.method !== "POST") return json({error: "method"}, 405);
+  try {
+    const uid = await authenticated(request, env);
+    const key = setting(env, "KGM_ELEVENLABS_API_KEY") || setting(env, "ELEVENLABS_API_KEY");
+    const pin = setting(env, "KGM_AGENT_ID");
+    if (!key) deny(503, "no_key");
+    if (!/^[\x21-\x7e]{1,512}$/.test(key) || /^sk-ant-/i.test(key) || (pin && !/^[\w-]{1,80}$/.test(pin))) deny(503, "config");
+    // A conversation is minutes long; 12 starts an hour is plenty for one person.
+    const recent = (agentUsage.get(uid) || []).filter(t => t > Date.now() - 3600000);
+    if (recent.length >= 12) deny(429, "rate");
+    const id = await resolveAgent(key, pin);
+    agentUsage.set(uid, [...recent, Date.now()]);
+    const q = "?agent_id=" + encodeURIComponent(id);
+    const t = await agentJSON(key, "/v1/convai/conversation/token" + q).catch(() => null);
+    if (typeof t?.token === "string" && t.token.length < 8192) return json({token: t.token});
+    const s = await agentJSON(key, "/v1/convai/conversation/get-signed-url" + q);
+    if (typeof s?.signed_url !== "string" || !s.signed_url.startsWith("wss://")) deny(503, "service");
+    return json({signedUrl: s.signed_url});
+  } catch (e) {
+    return e instanceof Rejected ? json({error: e.message}, e.status) : json({error: "service"}, 503);
   }
 }
