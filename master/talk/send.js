@@ -2,7 +2,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getDatabase, ref, push, get, query, orderByChild, limitToLast, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { voiceBlob, MAX_TEXT, VOICE } from "./msg.js?v=t7";
+import { voiceBlob, MAX_TEXT, VOICE } from "./msg.js?v=t8";
 
 const app = initializeApp({
   apiKey: "AIzaSyDkXYh2P-EJPf2A_jwq2Kk2gDs0ZFdMP2M", authDomain: "unmotors.firebaseapp.com",
@@ -46,7 +46,7 @@ $("sendBtn").onclick = async () => {
 async function notify() {
   try {
     const snap = await get(ref(db, "ceoPushTokens"));
-    const tokens = Object.values(snap.val() || {}).filter(x => x && typeof x.token === "string").sort((a, b) => b.at - a.at).slice(0, 5).map(x => x.token);
+    const tokens = Object.values(snap.val() || {}).filter(x => x && typeof x.token === "string" && x.token.length >= 20).sort((a, b) => b.at - a.at).slice(0, 5).map(x => x.token);
     if (!tokens.length) return "보냈습니다. 대표님 핸드폰에 알림이 아직 켜져 있지 않아, 자비스 앱을 여시면 들으십니다.";
     const r = await fetch(VOICE.replace(/\/v1\/voice$/, "/v1/voice/notify"), { method: "POST", mode: "cors", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
       headers: { Authorization: "Bearer " + await auth.currentUser.getIdToken(), "Content-Type": "application/json" }, body: JSON.stringify({ tokens }) });
