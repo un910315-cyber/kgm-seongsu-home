@@ -546,13 +546,15 @@ async function agentJSON(key, path) {
     signal: AbortSignal.timeout(8000)
   });
   if (!r.ok) {
-    await r.body?.cancel().catch(() => {});
+    let code = "";
+    try { const b = await readJSON(r, 16384); code = String(b?.detail?.status || b?.detail?.code || "").replace(/[^\w-]/g, "").slice(0, 40); } catch {}
+    // Status and provider code only. Never log keys, tokens or bodies.
+    console.warn("KGM agent", path.split("?")[0], r.status, code);
     if (r.status === 402) deny(429, "credits");
     if (r.status === 429) deny(429, "rate");
     if (r.status === 401) deny(503, "key");
     if (r.status === 403) deny(503, "permission");
     if (r.status === 404) deny(503, "missing");
-    console.warn("KGM agent", r.status);
     deny(503, "service");
   }
   return readJSON(r, 262144);
@@ -582,7 +584,7 @@ export async function handleAgent(request, env) {
   if (request.method !== "POST") return json({error: "method"}, 405);
   try {
     const uid = await authenticated(request, env);
-    const key = setting(env, "KGM_ELEVENLABS_API_KEY") || setting(env, "ELEVENLABS_API_KEY");
+    const key = setting(env, "KGM_AGENT_API_KEY") || setting(env, "KGM_ELEVENLABS_API_KEY") || setting(env, "ELEVENLABS_API_KEY");
     const pin = setting(env, "KGM_AGENT_ID");
     if (!key) deny(503, "no_key");
     if (!/^[\x21-\x7e]{1,512}$/.test(key) || /^sk-ant-/i.test(key) || (pin && !/^[\w-]{1,80}$/.test(pin))) deny(503, "config");
