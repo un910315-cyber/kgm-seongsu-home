@@ -76,6 +76,12 @@ export async function setupPush({ app, db, auth, button }) {
   if (!(await can(query(ref(db, "ceoMessages"), orderByChild("at"), last(1))))) return; // 권한 없는 계정
   async function register() {
     const reg = await navigator.serviceWorker.register("fcm-sw.js", { scope: "./fcm/" });
+    // 처음 등록하면 서비스워커가 켜질 때까지 기다려야 알림 주소를 받을 수 있다.
+    const sw = reg.installing || reg.waiting;
+    if (!reg.active && sw) await new Promise((ok, no) => {
+      const t = setTimeout(() => no(Error("sw-timeout")), 15000);
+      sw.addEventListener("statechange", () => { if (sw.state === "activated") { clearTimeout(t); ok(); } if (sw.state === "redundant") { clearTimeout(t); no(Error("sw-redundant")); } });
+    });
     const { getMessaging, getToken } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js");
     const token = await getToken(getMessaging(app), { vapidKey: VAPID, serviceWorkerRegistration: reg });
     if (!token) return false;
@@ -83,14 +89,16 @@ export async function setupPush({ app, db, auth, button }) {
     await set(ref(db, "ceoPushTokens/" + key), { token, at: Date.now() });
     return true;
   }
-  if (Notification.permission === "granted") { register().catch(() => {}); return; }
-  if (Notification.permission === "denied") return;
+  const fail = e => { button.hidden = false; button.disabled = false; button.textContent = "알림 켜기 실패 — 다시 누르기 (" + String(e?.code || e?.message || e).slice(0, 40) + ")"; };
+  if (Notification.permission === "granted") { register().then(ok => { if (!ok) fail("no-token"); }, fail); }
+  if (Notification.permission === "denied") { button.hidden = false; button.disabled = true; button.textContent = "알림이 막혀 있어요 — 크롬 설정에서 이 사이트 알림 허용"; return; }
+  if (Notification.permission === "granted") { button.onclick = () => { button.disabled = true; register().then(ok => { button.textContent = ok ? "알림이 켜졌어요" : "알림 주소를 못 받았어요"; }, fail); }; return; }
   button.hidden = false;
   button.onclick = async () => {
     button.disabled = true;
     try {
       if (await Notification.requestPermission() === "granted" && await register()) { button.textContent = "알림이 켜졌어요"; setTimeout(() => { button.hidden = true; }, 2500); }
       else button.textContent = "알림이 꺼져 있어요";
-    } catch { button.textContent = "알림을 켜지 못했어요"; button.disabled = false; }
+    } catch (e) { fail(e); }
   };
 }
