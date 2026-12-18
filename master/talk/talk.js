@@ -2,11 +2,11 @@
 // 로그인은 /master 와 같은 Firebase 계정. 차량 조회는 이 기기 안에서만 하고,
 // 에이전트에는 조회 결과 몇 줄만 넘긴다. DB 에는 쓰지 않는다.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
-import { vehicleReport, fleetReport, koreaToday } from "./tools.js?v=t2";
+import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday } from "./tools.js?v=t3";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
 const SERVER = "https://trusty-crane-45.un910315-cyber.deno.net/";
@@ -41,6 +41,27 @@ function startData() {
 async function ready(ms = 6000) {
   const t = Date.now();
   while (!store.recordsReady && Date.now() - t < ms) await new Promise(r => setTimeout(r, 200));
+}
+
+// P드라이브 견적서·청구서 요약: 물어본 차 한 대만 그때 읽는다(관리자만 읽기 가능).
+async function docTool(spoken) {
+  await ready();
+  const id = heardPlate(spoken);
+  if (!id) return "차량번호를 알아듣지 못했습니다. 끝 네 자리나 전체 번호를 다시 말해 달라고 하세요.";
+  let plate = id.replace(/^[가-힣]{2}(?=\d)/, "");
+  if (/^\d{4}$/.test(plate)) {
+    let data; try { data = lookupCEO(store, plate); } catch { data = {}; }
+    if (data.candidates?.length > 1) return `끝번호 ${plate} 차량이 ${data.candidates.length}대 있습니다: ${data.candidates.slice(0, 5).join(", ")}. 어느 차인지 물어보세요.`;
+    const full = String(data.records?.[0]?.plate || data.candidates?.[0] || "").replace(/\s/g, "");
+    if (!/\d[가-힣]\d{4}$/.test(full)) return `끝번호 ${plate} 차량을 UN 에서 찾지 못했습니다. 전체 차량번호를 말해 달라고 하세요.`;
+    plate = full.replace(/^[가-힣]{2}(?=\d)/, "");
+  }
+  try {
+    const snap = await Promise.race([get(ref(db, "ceoDocs/" + plate)), new Promise((_, no) => setTimeout(() => no(Error("timeout")), 8000))]);
+    return docReport(plate, snap.val());
+  } catch (e) {
+    return /permission/i.test(String(e)) ? "서류 요약은 관리자 계정에서만 볼 수 있습니다." : "서류 자료를 지금 불러오지 못했습니다. 잠시 뒤 다시 물어봐 달라고 하세요.";
+  }
 }
 
 // ── 화면 ──
@@ -107,7 +128,8 @@ async function start() {
       dynamicVariables: { today: koreaToday() },
       clientTools: {
         lookup_vehicle: async ({ plate }) => { poke(); await ready(); return vehicleReport(store, lookupCEO, plate); },
-        fleet_status: async () => { poke(); await ready(); return fleetReport(store); }
+        fleet_status: async () => { poke(); await ready(); return fleetReport(store); },
+        document_report: async ({ plate }) => { poke(); return docTool(plate); }
       },
       onConnect: () => { poke(); },
       onDisconnect: () => { cleanup(); },

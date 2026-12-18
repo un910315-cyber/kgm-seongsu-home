@@ -75,7 +75,7 @@ export function vehicleReport(store, lookup, spoken, today = koreaToday()) {
     if (r.caseMatched && won(r.deductible)) lines.push(`UN 기재 면책금 ${won(r.deductible)}(수납 여부 미확인).`);
     if (r.caseMatched && won(r.vat)) lines.push(`UN 기재 부가세 ${won(r.vat)}(지급액에 합산 금지).`);
   }
-  lines.push("판수·실제 도장 부위·작업 완료는 이 자료로 확정할 수 없음.");
+  lines.push("견적서·청구서 금액, 도장 부위, 작업내역은 document_report 도구로 확인.");
   return lines.join("\n");
 }
 
@@ -103,4 +103,39 @@ export function fleetReport(store, today = koreaToday()) {
     `현재 공장 안 차량 ${now.size}대. 상태별: ${tally(byState)}. 위치별: ${tally(byZone)}.`,
     dup ? `같은 번호 중복 기록 ${dup}대는 총수에만 포함.` : ""
   ].filter(Boolean).join("\n");
+}
+
+// P드라이브 견적서 · 청구서 요약(ceoDocs/<차량번호>, 사무실 PC 자료 정리기가 올림).
+// 금액은 서류에 적힌 그대로, 여러 장이면 합치지 않고 하나씩 말하게 한다.
+export function docReport(plate, docs, today = koreaToday()) {
+  const list = Object.values(docs || {}).filter(d => d && (d.kind === "claim" || d.kind === "estimate") && Number.isSafeInteger(d.total));
+  if (!list.length) return `${plate}: P드라이브 작업중 폴더에서 견적서·청구서를 찾지 못했습니다(아직 안 만들었거나 파일 이름에 차량번호가 없을 수 있음).`;
+  list.sort((a, b) => String(b.date || b.mtime).localeCompare(String(a.date || a.mtime)));
+  const paint = d => (d.work || []).filter(([n]) => /도장/.test(n)).map(([n]) => n.replace(/\((수성|유성)\)/, "").replace(/\s*보수도장$/, "").trim());
+  const job = d => [...new Set((d.work || []).filter(([n]) => !/도장/.test(n)).map(([n]) => n.replace(/\(추가\)?|\(반대\)?/g, "").trim()))];
+  const one = d => {
+    const isClaim = d.kind === "claim";
+    const head = isClaim
+      ? `수리비 청구서(${d.date || "날짜 미상"} 발행${d.no ? ", " + d.no : ""}) ${[d.insurer, d.coverage].filter(Boolean).join(" ")}`.trim()
+      : `견적서(${d.date || "날짜 미상"}${d.no ? ", 일련번호 " + d.no : ""}${d.type ? ", " + d.type : ""})`;
+    const money = [`부품 ${won(d.parts)}`, `공임 ${won(d.labor)}`, d.outsource ? `외주 ${won(d.outsource)}` : "",
+      `합계 ${won(d.subtotal)}`, `부가세 ${won(d.vat)}`, `${isClaim ? "청구 총액" : "견적 총액"} ${won(d.total)}`].filter(Boolean).join(", ");
+    const p = paint(d), w = job(d);
+    return [head + ".", money + ".",
+      isClaim && (d.inDate || d.doneDate) ? `입고 ${d.inDate || "?"}, 완료 ${d.doneDate || "?"}.` : "",
+      p.length ? `도장 ${p.length}곳: ${p.join(", ")}.` : "도장 항목 없음.",
+      w.length ? `주요 작업: ${w.slice(0, 12).join(", ")}${w.length > 12 ? ` 외 ${w.length - 12}건` : ""}.` : "",
+      d.partList?.length ? `부품 ${d.partList.length}종(예: ${d.partList.slice(0, 5).map(x => x[0]).join(", ")}).` : ""
+    ].filter(Boolean).join(" ");
+  };
+  const claims = list.filter(d => d.kind === "claim"), ests = list.filter(d => d.kind === "estimate");
+  const out = [`${plate} P드라이브 서류. 오늘(한국) ${today}. 서류에 적힌 금액이며 보험사 지급액이 아님.`];
+  if (claims.length > 1) out.push(`청구서가 ${claims.length}장 있습니다(사고별·부위별로 나뉜 것일 수 있음). 금액을 합치지 말고 하나씩 말하세요.`);
+  claims.slice(0, 3).forEach(d => out.push(one(d)));
+  if (ests.length) {
+    out.push((claims.length ? "참고 견적서: " : "") + one(ests[0]));
+    if (ests.length > 1) out.push(`이전 견적서 ${ests.length - 1}장 더 있음(${ests.slice(1, 3).map(d => d.date + " 총액 " + won(d.total)).join(", ")}).`);
+  }
+  if (!claims.length) out.push("청구서는 아직 없음(수리 진행 중이거나 청구 전).");
+  return out.join("\n").slice(0, 1800);
 }

@@ -49,6 +49,7 @@ assert(!check('allowedEmails',null,'staff@test',null,true));assert(check('allowe
 assert(!check('leaveAccess',null,'rep@test',null,true));assert(check('leaveAccess',null,'admin@test',null,true));
 // 작업 진행 체크: 관리자만 읽고 쓴다.
 assert(!check('carProgress',null,'staff@test',null,true),'staff cannot read progress');assert(!check('carProgress',null,'rep@test',null,true));assert(check('carProgress',null,'admin@test',null,true));
+assert(!check('ceoDocs',null,'staff@test',null,true),'staff cannot read ceo docs');assert(check('ceoDocs',null,'admin@test',null,true));
 const prog=structuredClone(base);prog.carProgress={car:{esti:{done:true,at:'2026-12-03T00:00:00Z',by:'admin@test'}}};
 assert(!check('carProgress','car','staff@test',prog),'staff cannot write progress');assert(check('carProgress','car','admin@test',prog));
 // 게시판: 본인 이름으로만 쓰고, 남의 글은 지우지 못한다 (관리자는 가능)
