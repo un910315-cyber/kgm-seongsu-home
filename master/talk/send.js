@@ -1,8 +1,8 @@
 // 자비스 메시지 보내기(사장님 전용). 보낼 수 있는 계정은 Firebase 규칙(ceoMsgAccess = sender)이 정한다.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, push, query, orderByChild, limitToLast, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, push, get, query, orderByChild, limitToLast, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { voiceBlob, MAX_TEXT } from "./msg.js?v=t4";
+import { voiceBlob, MAX_TEXT, VOICE } from "./msg.js?v=t5";
 
 const app = initializeApp({
   apiKey: "AIzaSyDkXYh2P-EJPf2A_jwq2Kk2gDs0ZFdMP2M", authDomain: "unmotors.firebaseapp.com",
@@ -36,10 +36,25 @@ $("sendBtn").onclick = async () => {
   $("sendBtn").disabled = true;
   try {
     await push(ref(db, "ceoMessages"), { text, at: Date.now(), from: auth.currentUser.email });
-    $("text").value = ""; $("text").oninput(); say("보냈습니다. 대표님 자비스 앱이 열려 있으면 바로 읽어 드립니다.");
+    $("text").value = ""; $("text").oninput(); say("보냈습니다. 알림 보내는 중…");
+    say(await notify());
   } catch (e) { say(/permission/i.test(String(e)) ? "이 계정은 보낼 수 없습니다." : "보내지 못했습니다. 다시 눌러 주세요.", true); }
   finally { $("sendBtn").disabled = false; }
 };
+
+// 대표님 핸드폰에 알림(고정 문구, 내용은 안 보냄). 알림을 켠 기기가 없으면 앱을 열 때 듣게 된다.
+async function notify() {
+  try {
+    const snap = await get(ref(db, "ceoPushTokens"));
+    const tokens = Object.values(snap.val() || {}).filter(x => x && typeof x.token === "string").sort((a, b) => b.at - a.at).slice(0, 5).map(x => x.token);
+    if (!tokens.length) return "보냈습니다. 대표님 핸드폰에 알림이 아직 켜져 있지 않아, 자비스 앱을 여시면 들으십니다.";
+    const r = await fetch(VOICE.replace(/\/v1\/voice$/, "/v1/voice/notify"), { method: "POST", mode: "cors", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
+      headers: { Authorization: "Bearer " + await auth.currentUser.getIdToken(), "Content-Type": "application/json" }, body: JSON.stringify({ tokens }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.sent > 0) return "보냈습니다. 대표님 핸드폰에 알림도 보냈습니다.";
+    return "보냈습니다. 다만 알림은 못 보냈습니다(" + (d.error || (d.gone?.length ? "핸드폰 알림 주소가 바뀜" : r.status)) + "). 자비스 앱을 여시면 들으십니다.";
+  } catch { return "보냈습니다. 알림은 못 보냈습니다. 자비스 앱을 여시면 들으십니다."; }
+}
 
 function when(ms) {
   const d = new Date(ms), p = n => String(n).padStart(2, "0");

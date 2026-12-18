@@ -64,6 +64,9 @@ rules.ceoMessages={".read":"auth != null && ("+msgRole+" == 'sender' || "+msgRol
  "$id":{".write":"auth != null && "+msgRole+" == 'sender'",
   ".validate":"newData.hasChildren(['text','at','from']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500 && newData.child('at').isNumber() && (newData.child('from').val() == data.child('from').val() || newData.child('from').val() == auth.token.email)",
   "heardAt":{".write":"auth != null && "+msgRole+" == 'reader'",".validate":"newData.isNumber()"}}};
+// 2026-12-18 자비스 메시지 알림: 듣는 분(reader) 핸드폰이 자기 알림 주소를 넣고, 보내는 분(sender)만 읽어서 음성 서버에 넘긴다.
+rules.ceoPushTokens={".read":"auth != null && "+msgRole+" == 'sender'",
+ "$id":{".write":"auth != null && "+msgRole+" == 'reader'",".validate":"newData.hasChildren(['token','at']) && newData.child('token').isString() && newData.child('token').val().length <= 400 && newData.child('at').isNumber()"}};
 // 게시판: 누구나 글을 쓰되 작성자 이메일은 본인 것만, 수정·삭제는 본인 글만 (관리자는 전부).
 const mine="auth.token.email.toLowerCase()";
 rules.board={'.read':approved,'$id':{'.write':approved+" && ("+admin+" || ((!data.exists() || data.child('authorEmail').val().toLowerCase() == "+mine+") && (!newData.exists() || newData.child('authorEmail').val().toLowerCase() == "+mine+")))"}};

@@ -56,6 +56,9 @@ const msg=structuredClone(base);msg.ceoMessages={m1:{text:"안녕하세요",at:1
 assert(check("ceoMessages","m1","boss@test",msg));assert(!check("ceoMessages","m1","ceo@test",msg),"ceo cannot write messages");assert(!check("ceoMessages","m1","admin@test",msg),"admin cannot send");
 const fake=structuredClone(base);fake.ceoMessages={m1:{text:"x",at:1,from:"ceo@test"}};assert(!check("ceoMessages","m1","boss@test",fake),"from must be sender");
 const long=structuredClone(base);long.ceoMessages={m1:{text:"가".repeat(501),at:1,from:"boss@test"}};assert(!check("ceoMessages","m1","boss@test",long));
+const pt=structuredClone(base);pt.ceoPushTokens={p1:{token:"abc",at:1}};
+assert(check("ceoPushTokens","p1","ceo@test",pt),"reader saves own push token");assert(!check("ceoPushTokens","p1","boss@test",pt));assert(!check("ceoPushTokens","p1","admin@test",pt));
+assert(check("ceoPushTokens",null,"boss@test",null,true));assert(!check("ceoPushTokens",null,"ceo@test",null,true));assert(!check("ceoPushTokens",null,"admin@test",null,true));
 assert(!check("ceoMsgAccess",null,"admin@test",null,true));assert(!check("ceoMsgAccess",null,"admin@test"));delete base.ceoMsgAccess;}
 const prog=structuredClone(base);prog.carProgress={car:{esti:{done:true,at:'2026-12-03T00:00:00Z',by:'admin@test'}}};
 assert(!check('carProgress','car','staff@test',prog),'staff cannot write progress');assert(check('carProgress','car','admin@test',prog));

@@ -42,3 +42,5 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .msg-text{margin:0 0 12px;font-size:17px;line-height:1.5;white-space:pre-wrap;word-break:keep-all}
 .msg-row{display:flex;gap:10px;align-items:center}
 .msg-row .pill{flex:1}
+.push{display:block;margin:6px auto 0;font-size:15px;color:#9ec8ff;border:1px solid rgba(120,180,255,.35);border-radius:999px;padding:10px 18px}
+.push[hidden]{display:none}

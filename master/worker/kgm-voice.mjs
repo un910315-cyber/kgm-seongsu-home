@@ -254,6 +254,7 @@ export async function handleVoice(request,env) {
   const url=new URL(request.url);
   if(url.pathname==="/v1/voice/transcribe")return handleScribe(request,env);
   if(url.pathname==="/v1/voice/agent")return handleAgent(request,env);
+  if(url.pathname==="/v1/voice/notify")return handleNotify(request,env);
   if (url.protocol!=="https:" || request.headers.get("origin")!==ORIGIN)
     return json({error:"forbidden"},403,headers);
   const status=url.pathname==="/v1/voice/status",health=url.pathname==="/v1/voice/health";
@@ -601,5 +602,90 @@ export async function handleAgent(request, env) {
     return json({signedUrl: s.signed_url});
   } catch (e) {
     return e instanceof Rejected ? json({error: e.message}, e.status) : json({error: "service"}, 503);
+  }
+}
+
+
+// Concatenated after agent.mjs. POST /v1/voice/notify — 자비스 메시지를 보낸 뒤 대표님 핸드폰에 알림을 띄운다.
+// 보내는 사람만(KGM_MSG_SENDER_UID) 부를 수 있다. 알림에는 메시지 내용을 넣지 않는다(고정 문구만).
+// 알림 전용 서비스 계정 키(KGM_FCM_KEY, JSON 통째)는 서버 밖으로 나가지 않는다.
+const FCM_TITLE = "자비스";
+const FCM_BODY = "유현이에게 메세지가 왔습니다";
+const FCM_LINK = "https://kgm-seongsu.co.kr/master/talk/";
+const notifyUsage = new Map();
+let fcmAuth;
+async function fcmToken(raw) {
+  if (fcmAuth && fcmAuth.raw === raw && fcmAuth.until > Date.now()) return fcmAuth.token;
+  let k;
+  try { k = JSON.parse(raw); } catch { deny(503, "config"); }
+  if (k?.type !== "service_account" || typeof k.private_key !== "string" || typeof k.client_email !== "string") deny(503, "config");
+  const pem = k.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(pem), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, {name: "RSASSA-PKCS1-v1_5", hash: "SHA-256"}, false, ["sign"]);
+  const b64 = v => btoa(String.fromCharCode(...new Uint8Array(typeof v === "string" ? new TextEncoder().encode(v) : v)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const now = Math.floor(Date.now() / 1000);
+  const body = b64(JSON.stringify({alg: "RS256", typ: "JWT"})) + "." + b64(JSON.stringify({
+    iss: k.client_email, aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3300,
+    scope: "https://www.googleapis.com/auth/firebase.messaging"
+  }));
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(body));
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + body + "." + b64(sig)
+  });
+  if (!r.ok) { await r.body?.cancel().catch(() => {}); console.warn("KGM notify auth", r.status); deny(503, "key"); }
+  const token = (await readJSON(r, 16384))?.access_token;
+  if (typeof token !== "string") deny(503, "key");
+  fcmAuth = {raw, token, until: Date.now() + 3000000};
+  return token;
+}
+async function handleNotify(request, env) {
+  const url = new URL(request.url);
+  const origin = request.headers.get("origin");
+  if (origin && origin !== ORIGIN) return json({error: "origin"}, 403);
+  if (url.search) return json({error: "route"}, 404);
+  if (request.method === "OPTIONS") return new Response(null, {status: 204, headers: {
+    ...cors, "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "600"
+  }});
+  if (request.method !== "POST") return json({error: "method"}, 405);
+  try {
+    const uid = await authenticated(request, env);
+    const sender = setting(env, "KGM_MSG_SENDER_UID"), raw = setting(env, "KGM_FCM_KEY");
+    if (!sender || !raw) deny(503, "config");
+    if (uid !== sender) deny(403, "forbidden");
+    const recent = (notifyUsage.get(uid) || []).filter(t => t > Date.now() - 3600000);
+    if (recent.length >= 30) deny(429, "rate");
+    if (!/^application\/json/i.test(request.headers.get("content-type") || "")) deny(400, "review");
+    let data;
+    try { data = await readJSON(request, 8192); } catch { deny(400, "review"); }
+    const tokens = Array.isArray(data?.tokens) ? data.tokens : [];
+    if (!tokens.length || tokens.length > 5 || !tokens.every(t => typeof t === "string" && /^[\w:.-]{20,400}$/.test(t))) deny(400, "review");
+    notifyUsage.set(uid, [...recent, Date.now()]);
+    const access = await fcmToken(raw);
+    const results = await Promise.all(tokens.map(async token => {
+      const r = await fetch("https://fcm.googleapis.com/v1/projects/" + FIREBASE_PROJECT + "/messages:send", {
+        method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+        headers: {Authorization: "Bearer " + access, "Content-Type": "application/json"},
+        body: JSON.stringify({message: {token, webpush: {
+          headers: {Urgency: "high", TTL: "86400"},
+          notification: {title: FCM_TITLE, body: FCM_BODY, icon: FCM_LINK + "icon-192.png", tag: "jarvis-msg", renotify: true},
+          fcm_options: {link: FCM_LINK}
+        }}})
+      });
+      let status = "";
+      if (!r.ok) {
+        try { const b = await readJSON(r, 16384); status = String(b?.error?.details?.find(d => d.errorCode)?.errorCode || b?.error?.status || ""); } catch {}
+        console.warn("KGM notify send", r.status, status);
+      } else await r.body?.cancel().catch(() => {});
+      return r.ok ? "ok" : /UNREGISTERED|INVALID_ARGUMENT|NOT_FOUND/.test(status) ? "gone" : "fail";
+    }));
+    return json({sent: results.filter(x => x === "ok").length, gone: tokens.filter((_, i) => results[i] === "gone")});
+  } catch (e) {
+    if (e instanceof Rejected) return json({error: e.message}, e.status);
+    console.error("KGM notify", e?.name || "error");
+    return json({error: "service"}, 503);
   }
 }

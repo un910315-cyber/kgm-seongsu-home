@@ -63,3 +63,34 @@ export function listenForMessages({ db, auth, busy, ui }) {
     resume: () => speak(queue[0], true)   // 대화가 끝나면 밀린 메시지를 읽는다
   };
 }
+
+// 듣는 분 핸드폰: 알림 허용 → 이 기기의 알림 주소를 ceoPushTokens 에 넣는다.
+// 보내는 분 계정(ceoPushTokens 를 읽을 수 있음)과 권한 없는 계정에는 버튼을 보이지 않는다.
+export const VAPID = "";   // Firebase 콘솔 「웹 푸시 인증서」 공개 키
+export async function setupPush({ app, db, auth, button }) {
+  button.hidden = true;
+  if (!VAPID || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+  const { get, limitToLast: last } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+  const can = p => get(p).then(() => true, () => false);
+  if (await can(ref(db, "ceoPushTokens"))) return;                                   // 보내는 분
+  if (!(await can(query(ref(db, "ceoMessages"), orderByChild("at"), last(1))))) return; // 권한 없는 계정
+  async function register() {
+    const reg = await navigator.serviceWorker.register("fcm-sw.js", { scope: "./fcm/" });
+    const { getMessaging, getToken } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js");
+    const token = await getToken(getMessaging(app), { vapidKey: VAPID, serviceWorkerRegistration: reg });
+    if (!token) return false;
+    const key = token.replace(/[^\w-]/g, "").slice(-40);
+    await set(ref(db, "ceoPushTokens/" + key), { token, at: Date.now() });
+    return true;
+  }
+  if (Notification.permission === "granted") { register().catch(() => {}); return; }
+  if (Notification.permission === "denied") return;
+  button.hidden = false;
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      if (await Notification.requestPermission() === "granted" && await register()) { button.textContent = "알림이 켜졌어요"; setTimeout(() => { button.hidden = true; }, 2500); }
+      else button.textContent = "알림이 꺼져 있어요";
+    } catch { button.textContent = "알림을 켜지 못했어요"; button.disabled = false; }
+  };
+}
