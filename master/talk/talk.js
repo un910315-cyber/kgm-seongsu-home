@@ -5,6 +5,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { listenForMessages } from "./msg.js?v=t4";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
 import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday } from "./tools.js?v=t3";
 
@@ -80,9 +81,12 @@ $("loginBtn").onclick = () => {
   signInWithPopup(auth, p).catch(() => signInWithRedirect(auth, p).catch(e => { ui.err.textContent = "로그인 실패: " + (e?.code || ""); }));
 };
 $("logoutBtn").onclick = async () => { await stop(); signOut(auth); };
+let inbox = null;
 onAuthStateChanged(auth, user => {
-  if (user) { startData(); show("talk"); setState("idle", "눌러서 말씀하세요"); }
-  else { unsub.forEach(f => f()); unsub = []; store.records = {}; store.aos = {}; store.recordsReady = false; show("login"); }
+  if (user) { startData(); show("talk"); setState("idle", "눌러서 말씀하세요");
+    inbox?.off(); inbox = listenForMessages({ db, auth, busy: () => !!convo || starting,
+      ui: { card: $("msg"), text: $("msgText"), play: $("msgPlay"), close: $("msgDone"), note: t => setState("idle", t) } }); }
+  else { inbox?.off(); inbox = null; unsub.forEach(f => f()); unsub = []; store.records = {}; store.aos = {}; store.recordsReady = false; show("login"); }
 });
 
 // ── 대화 ──
@@ -169,6 +173,7 @@ function cleanup(message) {
   ui.mute.setAttribute("aria-pressed", "false");
   ui.orb.setAttribute("aria-label", "대화 시작");
   setState("idle", message || "눌러서 말씀하세요");
+  setTimeout(() => inbox?.resume(), 800);   // 대화 중에 온 메시지는 끝난 뒤 읽는다
 }
 
 async function keepAwake() {

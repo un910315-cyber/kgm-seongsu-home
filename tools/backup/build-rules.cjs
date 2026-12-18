@@ -56,6 +56,14 @@ rules.carProgress={'.read':approved+' && '+admin,'$id':{'.write':approved+' && '
 // 2026-12-18 자비스 서류 요약(P드라이브 견적서·청구서, 이름·주소·연락처·차대번호 없음): 관리자만 읽고, 화면에서는 아무도 못 쓴다.
 // 사무실 PC 자료 정리기(C:\\Users\\un346\\자비스자료\\sync.mjs)가 서비스 계정으로만 쓴다. ceoDocs/<차량번호>/<문서id>
 rules.ceoDocs={'.read':approved+' && '+admin,'.write':false};
+// 2026-12-18 자비스 메시지(사장님 PC → 대표님 핸드폰, 복제 목소리로 재생). 누가 보내고 듣는지는 코드에 적지 않고
+// ceoMsgAccess/<이메일, 점은 쉼표> = "sender" | "reader" 로 서비스 계정만 정한다(화면에서는 못 읽고 못 씀).
+rules.ceoMsgAccess={".read":false,".write":false};
+const msgRole="root.child('ceoMsgAccess').child(auth.token.email.toLowerCase().replace('.', ',')).val()";
+rules.ceoMessages={".read":"auth != null && ("+msgRole+" == 'sender' || "+msgRole+" == 'reader')",
+ "$id":{".write":"auth != null && "+msgRole+" == 'sender'",
+  ".validate":"newData.hasChildren(['text','at','from']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500 && newData.child('at').isNumber() && (newData.child('from').val() == data.child('from').val() || newData.child('from').val() == auth.token.email)",
+  "heardAt":{".write":"auth != null && "+msgRole+" == 'reader'",".validate":"newData.isNumber()"}}};
 // 게시판: 누구나 글을 쓰되 작성자 이메일은 본인 것만, 수정·삭제는 본인 글만 (관리자는 전부).
 const mine="auth.token.email.toLowerCase()";
 rules.board={'.read':approved,'$id':{'.write':approved+" && ("+admin+" || ((!data.exists() || data.child('authorEmail').val().toLowerCase() == "+mine+") && (!newData.exists() || newData.child('authorEmail').val().toLowerCase() == "+mine+")))"}};

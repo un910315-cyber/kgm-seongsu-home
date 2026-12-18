@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>자비스 메시지 보내기</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;min-height:100vh;background:#04080f;color:#e6f1ff;font:16px/1.5 system-ui,-apple-system,"Malgun Gothic",sans-serif;display:flex;justify-content:center}
+  main{width:min(640px,100%);padding:32px 22px}
+  h1{font-size:20px;margin:0 0 4px;letter-spacing:.04em}
+  .sub{margin:0 0 22px;color:#7fa7b8;font-size:14px}
+  textarea{width:100%;box-sizing:border-box;min-height:150px;padding:14px;border-radius:14px;border:1px solid #23415a;background:#0a1420;color:inherit;font:inherit;font-size:17px;resize:vertical}
+  textarea:focus{outline:2px solid #4b9cff;border-color:transparent}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .count{margin-left:auto;color:#7fa7b8;font-size:13px}
+  button{font:inherit;border:0;border-radius:999px;padding:11px 22px;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  .main{background:#17c3e6;color:#03131c;font-weight:700}
+  .soft{background:#132536;color:#cfe3ff}
+  .msg{margin:10px 0 0;min-height:22px;font-size:14px;color:#9ec8ff}
+  .err{color:#ff9b9b}
+  h2{font-size:15px;margin:34px 0 10px;color:#9ec8ff}
+  ul{list-style:none;margin:0;padding:0}
+  li{padding:12px 0;border-top:1px solid #12243a;display:flex;gap:12px;align-items:flex-start}
+  li .t{flex:1;white-space:pre-wrap;word-break:keep-all}
+  li .s{font-size:12px;color:#7fa7b8;white-space:nowrap;text-align:right}
+  li .heard{color:#6fe3a7}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>자비스 메시지</h1>
+  <p class="sub">여기 쓴 글을 대표님 핸드폰 자비스가 「KGM 자비스」 목소리로 읽어 드립니다.</p>
+
+  <section id="login" hidden>
+    <button id="loginBtn" class="main">Google 계정으로 로그인</button>
+  </section>
+  <p id="deny" class="msg err" hidden>이 계정은 메시지를 보낼 수 없습니다.</p>
+
+  <section id="form" hidden>
+    <textarea id="text" maxlength="400" placeholder="예: 대표님, 오늘 출고 예정 차량 세 대 모두 오후 다섯 시 전에 나갑니다."></textarea>
+    <div class="row">
+      <button id="previewBtn" class="soft">미리 듣기</button>
+      <button id="sendBtn" class="main">보내기</button>
+      <span id="count" class="count">0 / 400</span>
+    </div>
+    <p id="status" class="msg" role="status"></p>
+    <h2>보낸 메시지</h2>
+    <ul id="sent"></ul>
+  </section>
+</main>
+<script type="module" src="send.js?v=t4"></script>
+</body>
+</html>

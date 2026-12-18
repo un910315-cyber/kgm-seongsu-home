@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=t2">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="talk.css?v=t2">
+<link rel="stylesheet" href="talk.css?v=t4">
 </head>
 <body>
 <main id="login" class="screen" hidden>
@@ -41,6 +41,12 @@
 
   <p id="state" class="state" aria-live="polite">눌러서 말씀하세요</p>
 
+  <section id="msg" class="msg" hidden aria-live="polite">
+    <p class="msg-from">사장님 메시지</p>
+    <p id="msgText" class="msg-text"></p>
+    <div class="msg-row"><button id="msgPlay" class="pill">▶ 듣기</button><button id="msgDone" class="ghost">확인</button></div>
+  </section>
+
   <section class="captions" aria-live="polite">
     <p id="you" class="you"></p>
     <p id="jv" class="jv"></p>
@@ -57,6 +63,6 @@
 
 <main id="boot" class="screen"><p class="state">연결 중…</p></main>
 <script src="cosmos.js?v=t2"></script>
-<script type="module" src="talk.js?v=t3"></script>
+<script type="module" src="talk.js?v=t4"></script>
 </body>
 </html>

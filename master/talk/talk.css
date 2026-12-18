@@ -35,3 +35,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .round[aria-pressed="true"]{background:#5a1f1f}
 .round[aria-pressed="true"] svg{fill:#ffb4a8}
 .note{color:#5f8597;font-size:13px}
+
+/* 사장님 메시지 카드 */
+.msg{margin:4px 22px 0;padding:14px 16px;border-radius:16px;background:rgba(75,156,255,.10);border:1px solid rgba(120,180,255,.35)}
+.msg-from{margin:0 0 6px;font-size:12px;letter-spacing:.08em;color:#9ec8ff}
+.msg-text{margin:0 0 12px;font-size:17px;line-height:1.5;white-space:pre-wrap;word-break:keep-all}
+.msg-row{display:flex;gap:10px;align-items:center}
+.msg-row .pill{flex:1}

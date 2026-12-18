@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),vm=require('vm');
 const {rules}=require('../tools/backup/build-rules.cjs');
 function at(root,path){return path.reduce((v,k)=>v&&v[k],root);}
-class Snap{constructor(root,path=[]){this.root=root;this.path=path;}val(){return at(this.root,this.path)??null;}exists(){return this.val()!=null;}child(p){return new Snap(this.root,this.path.concat(String(p).split('/')));}parent(){return new Snap(this.root,this.path.slice(0,-1));}}
+class Snap{constructor(root,path=[]){this.root=root;this.path=path;}val(){return at(this.root,this.path)??null;}exists(){return this.val()!=null;}child(p){return new Snap(this.root,this.path.concat(String(p).split('/')));}parent(){return new Snap(this.root,this.path.slice(0,-1));}hasChildren(k){const v=this.val();return !!v&&typeof v==="object"&&k.every(x=>v[x]!=null);}isString(){return typeof this.val()==="string";}isNumber(){return typeof this.val()==="number";}isBoolean(){return typeof this.val()==="boolean";}}
 const base={allowedEmails:{'admin@test':'admin','staff@test':'staff','rep@test':'viewer','manager@test':'viewer'},leaveAccess:{'staff@test':'staff','rep@test':'rep','manager@test':'manager'},leaveEmployees:{staff:{team:'A',position:'일반'},rep:{team:'대표',position:'대표'},manager:{team:'B',position:'부서장'}},leaveRequests:{r:{empId:'staff',type:'연차',date:'2026-09-12',requestedBy:'staff@test',status:'pending_director'}},leaveUsage:{},records:{car:{carNum:'테스트',status:'입고'}}};
 function check(node,path,email,after,readOnly=false){
  const current=structuredClone(base),next=after||structuredClone(base),rule=rules[node];
@@ -50,6 +50,13 @@ assert(!check('leaveAccess',null,'rep@test',null,true));assert(check('leaveAcces
 // 작업 진행 체크: 관리자만 읽고 쓴다.
 assert(!check('carProgress',null,'staff@test',null,true),'staff cannot read progress');assert(!check('carProgress',null,'rep@test',null,true));assert(check('carProgress',null,'admin@test',null,true));
 assert(!check('ceoDocs',null,'staff@test',null,true),'staff cannot read ceo docs');assert(check('ceoDocs',null,'admin@test',null,true));
+{const m=structuredClone(base);m.ceoMsgAccess={"boss@test":"sender","ceo@test":"reader"};Object.assign(base,{ceoMsgAccess:m.ceoMsgAccess});
+assert(check("ceoMessages",null,"boss@test",null,true));assert(check("ceoMessages",null,"ceo@test",null,true));assert(!check("ceoMessages",null,"admin@test",null,true),"other admins cannot read messages");assert(!check("ceoMessages",null,null,null,true));
+const msg=structuredClone(base);msg.ceoMessages={m1:{text:"안녕하세요",at:1,from:"boss@test"}};
+assert(check("ceoMessages","m1","boss@test",msg));assert(!check("ceoMessages","m1","ceo@test",msg),"ceo cannot write messages");assert(!check("ceoMessages","m1","admin@test",msg),"admin cannot send");
+const fake=structuredClone(base);fake.ceoMessages={m1:{text:"x",at:1,from:"ceo@test"}};assert(!check("ceoMessages","m1","boss@test",fake),"from must be sender");
+const long=structuredClone(base);long.ceoMessages={m1:{text:"가".repeat(501),at:1,from:"boss@test"}};assert(!check("ceoMessages","m1","boss@test",long));
+assert(!check("ceoMsgAccess",null,"admin@test",null,true));assert(!check("ceoMsgAccess",null,"admin@test"));delete base.ceoMsgAccess;}
 const prog=structuredClone(base);prog.carProgress={car:{esti:{done:true,at:'2026-12-03T00:00:00Z',by:'admin@test'}}};
 assert(!check('carProgress','car','staff@test',prog),'staff cannot write progress');assert(check('carProgress','car','admin@test',prog));
 // 게시판: 본인 이름으로만 쓰고, 남의 글은 지우지 못한다 (관리자는 가능)
