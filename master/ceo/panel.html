@@ -1079,8 +1079,8 @@ html,body{background:#01060b;min-height:100%;scrollbar-color:#265164 #04101a}
 </script>
 <script>
 let pdfReady;
-window.jarvisPdf=()=>pdfReady??=Promise.all([import('./pdf.js?v=v30-cinema-20261218'),import('./pdf-worker.js?v=v30-cinema-20261218')]).then(([pdf,worker])=>{
-  globalThis.pdfjsWorker=worker;pdf.GlobalWorkerOptions.workerSrc='./pdf-worker.js?v=v30-cinema-20261218';return pdf;
+window.jarvisPdf=()=>pdfReady??=Promise.all([import('./pdf.js?v=v31-cinema-20261218'),import('./pdf-worker.js?v=v31-cinema-20261218')]).then(([pdf,worker])=>{
+  globalThis.pdfjsWorker=worker;pdf.GlobalWorkerOptions.workerSrc='./pdf-worker.js?v=v31-cinema-20261218';return pdf;
 }).catch(err=>{pdfReady=null;throw err});
 </script>
 <script>
@@ -2208,7 +2208,8 @@ function createMobileMic({input,notice,safe,start}){
   document.addEventListener("visibilitychange",()=>{if(document.hidden)hide()});
   function progress(mode,cancel){
     document.getElementById("hint").textContent=mode==="listening"?"전송 전에 취소하면 녹음이 삭제됩니다.":mode==="upload"?"인식이 끝나면 바로 답변합니다.":"한 번에 질문 하나만 듣습니다.";
-    notice(mode==="listening"?"말이 끝나면 자동 전송 · 마이크를 눌러 바로 전송":
+    notice(mode==="listening"?"지금 말씀하세요 · 말이 끝나면 자동 전송":
+      mode==="opening"?"권한이 확인됐어요. 마이크를 연결하고 있어요.":
       mode==="upload"?"ElevenLabs가 질문을 텍스트로 바꾸고 있어요.":"마이크를 준비하고 있어요. 권한을 허용해 주세요.");
     box.dataset.micHelp="recording";
     const el=document.createElement("button");el.id="kgmCancel";el.type="button";
@@ -2281,6 +2282,10 @@ function createKgmConversation(options){
   }
   async function scribe(s,event){
     const help={
+      gesture:"마이크 버튼을 다시 누르고 ‘동의하고 말하기’를 선택해 주세요.",
+      cancelled:"녹음이 중단됐어요. 다시 시도해 주세요.",
+      permission_wait:"마이크 권한 요청에 응답이 없어요. 브라우저의 마이크 설정을 확인해 주세요.",
+      audio_wait:"마이크를 시작하지 못했어요. 통화나 녹음을 종료한 뒤 다시 시도해 주세요.",
       permission:"브라우저에서 마이크 사용을 허용해 주세요.",
       unsupported:"이 브라우저에서는 녹음을 지원하지 않습니다.",
       capture:"마이크가 다른 앱에서 사용 중인지 확인해 주세요.",
@@ -2303,6 +2308,8 @@ function createKgmConversation(options){
       s.screenOnly=!voice?.enabled();
       const job=window.kgmAskScribe({
         event,signal:s.cloud.signal,
+        onReady(){if(current(s))phone.progress("ready",stop)},
+        onOpening(){if(current(s))phone.progress("opening",stop)},
         onListening(){
           if(!current(s))return;
           s.awaitingPermission=false;
@@ -2319,7 +2326,6 @@ function createKgmConversation(options){
         }
       });
       s.finish=job.finish;
-      if(!s.capturing)phone.progress("ready",stop);
       later(s,85000,()=>fail(s,help.timeout));
       const raw=await job.result;
       if(!current(s))return;
@@ -2333,7 +2339,6 @@ function createKgmConversation(options){
       speak(s,answer);
     }catch(error){
       if(!current(s))return;
-      if(error==="cancelled"){stop();return}
       stop();
       phone.offer(typeof error==="string"&&Object.hasOwn(help,error)?help[error]:"음성 인식에 연결하지 못했습니다.");
     }
@@ -2505,14 +2510,19 @@ function createKgmConversation(options){
     if(session?.capturing&&session.finish){session.finish();return}
     if(session)stop();else start(true)
   });
-  window.addEventListener("blur",()=>{if(!session?.awaitingPermission)stop()});
+  // A native permission sheet can move focus while this page stays visible.
+  // Hiding or leaving the page must always release the microphone.
+  const openingMic=()=>session?.cloud&&(session.awaitingPermission||session.capturing)&&!document.hidden;
+  window.addEventListener("blur",()=>{if(!session?.awaitingPermission&&!openingMic())stop()});
   window.addEventListener("pagehide",stop);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"||(e.target!==button&&e.target!==readButton&&e.target?.id!=="kgmCancel")||!["Enter"," "].includes(e.key))stop();
   },true);
-  document.addEventListener("pointerdown",e=>{if(!button.contains(e.target)&&!readButton?.contains(e.target)&&e.target?.id!=="kgmCancel")stop()},true);
-  document.addEventListener("focusin",e=>{if(!session?.asking&&e.target!==button&&e.target!==readButton&&e.target?.id!=="kgmCancel")stop()},true);
+  // Reading or scrolling the displayed answer should never silence it.
+  const reading=e=>session?.playback&&e.target?.closest?.("#jv-sentence, #folio");
+  document.addEventListener("pointerdown",e=>{if(!reading(e)&&!button.contains(e.target)&&!readButton?.contains(e.target)&&e.target?.id!=="kgmCancel")stop()},true);
+  document.addEventListener("focusin",e=>{if(!session?.asking&&!openingMic()&&!reading(e)&&e.target!==button&&e.target!==readButton&&e.target?.id!=="kgmCancel")stop()},true);
   if(window.MutationObserver){
     const dialogs=new window.MutationObserver(()=>{if(session&&!safe())stop()});
     dialogs.observe(document,{subtree:true,attributes:true,attributeFilter:["open"]});
@@ -2813,6 +2823,7 @@ function createKgmConversation(options){
        say("hint",(screenOnly?"듣고 있습니다 · 화면으로 답합니다":"듣고 있습니다")+"　·　종료하려면 “그만”이라고 말씀하세요");
      }else if(mode!=="thinking")showPrompt();
      by("listenAnswer").setAttribute("aria-pressed",String(mode==="speaking"));
+     if(mode==="speaking")say("hint","답변을 읽고 있어요 · 스피커 버튼으로 멈출 수 있어요");
    },
    cancelAsk:stopChat,
    async ask(raw){input.value=raw;const waiting=query();if(waiting&&!await waiting)return "";return pronounced(narration())}
@@ -2857,7 +2868,7 @@ function createKgmConversation(options){
      }
      return (result.join(" ")||"영")+" 원";
    }
-   return text.replace(/(?<![\d,.-])(\d{1,3}(?:,\d{3})+|\d+)원/g,won)
+   return text.replace(/\s+/g," ").trim().replace(/(?<![\d,.-])(\d{1,3}(?:,\d{3})+|\d+)원/g,won)
      .replace(/(?<!\d)([1-9])판/g,(m,k)=>["","한","두","세","네","다섯","여섯","일곱","여덟","아홉"][+k]+" 판")
      .replace(/\bAOS\b/g,"에이오에스").replace(/\bBOLT\b/g,"볼트").replace(/\bUN\b/g,"유엔");
  }

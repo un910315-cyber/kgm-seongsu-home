@@ -168,7 +168,7 @@ export function installCinema({auth,onIdTokenChanged,snapshot,suspendVoice,onDat
     frame.title="자비스 · UN 차량 조회와 보험사 지급 내역";
     frame.allow="microphone 'self'; autoplay 'self'";
     frame.referrerPolicy="no-referrer";
-    const src=new URL("./panel.html?v=v30-cinema-20261218",import.meta.url);
+    const src=new URL("./panel.html?v=v31-cinema-20261218",import.meta.url);
     if(src.origin!==location.origin)return;
     const current=()=>dialog===d&&active===user&&valid();
     const resume=suspendVoice();
@@ -315,7 +315,7 @@ function connectRemote({win,status,current,user,changeAccount,base}){
     service:["음성 연결 오류","음성 서버에 연결할 수 없습니다. 네트워크를 확인해 주세요."]
   };
   const reason=err=>typeof err==="string"&&Object.hasOwn(problems,err)?err:"service";
-  let disposed=false,mode="checking",context=null,pending=null,needsAccount=false;
+  let disposed=false,mode="checking",context=null,pending=null,needsAccount=false,checking=null;
   const live=()=>!disposed&&current();
   const audible=()=>live()&&mode==="ready"&&!document.hidden&&!win.document.hidden;
   function display(next,err){
@@ -331,8 +331,8 @@ function connectRemote({win,status,current,user,changeAccount,base}){
       return;
     }
     const problem=problems[reason(err)];
-    const label=next==="ready"?"내 목소리 켜짐 · 끄기":next==="checking"?"내 목소리 확인 중 · 끄기":
-      next==="muted"?"내 목소리 꺼짐 · 켜기":problem[0]+" · 재시도";
+    const label=next==="ready"?"텍스트 + 내 목소리 켜짐 · 끄기":next==="checking"?"내 목소리 확인 중 · 끄기":
+      next==="muted"?"텍스트만 · 내 목소리 꺼짐 · 켜기":problem[0]+" · 재시도";
     status.textContent=label+"\n"+(next==="failed"?"화면으로만 답변":cost);
     status.title=next==="failed"?problem[1]:details;
     status.setAttribute("aria-label",label+". "+status.title);
@@ -447,10 +447,13 @@ function connectRemote({win,status,current,user,changeAccount,base}){
     if(ctx.state!=="running")throw "playback";
   }
   const voice=Object.freeze({
-    enabled:audible,
+    // A quick first answer may be ready before the initial voice check.
+    // Keep the text visible immediately. Only synthesize after authorization.
+    enabled:()=>audible()||(live()&&mode==="checking"&&!document.hidden&&!win.document.hidden),
     choose(){if(live())status.focus()},
     explain:err=>problems[reason(err)][1],
     async play(text,signal,started){
+      if(mode==="checking")await checking;
       if(!audible()||signal.aborted)throw "cancelled";
       if(typeof text!=="string"||!text.trim()||text.length>400)throw "review";
       try{
@@ -490,12 +493,12 @@ function connectRemote({win,status,current,user,changeAccount,base}){
     }
     cancel();win.setKgmVoice(voice);
     if(mode==="ready"||mode==="checking"){display("muted");closeAudio();return}
-    unlock(event);check();
+    unlock(event);checking=check();
   };
   // Keep this adapter attached even on failure. A null adapter would make
   // the cinema silently fall back to the browser's unrelated system voice.
   win.setKgmVoice(voice);
-  check();
+  checking=check();
   return ()=>{
     disposed=true;cancel();closeAudio();
     for(const name of gestures)win.document.removeEventListener(name,unlock,true);
@@ -669,7 +672,7 @@ function makeKgmChat({snapshot,current,user,base}){
 
 // Called synchronously by the host during one consented tap. This function
 // owns its own audio graph. It never plays the mic or stores or sends audio.
-function captureKgmQuestion({signal,onListening,onLevel}={}){
+function captureKgmQuestion({signal,onOpening,onListening,onLevel}={}){
   const hz=16000,max=15*hz,block=hz/50;
   const bytes=new Uint8Array(max*2),pcm=new DataView(bytes.buffer);
   let resolve,reject;
@@ -805,7 +808,7 @@ function captureKgmQuestion({signal,onListening,onLevel}={}){
     if(!Context||!navigator.mediaDevices?.getUserMedia||window.isSecureContext===false)throw "unsupported";
     if(signal?.aborted)return cancel();
     signal?.addEventListener("abort",cancel,{once:true});
-    startup=setTimeout(()=>end("timeout"),20000);
+    startup=setTimeout(()=>end("permission_wait"),20000);
     // Both calls must start within the original gesture, before any await.
     ctx=new Context();
     if(!Number.isFinite(ctx.sampleRate)||ctx.sampleRate<8000)throw "unsupported";
@@ -822,7 +825,8 @@ function captureKgmQuestion({signal,onListening,onLevel}={}){
     track=stream.getAudioTracks()[0];
     if(!track||track.readyState==="ended")return failed();
     track.addEventListener?.("ended",failed,{once:true});
-    clearTimeout(startup);startup=setTimeout(()=>end("timeout"),5000);
+    onOpening?.();
+    clearTimeout(startup);startup=setTimeout(()=>end("audio_wait"),5000);
     if(ctx.state!=="running")await ctx.resume();
     const loaded=await ready;
     if(done)return;
@@ -831,7 +835,7 @@ function captureKgmQuestion({signal,onListening,onLevel}={}){
     node=processor(loaded);
     node.connect(ctx.destination);source.connect(node);
     clearTimeout(startup);
-    silence=setTimeout(()=>end(size?"no_speech":"timeout"),6000);
+    silence=setTimeout(()=>end(size?"no_speech":"audio_wait"),6000);
     limit=setTimeout(finish,15000);
     onListening?.();
   }
@@ -852,10 +856,12 @@ function makeKgmScribe({user,current,base,win}){
      !(window.AudioContext||window.webkitAudioContext))return null;
   let active=null,disposed=false;
   function stop(){disposed=true;active?.abort()}
-  function begin({event,signal,onListening,onUploading}){
-    if(disposed||active||!current()||!event?.isTrusted||event.currentTarget?.id!=="kgmScribe"||
-       event.currentTarget.ownerDocument!==win.document||signal.aborted||document.hidden||win.document.hidden)
-      throw "cancelled";
+  function begin({event,signal,onReady,onOpening,onListening,onUploading}){
+    if(disposed||!current())throw "unauthorized";
+    if(active)throw "busy";
+    if(!event?.isTrusted||event.currentTarget?.id!=="kgmScribe"||
+       event.currentTarget.ownerDocument!==win.document)throw "gesture";
+    if(signal.aborted||document.hidden||win.document.hidden)throw "cancelled";
     const ctrl=active=new AbortController();
     const end=()=>ctrl.abort();
     const hidden=()=>{if(document.hidden)end()};
@@ -872,7 +878,9 @@ function makeKgmScribe({user,current,base,win}){
       let audio;
       try{
         deadline(45000);
-        job=captureKgmQuestion({signal:ctrl.signal,onListening:()=>{if(live())onListening()}});
+        onReady?.();
+        check();
+        job=captureKgmQuestion({signal:ctrl.signal,onOpening:()=>{if(live())onOpening?.()},onListening:()=>{if(live())onListening()}});
         audio=await job.audio;
         check();
         if(!(audio instanceof Uint8Array)||audio.length<8000||audio.length>480000||audio.length%2)throw "no_speech";

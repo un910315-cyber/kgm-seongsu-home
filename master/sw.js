@@ -1,13 +1,13 @@
 // KGM 자비스 — Service Worker
 // /master/ 경로만 가로챔. /un/ 및 메인 사이트와 캐시 완전 분리.
 
-const CACHE_VERSION = 'v30-cinema-20261218';
+const CACHE_VERSION = 'v31-cinema-20261218';
 const CACHE_NAME = `kgm-master-${CACHE_VERSION}`;
 
 const APP_SHELL = [
   './',
   './index.html',
-  './app.js?v=v30-cinema-20261218',
+  './app.js?v=v31-cinema-20261218',
   './manifest.webmanifest',
   './icons/icon.svg',
 ];
