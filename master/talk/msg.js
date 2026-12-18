@@ -66,7 +66,7 @@ export function listenForMessages({ db, auth, busy, ui }) {
 
 // 듣는 분 핸드폰: 알림 허용 → 이 기기의 알림 주소를 ceoPushTokens 에 넣는다.
 // 보내는 분 계정(ceoPushTokens 를 읽을 수 있음)과 권한 없는 계정에는 버튼을 보이지 않는다.
-export const VAPID = "";   // Firebase 콘솔 「웹 푸시 인증서」 공개 키
+export const VAPID = "BA0uQ00PJZm58IWbAsEUqsoJJ3grSutiWNuyyPudi6Eg3DVN7-AmR84f7s5_0QyN_uuRRtbQbwlJjjSa-APrSjY";   // Firebase 콘솔 「웹 푸시 인증서」 공개 키
 export async function setupPush({ app, db, auth, button }) {
   button.hidden = true;
   if (!VAPID || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
