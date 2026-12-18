@@ -69,15 +69,17 @@ export function listenForMessages({ db, auth, busy, ui }) {
 export const VAPID = "BA0uQ00PJZm58IWbAsEUqsoJJ3grSutiWNuyyPudi6Eg3DVN7-AmR84f7s5_0QyN_uuRRtbQbwlJjjSa-APrSjY";   // Firebase 콘솔 「웹 푸시 인증서」 공개 키
 export async function setupPush({ app, db, auth, button }) {
   button.hidden = true;
-  if (!VAPID || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+  // 듣는 분 기기의 알림 등록 상태만 남긴다(메시지 내용·기기 정보 없음). 듣는 분 계정만 쓸 수 있다.
+  const diag = (step, e) => set(ref(db, "ceoPushTokens/_diag"), { token: "", at: Date.now(), step,
+    perm: typeof Notification === "undefined" ? "none" : Notification.permission,
+    app: matchMedia("(display-mode: standalone)").matches ? "app" : "browser",
+    err: e ? String(e?.code || e?.message || e).slice(0, 80) : "" }).catch(() => {});
+  if (!VAPID || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) { diag("unsupported"); return; }
   const { get, limitToLast: last } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
   const can = p => get(p).then(() => true, () => false);
+  diag("check");
   if (await can(ref(db, "ceoPushTokens"))) return;                                   // 보내는 분
   if (!(await can(query(ref(db, "ceoMessages"), orderByChild("at"), last(1))))) return; // 권한 없는 계정
-  // 듣는 분 기기의 알림 등록 상태만 남긴다(메시지 내용·기기 정보 없음). 보내는 분이 원인을 볼 수 있게.
-  const diag = (step, e) => set(ref(db, "ceoPushTokens/_diag"), { token: "", at: Date.now(), step,
-    perm: Notification.permission, app: matchMedia("(display-mode: standalone)").matches ? "app" : "browser",
-    err: e ? String(e?.code || e?.message || e).slice(0, 80) : "" }).catch(() => {});
   diag("start");
   async function register() {
     const reg = await navigator.serviceWorker.register("fcm-sw.js", { scope: "./fcm/" });

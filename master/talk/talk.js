@@ -5,7 +5,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { listenForMessages, setupPush } from "./msg.js?v=t8";
+import { listenForMessages, setupPush } from "./msg.js?v=t9";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
 import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday } from "./tools.js?v=t3";
 
