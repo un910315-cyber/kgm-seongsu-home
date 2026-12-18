@@ -6,7 +6,7 @@ import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10
 import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
-import { vehicleReport, fleetReport, koreaToday } from "./tools.js?v=t1";
+import { vehicleReport, fleetReport, koreaToday } from "./tools.js?v=t2";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
 const SERVER = "https://trusty-crane-45.un910315-cyber.deno.net/";
@@ -45,7 +45,10 @@ async function ready(ms = 6000) {
 
 // ── 화면 ──
 function show(name) { for (const k of ["boot", "login", "talk"]) ui[k].hidden = k !== name; }
-function setState(state, text) { ui.orb.dataset.state = state; ui.state.textContent = text; }
+function setState(state, text) {
+  ui.orb.dataset.state = state; ui.state.textContent = text;
+  window.jarvisState?.(state === "connecting" ? "thinking" : state);
+}
 function caption(el, text) { el.textContent = text || ""; }
 
 // ── 로그인 ──
@@ -62,7 +65,7 @@ onAuthStateChanged(auth, user => {
 });
 
 // ── 대화 ──
-let convo = null, starting = false, idleTimer = 0, hiddenTimer = 0, wake = null, meter = 0;
+let convo = null, starting = false, idleTimer = 0, hiddenTimer = 0, wake = null;
 const PROBLEM = {
   forbidden: "이 계정은 자비스 대화 권한이 없습니다.", unauthorized: "다시 로그인해 주세요.",
   missing: "음성 에이전트가 아직 준비되지 않았습니다.", credits: "ElevenLabs 크레딧을 확인해 주세요.",
@@ -122,7 +125,7 @@ async function start() {
     ui.end.hidden = false; ui.mute.hidden = false; ui.note.hidden = true;
     ui.orb.setAttribute("aria-label", "말을 끊고 듣기");
     setState("listening", "듣는 중…");
-    keepAwake(); pulse(); poke();
+    keepAwake(); poke();
   } catch (e) {
     probe?.getTracks().forEach(t => t.stop());
     convo = null; cleanup();
@@ -138,25 +141,12 @@ async function stop(message) {
 
 function cleanup(message) {
   convo = null;
-  clearTimeout(idleTimer); clearTimeout(hiddenTimer); cancelAnimationFrame(meter);
-  ui.orb.style.setProperty("--v", 0);
+  clearTimeout(idleTimer); clearTimeout(hiddenTimer);
   try { wake?.release(); } catch {} wake = null;
   ui.end.hidden = true; ui.mute.hidden = true; ui.note.hidden = false;
   ui.mute.setAttribute("aria-pressed", "false");
   ui.orb.setAttribute("aria-label", "대화 시작");
   setState("idle", message || "눌러서 말씀하세요");
-}
-
-function pulse() {
-  cancelAnimationFrame(meter);
-  const tick = () => {
-    if (!convo) return;
-    let v = 0;
-    try { v = ui.orb.dataset.state === "speaking" ? convo.getOutputVolume() : convo.getInputVolume(); } catch {}
-    ui.orb.style.setProperty("--v", Math.min(1, v * 2.2).toFixed(3));
-    meter = requestAnimationFrame(tick);
-  };
-  meter = requestAnimationFrame(tick);
 }
 
 async function keepAwake() {

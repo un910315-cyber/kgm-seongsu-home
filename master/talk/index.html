@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=t1">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icons/icon.svg">
-<link rel="stylesheet" href="talk.css?v=t1">
+<link rel="stylesheet" href="talk.css?v=t2">
 </head>
 <body>
 <main id="login" class="screen" hidden>
@@ -28,9 +28,16 @@
     <button id="logoutBtn" class="ghost" aria-label="로그아웃">로그아웃</button>
   </header>
 
-  <button id="orb" class="orb" aria-label="대화 시작" data-state="idle">
-    <span class="ring r1"></span><span class="ring r2"></span><span class="core"></span>
-  </button>
+  <div id="jv-sky" data-scene="idle">
+    <div class="jv-horizon">
+      <canvas id="cosmos" aria-hidden="true"></canvas>
+      <div class="jv-stage">
+        <div id="orb" class="jv-visual" role="button" tabindex="0" aria-label="대화 시작"></div>
+      </div>
+    </div>
+    <div class="waveband"><canvas class="jv-wave" aria-hidden="true"></canvas></div>
+    <button class="jv-pause" type="button" hidden></button>
+  </div>
 
   <p id="state" class="state" aria-live="polite">눌러서 말씀하세요</p>
 
@@ -49,6 +56,7 @@
 </main>
 
 <main id="boot" class="screen"><p class="state">연결 중…</p></main>
-<script type="module" src="talk.js?v=t1"></script>
+<script src="cosmos.js?v=t2"></script>
+<script type="module" src="talk.js?v=t2"></script>
 </body>
 </html>

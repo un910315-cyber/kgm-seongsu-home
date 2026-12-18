@@ -12,19 +12,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pill.end{background:#26323d;color:#ffd5d0;box-shadow:none;font-size:17px}
 .ghost{color:#7fa7b8;font-size:14px;padding:8px}
 .err{color:#ffb4a8;font-size:14px;min-height:1.4em}
-#talk{justify-content:space-between}
+#talk{justify-content:flex-start;gap:10px;padding-left:0;padding-right:0}
+#talk>:not(#jv-sky){padding-left:22px;padding-right:22px}
 .top{width:100%;display:flex;justify-content:space-between;align-items:center}
-.orb{position:relative;width:min(68vw,300px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin-top:2vh;--v:0}
-.orb .core{width:46%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e9fdff 0%,#5fe0f5 22%,#1497c4 55%,#06304a 100%);box-shadow:0 0 calc(40px + var(--v)*70px) #2fd3f0aa;transform:scale(calc(1 + var(--v)*.28));transition:transform .08s linear,box-shadow .08s linear}
-.orb .ring{position:absolute;inset:0;border-radius:50%;border:1px solid #3fc6e655}
-.orb .r2{inset:12%;border-color:#3fc6e633}
-.orb[data-state="idle"] .core{animation:breathe 3.6s ease-in-out infinite}
-.orb[data-state="connecting"] .r1{border-top-color:#7ee8fa;animation:spin 1s linear infinite}
-.orb[data-state="listening"] .r1{border-color:#7ee8fa99}
-.orb[data-state="speaking"] .core{background:radial-gradient(circle at 40% 35%,#fff7e6 0%,#ffd27a 22%,#e79a2b 58%,#4a2706 100%);box-shadow:0 0 calc(40px + var(--v)*80px) #ffb54d99}
-.orb[data-state="speaking"] .r1{border-color:#ffc56b77}
-@keyframes breathe{50%{transform:scale(1.06)}}
-@keyframes spin{to{transform:rotate(360deg)}}
+#jv-sky{position:relative;width:100vw;flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+.jv-horizon{position:relative;flex:1 1 auto;min-height:44svh}
+#cosmos{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.jv-stage{position:absolute;inset:0}
+.jv-visual{position:absolute;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;outline:none}
+.jv-visual:focus-visible{box-shadow:0 0 0 2px #7ee8fa88}
+.waveband{display:flex;justify-content:center;margin-top:-6px}
+.jv-wave{display:block;width:57%;height:29px;pointer-events:none}
 .state{font-size:22px;font-weight:600;color:#dff7ff;min-height:1.4em}
 .captions{width:100%;max-width:560px;min-height:30vh;display:flex;flex-direction:column;gap:12px;justify-content:flex-start}
 .captions p{font-size:18px;line-height:1.55;word-break:keep-all}
