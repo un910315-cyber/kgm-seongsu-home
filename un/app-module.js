@@ -2298,7 +2298,7 @@
 
     const show = list.filter(r => {
       if (r.status === '출고' || r.status === '미수리 출고' || r.status === '전손처리') return false;  // 전손처리는 현황목록에서 숨김(입출고 목록·현황판엔 그대로)
-      const mq = !dq || (r.carNum||'').toLowerCase().includes(dq) || (r.name||'').toLowerCase().includes(dq) || (r.phone||'').includes(dq) || (r.repair||'').toLowerCase().includes(dq) || (r.rent||'').toLowerCase().includes(dq);
+      const mq = !dq || (r.carNum||'').toLowerCase().includes(dq) || (r.carModel||'').toLowerCase().includes(dq) || (r.name||'').toLowerCase().includes(dq) || (r.phone||'').includes(dq) || (r.repair||'').toLowerCase().includes(dq) || (r.rent||'').toLowerCase().includes(dq);
       const ml = !dLoc || (r.location||'') === dLoc;
       const ms = !dSt || r.status === dSt;
       return mq && ml && ms;
@@ -2643,7 +2643,7 @@
     const fs = document.getElementById('filterStatus')?.value||'';
     const shop = document.getElementById('filterSourceShop')?.value||'';
     let data = getList().filter(r => {
-      const m = !q || (r.carNum||'').toLowerCase().includes(q) || (r.name||'').toLowerCase().includes(q) || (r.phone||'').includes(q) || (r.rent||'').toLowerCase().includes(q) || (r.sourceShop||'').toLowerCase().includes(q);
+      const m = !q || (r.carNum||'').toLowerCase().includes(q) || (r.carModel||'').toLowerCase().includes(q) || (r.name||'').toLowerCase().includes(q) || (r.phone||'').includes(q) || (r.rent||'').toLowerCase().includes(q) || (r.sourceShop||'').toLowerCase().includes(q);
       return m && (!fs || r.status===fs) && (!shop || (r.sourceShop||'').trim()===shop);
     }).sort(sortByInDateNewestRegistered);
     _setExcelRows('list', data, q, 'listExcelBtn');
@@ -2683,7 +2683,7 @@
     const month = document.getElementById('filterOutMonth')?.value||'';
     let data = getList().filter(r => {
       if (r.status !== '출고') return false;
-      const mq = !q || (r.carNum||'').toLowerCase().includes(q) || (r.name||'').toLowerCase().includes(q) || (r.rent||'').toLowerCase().includes(q);
+      const mq = !q || (r.carNum||'').toLowerCase().includes(q) || (r.carModel||'').toLowerCase().includes(q) || (r.name||'').toLowerCase().includes(q) || (r.rent||'').toLowerCase().includes(q);
       const mm = !month || (r.outDate||'').startsWith(month);
       return mq && mm;
     }).sort((a,b) => new Date(b.outDate) - new Date(a.outDate));
