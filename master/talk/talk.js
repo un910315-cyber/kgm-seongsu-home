@@ -7,7 +7,7 @@ import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, Google
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { listenForMessages, setupPush } from "./msg.js?v=t9";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
-import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, nowLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t4";
+import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t5";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
 const SERVER = "https://trusty-crane-45.un910315-cyber.deno.net/";
@@ -45,18 +45,35 @@ async function ready(ms = 6000, flag = "recordsReady") {
 }
 
 // P드라이브 견적서·청구서 요약: 물어본 차 한 대만 그때 읽는다(관리자만 읽기 가능).
-async function docTool(spoken) {
-  await ready();
+// 들은 번호 → ceoDocs 에 쓰는 전체 번호(지역명 없이). 끝 네 자리면 UN 에서 한 대로 좁혀질 때만.
+function resolvePlate(spoken) {
   const id = heardPlate(spoken);
-  if (!id) return "차량번호를 알아듣지 못했습니다. 끝 네 자리나 전체 번호를 다시 말해 달라고 하세요.";
+  if (!id) return { error: "차량번호를 알아듣지 못했습니다. 끝 네 자리나 전체 번호를 다시 말해 달라고 하세요." };
   let plate = id.replace(/^[가-힣]{2}(?=\d)/, "");
   if (/^\d{4}$/.test(plate)) {
     let data; try { data = lookupCEO(store, plate); } catch { data = {}; }
-    if (data.candidates?.length > 1) return `끝번호 ${plate} 차량이 ${data.candidates.length}대 있습니다: ${data.candidates.slice(0, 5).join(", ")}. 어느 차인지 물어보세요.`;
+    if (data.candidates?.length > 1) return { error: `끝번호 ${plate} 차량이 ${data.candidates.length}대 있습니다: ${data.candidates.slice(0, 5).join(", ")}. 어느 차인지 물어보세요.` };
     const full = String(data.records?.[0]?.plate || data.candidates?.[0] || "").replace(/\s/g, "");
-    if (!/\d[가-힣]\d{4}$/.test(full)) return `끝번호 ${plate} 차량을 UN 에서 찾지 못했습니다. 전체 차량번호를 말해 달라고 하세요.`;
+    if (!/\d[가-힣]\d{4}$/.test(full)) return { error: `끝번호 ${plate} 차량을 UN 에서 찾지 못했습니다. 전체 차량번호를 말해 달라고 하세요.` };
     plate = full.replace(/^[가-힣]{2}(?=\d)/, "");
   }
+  return { plate };
+}
+
+// 차 한 대: UN · AOS 에 더해, 작업 중인지 판단하려고 그 차의 P드라이브 서류 요약도 읽는다(못 읽으면 빼고 답함).
+async function vehicleTool(spoken) {
+  await ready();
+  const { plate } = resolvePlate(spoken);
+  // P드라이브 정리가 멈춰 있으면 청구서가 아직 안 올라왔을 수 있어 청구서 유무로 판단하지 않는다.
+  const docs = plate ? await withTimeout(Promise.all([get(ref(db, "ceoDocs/" + plate)), get(ref(db, "ceoDocs/_meta"))]), 4000)
+    .then(([s, m]) => staleLine(m.val()) ? undefined : s.val() || {}, () => undefined) : undefined;
+  return vehicleReport(store, lookupCEO, spoken, koreaToday(), docs);
+}
+
+async function docTool(spoken) {
+  await ready();
+  const { plate, error } = resolvePlate(spoken);
+  if (error) return error;
   try {
     const [snap, meta] = await withTimeout(Promise.all([get(ref(db, "ceoDocs/" + plate)), get(ref(db, "ceoDocs/_meta"))]));
     return docReport(plate, snap.val(), koreaToday(), meta.val());
@@ -148,7 +165,7 @@ async function start() {
       ...opts,
       dynamicVariables: { today: koreaToday() },
       clientTools: {
-        lookup_vehicle: async ({ plate }) => { poke(); await ready(); return vehicleReport(store, lookupCEO, plate); },
+        lookup_vehicle: async ({ plate }) => { poke(); return vehicleTool(plate); },
         fleet_status: async () => { poke(); await ready(); return fleetReport(store); },
         document_report: async ({ plate }) => { poke(); return docTool(plate); },
         money_status: async () => { poke(); await ready(); await ready(6000, "aosReady"); return moneyReport(store); },

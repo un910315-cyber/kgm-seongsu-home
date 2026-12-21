@@ -55,7 +55,8 @@ function mask(memo) {
     .replace(/\s+/g, " ").trim().slice(0, 220);
 }
 
-export function vehicleReport(store, lookup, spoken, today = koreaToday()) {
+// docs: 그 차의 ceoDocs(P드라이브 서류 요약). undefined 면 못 읽은 것(청구서 유무로 판단하지 않음).
+export function vehicleReport(store, lookup, spoken, today = koreaToday(), docs = undefined) {
   if (!store?.recordsReady) return "UN 자료를 아직 받지 못했습니다. 잠시 뒤 다시 물어봐 달라고 말하세요.";
   const id = heardPlate(spoken);
   if (!id) return "차량번호를 알아듣지 못했습니다. 끝 네 자리나 전체 번호를 다시 말해 달라고 하세요.";
@@ -65,7 +66,7 @@ export function vehicleReport(store, lookup, spoken, today = koreaToday()) {
     const names = data.candidates.slice(0, 5).join(", ");
     return `끝번호 ${id} 차량이 ${data.candidates.length}대 있습니다: ${names}. 어느 차인지 앞자리를 물어보세요.`;
   }
-  const lines = [`조회 번호 ${id}. 오늘(한국) ${today}. UN 등록 정보이며 현장 실시간 확인은 아님.`];
+  const lines = [`조회 번호 ${id}. 오늘(한국) ${today}. UN 기록 기준으로 단정해서 말할 것("확인이 안 된다"고 하지 말 것).`];
   const visits = data.records || [];
   if (!visits.length) lines.push("UN 입고 기록 없음.");
   visits.slice(0, 2).forEach((r, i) => {
@@ -79,19 +80,26 @@ export function vehicleReport(store, lookup, spoken, today = koreaToday()) {
       r.outDate && r.status !== "전손처리" && (open ? `출고 예정일 ${r.outDate}` : out ? `출고일 ${r.outDate}` : ""),
     ].filter(Boolean);
     lines.push(head + parts.join(", ") + ".");
+    if (i === 0 && r.status !== "전손처리") {
+      const claims = docs === undefined ? null : Object.values(docs || {}).filter(d => d?.kind === "claim");
+      const noClaim = claims && !claims.length;
+      if (!out) lines.push(`작업 상태: 아직 작업 중(UN 에 출고 처리가 없음${noClaim ? ", P드라이브에 청구서도 없음" : ""})${r.outDate && day(r.outDate) < today ? `. 출고 예정일 ${md(day(r.outDate))}이 지났음` : ""}. "아직 작업 중인 차량입니다"라고 말할 것.`);
+      else if (noClaim) lines.push(`작업 상태: UN 에는 출고로 돼 있지만 P드라이브에 청구서가 없어 아직 작업 중인 차량(청구 마무리 전). "아직 작업 중인 차량입니다"라고 말할 것.`);
+      else if (claims) lines.push("작업 상태: 끝남(UN 출고 처리, P드라이브 청구서 있음).");
+    } else if (i > 0 && !out && r.status !== "전손처리") lines.push("이전 입고 건은 UN 에 출고 처리가 없음.");
     const memo = mask(r.repair);
     if (memo && i === 0) lines.push(`입고 당시 수리 메모: ${memo}`);
   });
   const rows = data.rows || [];
   const up = aosDay(store);
   if (up && rows.length) lines.push(`AOS 자료는 ${md(up)} 올린 것${daysBetween(up, today) > 3 ? "이라 그 뒤 지급은 빠져 있을 수 있음" : ""}.`);
-  if (store.aosReady === false || !rows.length) lines.push("AOS 보험 청구·지급 자료 없음(미지급으로 단정 금지).");
+  if (store.aosReady === false || !rows.length) lines.push("AOS 에 이 차 청구 기록 없음(아직 보험 청구 전일 수 있음).");
   else if (rows.length > 1) lines.push(`AOS 청구 ${rows.length}건(${rows.map(r => r.cover || "담보 미상").join(", ")}). 금액을 합치지 말고 어느 건인지 물어보세요.`);
   else {
     const r = rows[0], claim = won(r.amount), paid = won(r.paid);
     const clear = r.paid > 0 && paid && r.payDate && !/반송|취소|환수|거절|반려|회수|부지급|정정|미지급|지급보류/.test(r.status);
     lines.push(["AOS", r.insurer, r.cover && `담보 ${r.cover}`, claim && `청구액 ${claim}`, r.claimDate && `청구일 ${r.claimDate}`].filter(Boolean).join(" ") + ".");
-    lines.push(clear ? `보험사 지급액 ${paid}, 지급일 ${r.payDate}. 통장 입금은 별도 확인.` : "지급 여부는 확인 필요.");
+    lines.push(clear ? `보험사 지급액 ${paid}, 지급일 ${r.payDate}. 통장 입금은 별도 확인.` : `AOS 기준 아직 지급 안 됨${r.claimDate ? `(청구한 지 ${daysBetween(r.claimDate, today)}일)` : ""}. "아직 지급 안 됐습니다"라고 말할 것.`);
     if (r.caseMatched && won(r.deductible)) lines.push(`UN 기재 면책금 ${won(r.deductible)}(수납 여부 미확인).`);
     if (r.caseMatched && won(r.vat)) lines.push(`UN 기재 부가세 ${won(r.vat)}(지급액에 합산 금지).`);
   }
@@ -132,7 +140,7 @@ export function fleetReport(store, today = koreaToday()) {
   for (const r of s.inside) { inc(byState, r.status); inc(byZone, place(String(r.location || "").trim())); }
   const tally = d => Object.entries(d).map(([k, v]) => `${k} ${v}대`).join(", ") || "0대";
   return [
-    `UN 기준 ${today}. 등록 정보이며 실시간 현장 확인은 아님.`,
+    `UN 기록 기준 ${today}. UN 에 출고 처리가 없는 차는 아직 공장 안에 있는 것으로 말할 것.`,
     `오늘 입고 ${s.arrivals.size}대, 오늘 출고 ${s.departures.size}대.`,
     `현재 공장 안 차량 ${s.now.size}대. 상태별: ${tally(byState)}. 위치별: ${tally(byZone)}.`,
     s.dup ? `같은 번호 중복 기록 ${s.dup}대는 총수에만 포함.` : "",
