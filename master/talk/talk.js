@@ -7,7 +7,7 @@ import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, Google
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { listenForMessages, setupPush } from "./msg.js?v=t9";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
-import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday } from "./tools.js?v=t3";
+import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, nowLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t4";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
 const SERVER = "https://trusty-crane-45.un910315-cyber.deno.net/";
@@ -39,9 +39,9 @@ function startData() {
   bind("records", "records", "recordsReady");
   bind("aosClaims", "aos", "aosReady");
 }
-async function ready(ms = 6000) {
+async function ready(ms = 6000, flag = "recordsReady") {
   const t = Date.now();
-  while (!store.recordsReady && Date.now() - t < ms) await new Promise(r => setTimeout(r, 200));
+  while (!store[flag] && Date.now() - t < ms) await new Promise(r => setTimeout(r, 200));
 }
 
 // P드라이브 견적서·청구서 요약: 물어본 차 한 대만 그때 읽는다(관리자만 읽기 가능).
@@ -58,11 +58,27 @@ async function docTool(spoken) {
     plate = full.replace(/^[가-힣]{2}(?=\d)/, "");
   }
   try {
-    const snap = await Promise.race([get(ref(db, "ceoDocs/" + plate)), new Promise((_, no) => setTimeout(() => no(Error("timeout")), 8000))]);
-    return docReport(plate, snap.val());
+    const [snap, meta] = await withTimeout(Promise.all([get(ref(db, "ceoDocs/" + plate)), get(ref(db, "ceoDocs/_meta"))]));
+    return docReport(plate, snap.val(), koreaToday(), meta.val());
   } catch (e) {
     return /permission/i.test(String(e)) ? "서류 요약은 관리자 계정에서만 볼 수 있습니다." : "서류 자료를 지금 불러오지 못했습니다. 잠시 뒤 다시 물어봐 달라고 하세요.";
   }
+}
+const withTimeout = (p, ms = 8000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Error("timeout")), ms))]);
+
+// 오늘 브리핑: UN · AOS 는 이미 받아 둔 것, P드라이브 서류 요약은 그때 한 번 읽는다(못 읽어도 나머지는 말한다).
+async function briefTool() {
+  await ready();
+  const docs = await withTimeout(get(ref(db, "ceoDocs"))).then(s => s.val() || {}, () => null);
+  return briefReport(store, docs);
+}
+
+// 날씨 · 지금 시각: 핸드폰에서 Open-Meteo(키 없음)를 바로 부른다. 위치는 성수동 고정이라 핸드폰 위치를 쓰지 않는다.
+async function weatherTool() {
+  const grab = u => fetch(u, { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(7000) })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  const [w, air] = await Promise.all([grab(WEATHER_URL), grab(AIR_URL)]);
+  return w ? weatherReport(w, air) : nowLine() + "\n날씨 정보를 지금 받아오지 못했습니다.";
 }
 
 // ── 화면 ──
@@ -134,7 +150,11 @@ async function start() {
       clientTools: {
         lookup_vehicle: async ({ plate }) => { poke(); await ready(); return vehicleReport(store, lookupCEO, plate); },
         fleet_status: async () => { poke(); await ready(); return fleetReport(store); },
-        document_report: async ({ plate }) => { poke(); return docTool(plate); }
+        document_report: async ({ plate }) => { poke(); return docTool(plate); },
+        money_status: async () => { poke(); await ready(); await ready(6000, "aosReady"); return moneyReport(store); },
+        find_vehicle: async ({ model, when } = {}) => { poke(); await ready(); return findReport(store, model, when); },
+        today_briefing: async () => { poke(); return briefTool(); },
+        weather: async () => { poke(); return weatherTool(); }
       },
       onConnect: () => { poke(); },
       onDisconnect: () => { cleanup(); },
