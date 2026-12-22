@@ -7,7 +7,7 @@ import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, Google
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { listenForMessages, setupPush } from "./msg.js?v=t9";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
-import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t5";
+import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t6";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
 const SERVER = "https://trusty-crane-45.un910315-cyber.deno.net/";
@@ -64,10 +64,10 @@ function resolvePlate(spoken) {
 async function vehicleTool(spoken) {
   await ready();
   const { plate } = resolvePlate(spoken);
-  // P드라이브 정리가 멈춰 있으면 청구서가 아직 안 올라왔을 수 있어 청구서 유무로 판단하지 않는다.
-  const docs = plate ? await withTimeout(Promise.all([get(ref(db, "ceoDocs/" + plate)), get(ref(db, "ceoDocs/_meta"))]), 4000)
-    .then(([s, m]) => staleLine(m.val()) ? undefined : s.val() || {}, () => undefined) : undefined;
-  return vehicleReport(store, lookupCEO, spoken, koreaToday(), docs);
+  // P드라이브 정리가 멈춰 있으면 금액은 말하되, 청구서가 없다는 것으로 작업 중을 판단하지 않는다.
+  const [docs, stale] = plate ? await withTimeout(Promise.all([get(ref(db, "ceoDocs/" + plate)), get(ref(db, "ceoDocs/_meta"))]), 4000)
+    .then(([s, m]) => [s.val() || {}, !!staleLine(m.val())], () => [undefined, false]) : [undefined, false];
+  return vehicleReport(store, lookupCEO, spoken, koreaToday(), docs, stale);
 }
 
 async function docTool(spoken) {

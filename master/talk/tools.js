@@ -56,7 +56,11 @@ function mask(memo) {
 }
 
 // docs: 그 차의 ceoDocs(P드라이브 서류 요약). undefined 면 못 읽은 것(청구서 유무로 판단하지 않음).
-export function vehicleReport(store, lookup, spoken, today = koreaToday(), docs = undefined) {
+// docsStale: P드라이브 정리가 멈춰 있음 → 금액은 말하되 청구서가 없다는 것으로 작업 중을 판단하지 않는다.
+// 대표님은 막히는 답을 한 번 들으면 다시 안 쓰신다(사장님 2026-12-22): 어떤 질문이 와도 바로 답할 수 있게
+// 작업 상태 · 들어온 돈 · 견적 금액 · 판수를 한 번에 돌려준다.
+export function vehicleReport(store, lookup, spoken, today = koreaToday(), docs = undefined, docsStale = false) {
+  let working = false;
   if (!store?.recordsReady) return "UN 자료를 아직 받지 못했습니다. 잠시 뒤 다시 물어봐 달라고 말하세요.";
   const id = heardPlate(spoken);
   if (!id) return "차량번호를 알아듣지 못했습니다. 끝 네 자리나 전체 번호를 다시 말해 달라고 하세요.";
@@ -81,8 +85,9 @@ export function vehicleReport(store, lookup, spoken, today = koreaToday(), docs 
     ].filter(Boolean);
     lines.push(head + parts.join(", ") + ".");
     if (i === 0 && r.status !== "전손처리") {
-      const claims = docs === undefined ? null : Object.values(docs || {}).filter(d => d?.kind === "claim");
+      const claims = docs === undefined || docsStale ? null : Object.values(docs || {}).filter(d => d?.kind === "claim");
       const noClaim = claims && !claims.length;
+      working = !out || !!noClaim;
       if (!out) lines.push(`작업 상태: 아직 작업 중(UN 에 출고 처리가 없음${noClaim ? ", P드라이브에 청구서도 없음" : ""})${r.outDate && day(r.outDate) < today ? `. 출고 예정일 ${md(day(r.outDate))}이 지났음` : ""}. "아직 작업 중인 차량입니다"라고 말할 것.`);
       else if (noClaim) lines.push(`작업 상태: UN 에는 출고로 돼 있지만 P드라이브에 청구서가 없어 아직 작업 중인 차량(청구 마무리 전). "아직 작업 중인 차량입니다"라고 말할 것.`);
       else if (claims) lines.push("작업 상태: 끝남(UN 출고 처리, P드라이브 청구서 있음).");
@@ -90,21 +95,63 @@ export function vehicleReport(store, lookup, spoken, today = koreaToday(), docs 
     const memo = mask(r.repair);
     if (memo && i === 0) lines.push(`입고 당시 수리 메모: ${memo}`);
   });
-  const rows = data.rows || [];
+  // ── 들어온 돈 ──
+  const rows = store.aosReady === false ? [] : (data.rows || []);
   const up = aosDay(store);
-  if (up && rows.length) lines.push(`AOS 자료는 ${md(up)} 올린 것${daysBetween(up, today) > 3 ? "이라 그 뒤 지급은 빠져 있을 수 있음" : ""}.`);
-  if (store.aosReady === false || !rows.length) lines.push("AOS 에 이 차 청구 기록 없음(아직 보험 청구 전일 수 있음).");
-  else if (rows.length > 1) lines.push(`AOS 청구 ${rows.length}건(${rows.map(r => r.cover || "담보 미상").join(", ")}). 금액을 합치지 말고 어느 건인지 물어보세요.`);
-  else {
-    const r = rows[0], claim = won(r.amount), paid = won(r.paid);
-    const clear = r.paid > 0 && paid && r.payDate && !/반송|취소|환수|거절|반려|회수|부지급|정정|미지급|지급보류/.test(r.status);
-    lines.push(["AOS", r.insurer, r.cover && `담보 ${r.cover}`, claim && `청구액 ${claim}`, r.claimDate && `청구일 ${r.claimDate}`].filter(Boolean).join(" ") + ".");
-    lines.push(clear ? `보험사 지급액 ${paid}, 지급일 ${r.payDate}. 통장 입금은 별도 확인.` : `AOS 기준 아직 지급 안 됨${r.claimDate ? `(청구한 지 ${daysBetween(r.claimDate, today)}일)` : ""}. "아직 지급 안 됐습니다"라고 말할 것.`);
-    if (r.caseMatched && won(r.deductible)) lines.push(`UN 기재 면책금 ${won(r.deductible)}(수납 여부 미확인).`);
-    if (r.caseMatched && won(r.vat)) lines.push(`UN 기재 부가세 ${won(r.vat)}(지급액에 합산 금지).`);
-  }
-  lines.push("견적서·청구서 금액, 도장 부위, 작업내역은 document_report 도구로 확인.");
+  if (!rows.length) lines.push(working
+    ? "들어온 돈: 없음. 아직 수리 중이라 보험사에 청구하기 전입니다(AOS 에 이 차 청구 기록 없음)."
+    : `들어온 돈: 아직 없음. AOS 에 이 차 청구 기록이 없습니다${up ? `(AOS 자료는 ${md(up)} 올린 것이라 그 뒤 청구는 빠져 있을 수 있음)` : ""}.`);
+  rows.forEach(r => {
+    const clear = r.paid > 0 && won(r.paid) && r.payDate && !BAD_PAY.test(r.status);
+    lines.push(`들어온 돈(${[r.insurer, r.cover].filter(Boolean).join(" ") || "보험"}): 청구 ${won(r.amount) || "금액 미상"}${r.claimDate ? `(${md(r.claimDate)} 청구)` : ""}, `
+      + (clear ? `보험사 지급 ${won(r.paid)}(${md(r.payDate)}).` : `아직 지급 안 됐습니다${r.claimDate ? `(청구한 지 ${daysBetween(r.claimDate, today)}일)` : ""}.`));
+    if (r.caseMatched && won(r.deductible)) lines.push(`UN 기재 면책금 ${won(r.deductible)}(받았는지는 UN 에 없음).`);
+    if (r.caseMatched && won(r.vat)) lines.push(`UN 기재 부가세 ${won(r.vat)}(지급액에 더하지 말 것).`);
+  });
+  if (rows.length > 1) lines.push("보험 건이 여러 개라 금액을 합치지 말고 건마다 말할 것.");
+  if (rows.length && up && daysBetween(up, today) > 3) lines.push(`AOS 자료는 ${md(up)} 올린 것이라 그 뒤 지급은 빠져 있을 수 있음.`);
+
+  // ── 견적 · 청구 금액(P드라이브) ──
+  const list = Object.values(docs || {}).filter(d => d && Number.isSafeInteger(d.total)).sort((a, b) => String(b.date || b.mtime).localeCompare(String(a.date || a.mtime)));
+  const est = list.find(d => d.kind === "estimate"), clm = list.find(d => d.kind === "claim");
+  if (clm) lines.push(`청구서 금액: 총액 ${won(clm.total)}(부가세 포함, ${clm.date ? md(clm.date) + " 발행" : "날짜 미상"}${list.filter(d => d.kind === "claim").length > 1 ? `, 청구서 ${list.filter(d => d.kind === "claim").length}장 중 최근 것` : ""}).`);
+  if (est) lines.push(`견적 금액: 총액 ${won(est.total)}(부가세 포함, 부품 ${won(est.parts) || "?"} · 공임 ${won(est.labor) || "?"}, ${est.date ? md(est.date) + " 견적서" : "견적서"}).`);
+  if (!clm && !est) lines.push(docs === undefined ? "견적 금액: 서류 자료를 지금 못 읽음." : "견적 금액: P드라이브에 이 차 견적서 · 청구서 PDF 가 아직 없음(견적 전).");
+
+  // ── 판수(도장한 판 수) ──
+  const paintDoc = [clm, est].find(d => d && paintList(d).length);
+  const memoP = memoPanels(visits[0]?.repair || "");
+  if (paintDoc) lines.push(`판수: ${paintDoc.kind === "claim" ? "청구서" : "견적서"} 기준 ${paintList(paintDoc).length}판(${paintList(paintDoc).join(", ")}).`);
+  else if (memoP.length) lines.push(`판수: UN 수리 메모로 세면 ${memoP.length}판(${memoP.join(", ")}). "UN 수리 내용으로 보면 ${memoP.length}판입니다"라고 말할 것.`);
+  else if (visits.length) lines.push("판수: UN 수리 메모에 판금 · 교환 부위가 적혀 있지 않음.");
+
+  if (docsStale) lines.push("주의: 사무실 PC 의 P드라이브 서류 정리가 멈춰 있어 최근 서류는 빠져 있을 수 있음.");
+  lines.push("묻는 것에 위 내용으로 바로 답할 것. 도장 부위 · 작업 내역을 자세히 물으면 document_report.");
   return lines.join("\n");
+}
+
+// 견적서 · 청구서의 도장 항목 → 판 이름
+export function paintList(d) {
+  return [...new Set((d?.work || []).filter(([n]) => /도장/.test(n)).map(([n]) => n.replace(/\((수성|유성)\)/, "").replace(/\s*(보수)?도장$/, "").trim()))];
+}
+
+// UN 수리 메모에서 바깥 판(범퍼 · 휀더 · 도어 · 본네트 …)을 센다. UN 에는 교환 · 판금 · 수리만 적으므로 적힌 바깥 판 = 도장할 판.
+const PANEL_RE = /(LH|RH|좌측?|우측?|운전석|조수석)?\s*(앞\s*뒤|앞|뒤|프론트|리어|전면|후면)?\s*(쿼터\s*판넬|쿼터|트렁크\s*리드|트렁크\s*도어|트렁크|테일\s*게이트|백\s*도어|데크\s*사이드|사이드\s*실|실\s*판넬|범퍼|휀더|펜더|훤다|휀다|펜다|도어|본네트|보닛|후드|루프|스텝)(?:\s*[(\-]\s*(LH|RH|좌|우)\)?|\s+(좌|우)(?![가-힣]))?(?!\s*(?:빔|레일|브라켓|서포트|몰딩|가드|라이너|램프|센서|트림|미러|핸들|웨더|글라스|래치|모듈|커버|스트립|힌지|체커|탈부착|탈착))/g;
+export function memoPanels(memo) {
+  const side = s => !s ? "" : /LH|좌|운전석/.test(s) ? "좌측 " : "우측 ";
+  const pos = (p, part) => /앞|프론트|전면/.test(p || "") ? "앞" : /뒤|리어|후면/.test(p || "") ? "뒤" : part === "휀더" ? "앞" : "";
+  const name = p => { p = p.replace(/\s/g, "");
+    return /쿼터/.test(p) ? "쿼터" : /트렁크|테일게이트|백도어/.test(p) ? "트렁크" : /데크사이드/.test(p) ? "데크사이드" : /사이드실|실판넬|스텝/.test(p) ? "사이드실" : /펜더|휀더|훤다|휀다|펜다/.test(p) ? "휀더" : /보닛|후드|본네트/.test(p) ? "본네트" : p; };
+  const out = new Set();
+  for (const m of String(memo || "").normalize("NFC").matchAll(PANEL_RE)) {
+    const part = name(m[3]);
+    const noSide = ["본네트", "트렁크", "루프", "범퍼"].includes(part);
+    const noPos = ["본네트", "트렁크", "루프", "쿼터", "사이드실", "데크사이드"].includes(part);
+    const both = /앞\s*뒤/.test(m[2] || "");   // 「조수석 앞뒤 도어」 = 앞도어 + 뒤도어
+    for (const p of both ? ["앞", "뒤"] : [m[2]])
+      out.add(((noSide ? "" : side(m[1] || m[4] || m[5])) + (noPos ? "" : pos(p, part)) + part).trim());
+  }
+  return [...out];
 }
 
 // UN 입출고 기록을 한 번 훑어 오늘 입고 · 출고와 공장 안 차량(번호당 하나)을 모은다.
