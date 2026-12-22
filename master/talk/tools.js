@@ -164,7 +164,7 @@ function scan(store, today) {
     if (!plateRe.test(n)) continue;
     if (day(r.inDate) === today) arrivals.set(n, r);
     if (CLOSED.slice(0, 2).includes(r.status) && day(r.outDate) === today) departures.set(n, r);
-    if (ACTIVE.includes(r.status) || r.status === "전손처리") now.set(n, now.has(n) ? null : r);
+    if (ACTIVE.includes(r.status)) now.set(n, now.has(n) ? null : r);
   }
   const inside = [...now.values()].filter(Boolean);
   const overdue = inside.filter(r => r.status !== "전손처리" && day(r.outDate) && day(r.outDate) < today)
@@ -190,7 +190,7 @@ export function fleetReport(store, today = koreaToday()) {
   return [
     `UN 기록 기준 ${today}. UN 에 출고 처리가 없는 차는 아직 공장 안에 있는 것으로 말할 것.`,
     `오늘 입고 ${s.arrivals.size}대, 오늘 출고 ${s.departures.size}대.`,
-    `현재 공장 안 차량 ${s.now.size}대(UN 첫 화면과 같은 기준: 출고 처리가 없는 차 모두, 전손처리 차 포함). 상태별: ${tally(byState)}. 위치별: ${tally(byZone)}.`,
+    `현재 공장 안 차량 ${s.now.size}대(UN 첫 화면과 같은 기준: 출고 처리가 없는 차, 전손처리 차는 뺌). 상태별: ${tally(byState)}. 위치별: ${tally(byZone)}.`,
     s.dup ? `같은 번호 중복 기록 ${s.dup}대는 총수에만 포함.` : "",
     lateLine(s, today), longLine(s, today)
   ].filter(Boolean).join("\n");

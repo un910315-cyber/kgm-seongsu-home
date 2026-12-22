@@ -2205,7 +2205,7 @@
       return;
     }
     const list = getList();
-    const active = list.filter(r => r.status !== '출고' && r.status !== '미수리 출고');
+    const active = list.filter(r => r.status !== '출고' && r.status !== '미수리 출고' && r.status !== '전손처리');  // 전손처리는 현재 입고 숫자에서 뺌(현황목록·현황판과 같은 기준)
     const today = window.KgmSafety.date();
     document.getElementById('stat-total').textContent = active.length;
     document.getElementById('stat-wait').textContent = list.filter(r=>r.status==='수리대기').length;
