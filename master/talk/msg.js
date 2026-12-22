@@ -79,7 +79,8 @@ export async function setupPush({ app, db, auth, button }) {
   const can = p => get(p).then(() => true, () => false);
   diag("check");
   if (await can(ref(db, "ceoPushTokens"))) return;                                   // 보내는 분
-  if (!(await can(query(ref(db, "ceoMessages"), orderByChild("at"), last(1))))) return; // 권한 없는 계정
+  // 정렬 없이(키 순) 읽는다: orderByChild("at") 한 번 읽기는 규칙에 색인이 없어 항상 실패해, 대표님 화면에 알림 버튼이 뜨지 않았다(2026-12-22).
+  if (!(await can(query(ref(db, "ceoMessages"), last(1))))) return; // 권한 없는 계정
   diag("start");
   async function register() {
     const reg = await navigator.serviceWorker.register("fcm-sw.js", { scope: "./fcm/" });

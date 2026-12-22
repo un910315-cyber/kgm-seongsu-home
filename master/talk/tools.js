@@ -174,6 +174,7 @@ function scan(store, today) {
   return { now, inside, arrivals, departures, overdue, longStay, dup: [...now.values()].filter(v => !v).length };
 }
 const LONG_STAY_DAYS = 30;
+const listNames = (m, max = 6) => { const a = [...m.values()].map(carName); return a.length ? `: ${a.slice(0, max).join(", ")}${a.length > max ? ` 외 ${a.length - max}대` : ""}` : ""; };
 const lateLine = (s, today, max = 5) => s.overdue.length
   ? `출고 예정일이 지났는데 아직 안 나간 차 ${s.overdue.length}대: ${s.overdue.slice(0, max).map(r => `${carName(r)}(예정 ${md(day(r.outDate))}, ${daysBetween(day(r.outDate), today)}일 지남, ${r.status})`).join(", ")}${s.overdue.length > max ? ` 외 ${s.overdue.length - max}대` : ""}.`
   : "출고 예정일이 지난 차 없음.";
@@ -189,7 +190,8 @@ export function fleetReport(store, today = koreaToday()) {
   const tally = d => Object.entries(d).map(([k, v]) => `${k} ${v}대`).join(", ") || "0대";
   return [
     `UN 기록 기준 ${today}. UN 에 출고 처리가 없는 차는 아직 공장 안에 있는 것으로 말할 것.`,
-    `오늘 입고 ${s.arrivals.size}대, 오늘 출고 ${s.departures.size}대.`,
+    `오늘 입고 ${s.arrivals.size}대${listNames(s.arrivals)}.`,
+    `오늘 출고 ${s.departures.size}대${listNames(s.departures)}.`,
     `현재 공장 안 차량 ${s.now.size}대(UN 첫 화면과 같은 기준: 출고 처리가 없는 차, 전손처리 차는 뺌). 상태별: ${tally(byState)}. 위치별: ${tally(byZone)}.`,
     s.dup ? `같은 번호 중복 기록 ${s.dup}대는 총수에만 포함.` : "",
     lateLine(s, today), longLine(s, today)
@@ -246,6 +248,13 @@ const COLORS = /(흰|하얀|화이트|흰색|검은|검정|블랙|회색|그레�
 function whenRange(w, today) {
   const s = squash(w);
   if (!s) return null;
+  // 「12월 1일부터 오늘까지」
+  const ft = /^(.+?)부터(.+?)(?:까지)?$/.exec(s);
+  if (ft) { const a = whenRange(ft[1], today), b = whenRange(ft[2], today); return a && b && a[0] <= b[1] ? [a[0], b[1]] : null; }
+  const monthOf = d => [d.slice(0, 8) + "01", d.slice(0, 7) === today.slice(0, 7) ? today : addDays(addDays(d.slice(0, 8) + "28", 4).slice(0, 8) + "01", -1)];
+  if (/이번달|이달|금월|이번월/.test(s)) return monthOf(today);
+  if (/지난달|저번달|전월/.test(s)) return monthOf(addDays(today.slice(0, 8) + "01", -1));
+  if (/올해|금년/.test(s)) return [today.slice(0, 4) + "-01-01", today];
   if (/오늘|금일/.test(s)) return [today, today];
   if (/그제|그저께/.test(s)) return [addDays(today, -2), addDays(today, -2)];
   if (/어제/.test(s)) return [addDays(today, -1), addDays(today, -1)];
@@ -254,6 +263,8 @@ function whenRange(w, today) {
   const m = /(\d{1,2})월(\d{1,2})일/.exec(s) || /^\d{4}(\d\d)(\d\d)$/.exec(s.replace(/-/g, ""));
   if (m) { const d = `${today.slice(0, 4)}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`; const y = d > today ? addDays(d, -365).slice(0, 4) + d.slice(4) : d; return [y, y]; }
   const n = /(\d+)일전/.exec(s); if (n) { const d = addDays(today, -Number(n[1])); return [d, d]; }
+  const mo = /^(\d{1,2})월(?:달)?$/.exec(s);   // 「11월」 한 달
+  if (mo && +mo[1] >= 1 && +mo[1] <= 12) { const d = `${today.slice(0, 4)}-${mo[1].padStart(2, "0")}-01`; return monthOf(d > today ? addDays(d, -365).slice(0, 4) + d.slice(4) : d); }
   return null;
 }
 const modelKey = v => squash(v).replace(/지포/g, "G4").replace(/^뉴|^더뉴|^올뉴/, "");
@@ -263,7 +274,7 @@ export function findReport(store, model, when, today = koreaToday()) {
   const color = String(model || "").match(COLORS);
   const q = modelKey(String(model || "").replace(COLORS, "").replace(/차$|차량$/, ""));
   const range = whenRange(when, today);
-  if (when && !range) return `「${when}」이 언제인지 알아듣지 못했습니다. 오늘 · 어제 · 이번 주 · 몇 월 며칠처럼 다시 물어보세요.`;
+  if (when && !range) return `「${when}」이 언제인지 알아듣지 못했습니다. 오늘 · 어제 · 이번 주 · 이번 달 · 몇 월 며칠처럼 다시 물어보세요.`;
   if (!q && !range) return "차종이나 들어온 날을 말해 달라고 하세요(예: 토레스, 어제 들어온 차).";
   const latest = new Map();
   for (const r of Object.values(store.records || {})) {
@@ -278,10 +289,28 @@ export function findReport(store, model, when, today = koreaToday()) {
   const what = [range ? (range[0] === range[1] ? md(range[0]) : `${md(range[0])}~${md(range[1])}`) + " 입고" : "지금 공장 안", q && `「${String(model).replace(COLORS, "").trim()}」`].filter(Boolean).join(" ");
   const out = [`UN 기준 ${what} 차량 ${hits.length}대.`];
   if (color) out.push("UN 에는 차 색상 기록이 없어 색으로는 못 고릅니다.");
+  if (range && range[0] !== range[1]) {
+    // 기간으로 물으면 대수를 답한다: 같은 기간 출고 대수, 차가 많으면 차종별 대수.
+    let outs = 0;
+    for (const r of Object.values(store.records || {})) {
+      if (!r || r._deletedAt || !CLOSED.slice(0, 2).includes(r.status)) continue;
+      const d = day(r.outDate), k = modelKey(r.carModel);
+      if (d && d >= range[0] && d <= range[1] && (!q || (k && (k.includes(q) || (k.length >= 2 && q.includes(k)))))) outs++;
+    }
+    out.push(`같은 기간 출고 ${outs}대.`);
+    if (hits.length > 8) {
+      const by = {}; hits.forEach(r => { const k = String(r.carModel || "").replace(/\s/g, "") || "차종 미기재"; by[k] = (by[k] || 0) + 1; });
+      const top = Object.entries(by).sort((a, b) => b[1] - a[1]);
+      out.push(`차종별: ${top.slice(0, 6).map(([k, v]) => `${k} ${v}대`).join(", ")}${top.length > 6 ? " 외" : ""}.`);
+      out.push("대수만 먼저 답하고, 대표님이 더 물으면 차종별로 말할 것.");
+      return out.join("\n");
+    }
+  }
   hits.slice(0, 8).forEach(r => out.push(`${carName(r)}: ${r.status || "상태 미기재"}, 입고 ${md(day(r.inDate)) || "?"}${ACTIVE.includes(r.status) ? `, 위치 ${place(String(r.location || "").trim())}` : day(r.outDate) ? `, 출고 ${md(day(r.outDate))}` : ""}.`));
   if (hits.length > 8) out.push(`외 ${hits.length - 8}대. 날짜나 차종을 좁혀 물어보세요.`);
   if (!hits.length) out.push(range ? "그날 들어온 기록이 없습니다." : "지금 공장 안에 그 차종이 없습니다. 이미 나갔으면 들어온 날을 같이 물어보세요.");
-  if (hits.length > 1) out.push("자세한 내용은 어느 차인지 확인한 뒤 lookup_vehicle 로.");
+  if (hits.length === 1) out.push(`한 대뿐이니 번호를 되묻지 말고 바로 lookup_vehicle(${squash(hits[0].carNum)}) 로 조회해 답할 것.`);
+  if (hits.length > 1) out.push("끝 네 자리와 상태를 짧게 불러 주고 어느 차인지 물은 뒤 lookup_vehicle 로.");
   return out.join("\n");
 }
 
