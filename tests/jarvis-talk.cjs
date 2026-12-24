@@ -57,5 +57,31 @@ const assert = require("assert");
   assert.deepStrictEqual(T.memoPanels("조수석 앞뒤 도어"), ["우측 앞도어", "우측 뒤도어"]); n++;
   assert.deepStrictEqual(T.memoPanels("앞범퍼 교홧 앞훤다 우 판금 뒤 임펙트빔 교환"), ["앞범퍼", "우측 앞휀더"]); n++;
   assert.strictEqual(T.won(12345678), "1,234만 5,678원"); n++;
+  // 12/24 사장님이 정한 볼트 질문: 오늘 경정비 · 오늘 / 일주일 / 한 달 매출 · 공임 / 부품 / 보험 / 보증
+  const one = (o = {}) => ({ part: 1000000, labor: 2000000, sum: 3000000, gen: 1000000, ins: 2000000, wLabor: 100000, wPart: 200000, mLabor: 500000, mPart: 400000, mwLabor: 100000, mwPart: 200000, card: 1500000, inM: 5, inMdone: 3, inB: 2, inAll: 7, ...o });
+  const D = {}; for (let i = 0; i < 90; i++) D[new Date(Date.parse("2026-12-22T00:00:00Z") - i * 864e5).toISOString().slice(0, 10).replace(/-/g, "")] = one();
+  D["20261221"] = { z: 1 };
+  const bolt = { d: D, meta: { at: "2026-12-22T06:30:00Z", ok: true, first: "20260924" } }, S = (w, b = bolt, day = today) => T.salesReport(b, w, day);
+  v = S("오늘");
+  ok("볼트: 오늘 경정비 대수", /경정비\(정비과\) 5대\(그중 끝난 차 3대\)/.test(v) && /12월 22일 15시 30분까지/.test(v), v);
+  ok("볼트: 오늘 매출은 보증까지 더함", /매출 합계 330만 원\(보증 포함\). 그중 정비과 약 120만 원/.test(v), v);
+  ok("볼트: 일반 · 보험 · 보증", /일반 약 100만 원, 보험 약 200만 원, 보증 약 30만 원/.test(v), v);
+  ok("볼트: 공임 · 부품", /공임 약 210만 원, 부품 약 120만 원/.test(v), v);
+  for (const w of ["일주일", "일주일 매출", "최근 7일", "한 주"]) ok("볼트 " + w + " = 7일", /12월 16일~12월 22일/.test(S(w)) && /경정비\(정비과\) 30대/.test(S(w)), S(w));
+  for (const w of ["한 달", "한달 매출", "이번 달", "이달"]) ok("볼트 " + w + " = 이번 달", /12월 1일~12월 22일/.test(S(w)) && /지난달 같은 날까지\(11월 1일~11월 22일\)/.test(S(w)), S(w));
+  ok("볼트 지난달", /11월 1일~11월 30일/.test(S("지난달")) && /그 앞달\(10월 1일~10월 31일\)/.test(S("지난달")), S("지난달"));
+  ok("볼트: 쉬는 날은 0원", /매출 합계 0원/.test(S("어제")), S("어제"));
+  // 볼트 로그인이 풀려도 막히지 않는다: 마지막 숫자를 날짜와 함께
+  v = S("오늘", bolt, "2026-12-23");
+  ok("볼트가 멈춘 날: 어제 숫자로 답", /12월 23일 숫자는 아직 안 들어왔음/.test(v) && /\[12월 22일\]/.test(v) && /330만 원/.test(v), v);
+  v = S("일주일", bolt, "2026-12-23");
+  ok("볼트가 멈춘 날: 기간은 어제까지", /12월 22일까지의 숫자/.test(v) && /12월 17일~12월 22일/.test(v), v);
+  const hole = { d: { ...D }, meta: bolt.meta }; delete hole.d["20261220"];
+  ok("볼트: 빠진 날은 알림", /12월 20일 자료가 빠져/.test(S("일주일", hole)), S("일주일", hole));
+  ok("볼트: 자료 없는 옛날", /9월 24일부터 있습니다/.test(S("작년 3월")), S("작년 3월"));
+  for (const w of ["", "오늘", "어제", "일주일", "이번 주", "지난주", "한 달", "지난달", "10월", "올해", "12월 15일", "최근 30일"]) ok("볼트 막힘 없음: " + w, !DEAD.test(S(w)) && !/NaN|undefined|null/.test(S(w)) && S(w).length < 1200, S(w));
+  // 브리핑에 볼트 줄이 붙고, 밑줄로 시작하는 칸을 서류로 세지 않는다
+  v = T.briefReport(store, { _meta: {}, _bolt: bolt }, today);
+  ok("브리핑: 볼트 줄", /볼트 오늘: 경정비 5대, 매출 330만 원/.test(v) && /아직 없음/.test(v), v);
   console.log("jarvis-talk: " + n + " checks passed");
 })().catch(e => { console.error(e.message || e); process.exit(1); });

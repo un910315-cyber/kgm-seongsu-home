@@ -7,7 +7,7 @@ import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, Google
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { listenForMessages, setupPush } from "./msg.js?v=t10";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
-import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t10";
+import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t11";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
 const SERVER = "https://trusty-crane-45.un910315-cyber.deno.net/";
@@ -88,6 +88,20 @@ async function briefTool() {
   await ready();
   const docs = await withTimeout(get(ref(db, "ceoDocs"))).then(s => s.val() || {}, () => null);
   return briefReport(store, docs);
+}
+
+// 볼트 매출 · 경정비 대수: 사무실 PC 가 올려 둔 요약을 읽는다. 이어서 묻는 일이 많아 3분은 받아 둔 것을 쓴다.
+let boltBox = { at: 0, v: null };
+async function salesTool(when) {
+  if (Date.now() - boltBox.at > 180000) {
+    const grab = () => withTimeout(get(ref(db, "ceoDocs/_bolt")), 4500).then(s => s.val());
+    try { boltBox = { at: Date.now(), v: await grab().catch(grab) }; }   // 한 번 실패하면 다시 한 번
+    catch (e) {
+      if (/permission/i.test(String(e))) return "볼트 매출은 관리자 계정에서만 볼 수 있습니다.";
+      if (!boltBox.v) return "매출 자료를 불러오는 데 시간이 걸립니다. 한 번만 다시 물어봐 달라고 하세요.";
+    }
+  }
+  return salesReport(boltBox.v, when);
 }
 
 // 날씨 · 지금 시각: 핸드폰에서 Open-Meteo(키 없음)를 바로 부른다. 위치는 성수동 고정이라 핸드폰 위치를 쓰지 않는다.
@@ -171,7 +185,8 @@ async function start() {
         money_status: async () => { poke(); await ready(); await ready(6000, "aosReady"); return moneyReport(store); },
         find_vehicle: async ({ model, when } = {}) => { poke(); await ready(); return findReport(store, model, when); },
         today_briefing: async () => { poke(); return briefTool(); },
-        weather: async () => { poke(); return weatherTool(); }
+        weather: async () => { poke(); return weatherTool(); },
+        shop_sales: async ({ when } = {}) => { poke(); return salesTool(when); }
       },
       onConnect: () => { poke(); },
       onDisconnect: () => { cleanup(); },

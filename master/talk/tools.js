@@ -339,7 +339,7 @@ export function briefReport(store, docs, today = koreaToday()) {
     s.overdue.length ? lateLine(s, today, 3) : ""];
   if (docs) {
     const kst = v => v ? new Date(Date.parse(v) + 9 * 36e5).toISOString().slice(0, 10) : "";
-    const todays = Object.entries(docs).filter(([k]) => k !== "_meta").flatMap(([, v]) => Object.values(v || {}))
+    const todays = Object.entries(docs).filter(([k]) => !k.startsWith("_")).flatMap(([, v]) => Object.values(v || {}))
       .filter(d => d && kst(d.mtime) === today && Number.isSafeInteger(d.total));
     const est = todays.filter(d => d.kind === "estimate"), clm = todays.filter(d => d.kind === "claim");
     if (todays.length) out.push(`오늘 만든 서류: 견적서 ${est.length}장, 청구서 ${clm.length}장${clm.length ? `(청구 합계 ${won(clm.reduce((t, d) => t + d.total, 0))}, ${[...new Set(clm.map(d => d.plate))].slice(0, 4).join(", ")})` : ""}.`);
@@ -347,9 +347,76 @@ export function briefReport(store, docs, today = koreaToday()) {
     const st = staleLine(docs._meta);
     if (st) out.push(st);
   }
+  const b = docs?._bolt, t0 = b?.d?.[today.replace(/-/g, "")];
+  if (t0 && kstDay(b.meta?.at) === today) { const x = addUp([t0]); out.push(`볼트 오늘: 경정비 ${x.inM}대, 매출 ${wonSay(x.all) || "0원"}(보증 포함, 부가세 뺌).`); }
   const { up, list } = claimsOf(store);
   if (up && list.length) out.push(monthLine(list, today.slice(0, 7), "이번 달 AOS") + ` (AOS 자료는 ${md(up)} 올린 것)`);
   return out.filter(Boolean).join("\n").slice(0, 1800);
+}
+
+// ── 볼트 매출 · 경정비 대수(ceoDocs/_bolt, 사무실 PC 의 bolt-sync.mjs 가 하루치씩 올림) ──
+// d/<YYYYMMDD>: part 부품 · labor 공임 · out 외주 · sum 계 · gen 일반 · ins 보험(여기까지 보증 빠짐) · wLabor/wPart 보증 · m… 정비과 · in… 들어온 차. 0 인 칸은 없음.
+const kstDay = v => { const n = Date.parse(v || ""); return n ? new Date(n + 9 * 36e5).toISOString().slice(0, 10) : ""; };
+function addUp(rows) {
+  const k = ["part", "labor", "out", "sum", "gen", "ins", "wLabor", "wPart", "mLabor", "mPart", "mwLabor", "mwPart", "cash", "card", "online", "inM", "inMdone", "inB", "inAll"];
+  const x = Object.fromEntries(k.map(n => [n, rows.reduce((t, r) => t + (Number(r?.[n]) || 0), 0)]));
+  x.war = x.wLabor + x.wPart; x.all = x.sum + x.war; x.etc = Math.max(0, x.sum - x.part - x.labor - x.out);
+  x.mAll = x.mLabor + x.mPart + x.mwLabor + x.mwPart;
+  return x;
+}
+export function salesRange(when, today) {
+  const s = squash(when);
+  if (!s) return [today, today];
+  const back = n => [addDays(today, -(n - 1)), today];
+  if (/부터/.test(s)) return whenRange(when, today);
+  if (/^(최근)?(일주일|한주|1주일|7일)(간|동안)?/.test(s)) return back(7);
+  if (/^최근(한달|1달|30일)/.test(s)) return back(30);
+  const nd = /^최근(\d+)일/.exec(s); if (nd) return back(Math.min(366, Math.max(1, Number(nd[1]))));
+  if (/^(한달|월매출)/.test(s)) return whenRange("이번 달", today);
+  const ly = /^작년(\d{1,2})월(달)?$/.exec(s), y = Number(today.slice(0, 4)) - 1;
+  if (ly && +ly[1] >= 1 && +ly[1] <= 12) { const a = `${y}-${ly[1].padStart(2, "0")}-01`; return [a, addDays(addDays(a, 31).slice(0, 8) + "01", -1)]; }
+  if (/^작년(한해|전체)?$/.test(s)) return [`${y}-01-01`, `${y}-12-31`];
+  return whenRange(when, today);
+}
+export function salesReport(bolt, when, today = koreaToday()) {
+  const D = bolt?.d, at = Date.parse(bolt?.meta?.at || "");
+  if (!D || !at) return "볼트 매출 자료가 아직 올라오지 않았습니다. 사무실에서 볼트 자료를 켜야 한다고 짧게 말할 것.";
+  const range = salesRange(when, today);
+  if (!range) return `「${when}」이 언제인지 알아듣지 못했습니다. 오늘 · 일주일 · 이번 달 · 지난달 · 11월처럼 다시 물어보세요.`;
+  let [a, b] = range; const upto = kstDay(bolt.meta.at), first = String(bolt.meta.first || "").replace(/^(\d{4})(\d\d)(\d\d)$/, "$1-$2-$3");
+  const span = (x, y) => { const out = [], miss = []; for (let d = x; d <= y; d = addDays(d, 1)) { const r = D[d.replace(/-/g, "")]; r ? out.push([d, r]) : miss.push(d); } return { rows: out, miss }; };
+  const label = (x, y) => { const yr = x.slice(0, 4) !== today.slice(0, 4) ? x.slice(0, 4) + "년 " : ""; return yr + (x === y ? md(x) : `${md(x)}~${md(y)}`); };
+  const t = new Date(at + 9 * 36e5), hm = `${md(upto)} ${t.getUTCHours()}시 ${t.getUTCMinutes()}분`;
+  const out = [`볼트 기준(${hm}까지). 금액은 부가세 뺀 것. 물어본 것만 한두 문장으로 답하고, 나머지는 더 물으실 때 말할 것.`];
+  if (first && b < first) return `볼트 매출 자료는 ${label(first, first)}부터 있습니다. 그보다 앞은 없다고 말할 것.`;
+  if (first && a < first) { a = first; out.push(`자료가 ${label(first, first)}부터라 그날부터 셈.`); }
+  if (a > upto) { out.push(`${label(a, b)} 숫자는 아직 안 들어왔음. 대신 가장 최근인 ${md(upto)} 숫자를 날짜와 함께 말할 것.`); a = b = upto; }
+  else if (b > upto) { b = upto; out.push(`${md(upto)}까지의 숫자라고 말할 것.`); }
+  const { rows, miss } = span(a, b), x = addUp(rows.map(r => r[1])), W = v => v ? (v < 100000 ? won(v) : "약 " + won(Math.round(v / 10000) * 10000)) : "0원";
+  if (miss.length) out.push(`주의: ${miss.slice(0, 3).map(md).join(", ")}${miss.length > 3 ? ` 외 ${miss.length - 3}일` : ""} 자료가 빠져 있어 실제보다 적을 수 있음.`);
+  out.push(`[${a === today && b === today ? "오늘 " : ""}${label(a, b)}]`,
+    `들어온 차: 경정비(정비과) ${x.inM}대${a === b ? `(그중 끝난 차 ${x.inMdone}대)` : ""}, 판금 · 도장 ${x.inB}대.`,
+    `매출 합계 ${wonSay(x.all) || "0원"}(보증 포함). 그중 정비과 ${W(x.mAll)}.`,
+    `나누면: 일반 ${W(x.gen)}, 보험 ${W(x.ins)}, 보증 ${W(x.war)}.`,
+    `공임 ${W(x.labor + x.wLabor)}, 부품 ${W(x.part + x.wPart)}${x.out ? `, 외주 ${W(x.out)}` : ""}${x.etc ? `, 기타 ${W(x.etc)}` : ""}. 이 안에 보증 공임 ${W(x.wLabor)}, 보증 부품 ${W(x.wPart)} 들어 있음.`,
+    `정비과만: 공임 ${W(x.mLabor + x.mwLabor)}, 부품 ${W(x.mPart + x.mwPart)}.`,
+    `손님에게 받은 돈: 카드 ${W(x.card)}, 현금 ${W(x.cash)}, 온라인 입금 ${W(x.online)}.`);
+  // 견주기: 하루는 전날, 달은 지난달 같은 날까지(아니면 앞달 전체), 그 밖에는 바로 앞 같은 길이.
+  const len = daysBetween(a, b) + 1, month = a.endsWith("-01") && a.slice(0, 7) === b.slice(0, 7) && len > 1;
+  let c, d, name;
+  if (month) {
+    const end = addDays(a, -1), whole = addDays(b, 1).endsWith("-01");
+    c = end.slice(0, 8) + "01"; d = whole ? end : [end.slice(0, 8) + b.slice(8), end].sort()[0]; name = whole ? "그 앞달" : "지난달 같은 날까지";
+  } else { d = addDays(a, -1); c = addDays(d, 1 - len); name = len === 1 ? "전날" : `그 앞 ${len}일`; }
+  if ((!first || c >= first) && len <= 100) {
+    const p = span(c, d);
+    if (!p.miss.length) { const y = addUp(p.rows.map(r => r[1])), diff = x.all - y.all; out.push(`견주기: ${name}(${label(c, d)}) 매출 ${W(y.all)}, 경정비 ${y.inM}대 → 매출이 ${diff ? `${W(Math.abs(diff))} ${diff > 0 ? "늘었음" : "줄었음"}` : "같음"}.`); }
+  }
+  if (len > 6) {
+    const work = rows.map(([k, r]) => [k, addUp([r]).all]).filter(r => r[1] > 0).sort((p, q) => q[1] - p[1]);
+    if (work.length) out.push(`가장 많은 날 ${md(work[0][0])} ${W(work[0][1])}. 매출 있는 ${work.length}일 하루 평균 ${W(Math.round(x.all / work.length))}.`);
+  }
+  return out.join("\n").slice(0, 1800);
 }
 
 // ── P드라이브 서류 요약이 얼마나 새것인지 ──
