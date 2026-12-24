@@ -35,6 +35,17 @@ const carName = r => [String(r.carModel || "").trim(), squash(r.carNum)].filter(
 const plateRe = /^(?:[가-힣]{2})?\d{2,3}[가-힣]\d{4}$/;
 const squash = v => String(v ?? "").normalize("NFC").replace(/[\s.,-]/g, "").toUpperCase();
 
+// AOS 의 줄임 이름을 대표님이 듣고 바로 아는 이름으로(2026-12-23 「보험사는 어디였어?」에 "DB" 를 보험사로 못 알아봄).
+const INSURER = { "DB": "DB손해보험", "KB": "KB손해보험", "삼성": "삼성화재", "현대": "현대해상", "한화": "한화손해보험", "한화(구 캐롯)": "한화손해보험(옛 캐롯)",
+  "메리츠": "메리츠화재", "롯데": "롯데손해보험", "흥국": "흥국화재", "AXA": "악사손해보험", "하나": "하나손해보험", "캐롯": "캐롯손해보험", "예별(구 MG)": "예별손해보험(옛 MG)" };
+export const insurerName = v => { const k = String(v || "").trim(); return INSURER[k] || k; };
+// 말로 할 금액: 만 원 단위를 먼저, 정확한 값은 괄호로(자비스가 끝자리까지 읽지 않게).
+export function wonSay(v) {
+  const exact = won(v);
+  if (!exact || v < 100000 || v % 10000 === 0) return exact;
+  return `약 ${won(Math.round(v / 10000) * 10000)}(정확히 ${exact})`;
+}
+
 // "57고 8299", "오칠고 팔이구구", "8299", "팔이구구" → "57고8299" / "8299"
 export function heardPlate(input) {
   let s = squash(input).replace(/(?:번|차량|차)$/, "");
@@ -89,6 +100,8 @@ export function vehicleReport(store, lookup, spoken, today = koreaToday(), docs 
       const claims = docs === undefined || docsStale ? null : Object.values(docs || {}).filter(d => d?.kind === "claim");
       const noClaim = claims && !claims.length;
       working = !out || !!noClaim;
+      const stage = { "입고": "아직 작업 시작 전(입고만 된 상태)", "수리대기": "아직 작업 시작 전(수리 대기)", "수리중": "작업을 시작해 수리하는 중", "수리완료": "수리는 끝났고 출고만 남음", "금일 출고예정": "수리는 끝났고 오늘 출고 예정" }[r.status];
+      if (!out && stage) lines.push(`작업 진행: ${stage}. "작업 시작했어?", "다 끝났어?"에는 이 줄로 답할 것.`);
       if (!out) lines.push(`작업 상태: 아직 작업 중(UN 에 출고 처리가 없음${noClaim ? ", P드라이브에 청구서도 없음" : ""})${r.outDate && day(r.outDate) < today ? `. 출고 예정일 ${md(day(r.outDate))}이 지났음` : ""}. "아직 작업 중인 차량입니다"라고 말할 것.`);
       else if (noClaim) lines.push(`작업 상태: UN 에는 출고로 돼 있지만 P드라이브에 청구서가 없어 아직 작업 중인 차량(청구 마무리 전). "아직 작업 중인 차량입니다"라고 말할 것.`);
       else if (claims) lines.push("작업 상태: 끝남(UN 출고 처리, P드라이브 청구서 있음).");
@@ -104,8 +117,8 @@ export function vehicleReport(store, lookup, spoken, today = koreaToday(), docs 
     : `들어온 돈: 아직 없음. AOS 에 이 차 청구 기록이 없습니다${up ? `(AOS 자료는 ${md(up)} 올린 것이라 그 뒤 청구는 빠져 있을 수 있음)` : ""}.`);
   rows.forEach(r => {
     const clear = r.paid > 0 && won(r.paid) && r.payDate && !BAD_PAY.test(r.status);
-    lines.push(`들어온 돈(${[r.insurer, r.cover].filter(Boolean).join(" ") || "보험"}): 청구 ${won(r.amount) || "금액 미상"}${r.claimDate ? `(${md(r.claimDate)} 청구)` : ""}, `
-      + (clear ? `보험사 지급 ${won(r.paid)}(${md(r.payDate)}).` : `아직 지급 안 됐습니다${r.claimDate ? `(청구한 지 ${daysBetween(r.claimDate, today)}일)` : ""}.`));
+    lines.push(`들어온 돈(${[r.insurer && `보험사 ${insurerName(r.insurer)}`, r.cover && `담보 ${r.cover}`].filter(Boolean).join(", ") || "보험"}): 청구 ${wonSay(r.amount) || "금액 미상"}${r.claimDate ? `(${md(r.claimDate)} 청구)` : ""}, `
+      + (clear ? `보험사 지급 ${wonSay(r.paid)}(${md(r.payDate)}).` : `아직 지급 안 됐습니다${r.claimDate ? `(청구한 지 ${daysBetween(r.claimDate, today)}일)` : ""}.`));
     if (r.caseMatched && won(r.deductible)) lines.push(`UN 기재 면책금 ${won(r.deductible)}(받았는지는 UN 에 없음).`);
     if (r.caseMatched && won(r.vat)) lines.push(`UN 기재 부가세 ${won(r.vat)}(지급액에 더하지 말 것).`);
   });
@@ -115,8 +128,8 @@ export function vehicleReport(store, lookup, spoken, today = koreaToday(), docs 
   // ── 견적 · 청구 금액(P드라이브) ──
   const list = Object.values(docs || {}).filter(d => d && Number.isSafeInteger(d.total)).sort((a, b) => String(b.date || b.mtime).localeCompare(String(a.date || a.mtime)));
   const est = list.find(d => d.kind === "estimate"), clm = list.find(d => d.kind === "claim");
-  if (clm) lines.push(`청구서 금액: 총액 ${won(clm.total)}(부가세 포함, ${clm.date ? md(clm.date) + " 발행" : "날짜 미상"}${list.filter(d => d.kind === "claim").length > 1 ? `, 청구서 ${list.filter(d => d.kind === "claim").length}장 중 최근 것` : ""}).`);
-  if (est) lines.push(`견적 금액: 총액 ${won(est.total)}(부가세 포함, 부품 ${won(est.parts) || "?"} · 공임 ${won(est.labor) || "?"}, ${est.date ? md(est.date) + " 견적서" : "견적서"}).`);
+  if (clm) lines.push(`청구서 금액: 총액 ${wonSay(clm.total)}(부가세 포함, ${clm.date ? md(clm.date) + " 발행" : "날짜 미상"}${list.filter(d => d.kind === "claim").length > 1 ? `, 청구서 ${list.filter(d => d.kind === "claim").length}장 중 최근 것` : ""}).`);
+  if (est) lines.push(`견적 금액: 총액 ${wonSay(est.total)}(부가세 포함, 부품 ${wonSay(est.parts) || "?"} · 공임 ${wonSay(est.labor) || "?"}, ${est.date ? md(est.date) + " 견적서" : "견적서"}).`);
   if (!clm && !est) lines.push(docs === undefined ? "견적 금액: 서류 자료를 지금 못 읽음." : "견적 금액: P드라이브에 이 차 견적서 · 청구서 PDF 가 아직 없음(견적 전).");
 
   // ── 판수(도장한 판 수) ──
@@ -354,7 +367,7 @@ const WMO = { 0: "맑음", 1: "대체로 맑음", 2: "구름 조금", 3: "흐림
   56: "어는 이슬비", 57: "강한 어는 이슬비", 61: "약한 비", 63: "비", 65: "강한 비", 66: "어는 비", 67: "강한 어는 비", 71: "약한 눈", 73: "눈", 75: "강한 눈",
   77: "싸락눈", 80: "소나기", 81: "소나기", 82: "강한 소나기", 85: "약한 눈소나기", 86: "강한 눈소나기", 95: "천둥번개", 96: "천둥번개와 우박", 99: "강한 천둥번개와 우박" };
 export const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=37.5446&longitude=127.0560&current=temperature_2m,apparent_temperature,weather_code"
-  + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=2";
+  + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7";
 export const AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=37.5446&longitude=127.0560&current=pm10,pm2_5&timezone=Asia%2FSeoul";
 const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 export function nowLine(now = Date.now()) {
@@ -371,6 +384,16 @@ export function weatherReport(w, air, now = Date.now()) {
     if (d.temperature_2m_max?.[i] == null) return;
     out.push(`${label} ${WMO[d.weather_code?.[i]] || ""}, 최고 ${r(d.temperature_2m_max[i])}도 최저 ${r(d.temperature_2m_min[i])}도, 비 · 눈 올 확률 ${d.precipitation_probability_max?.[i] ?? "?"}%.`);
   });
+  // 일주일 흐름: 「언제부터 추워져」에 답할 수 있게 날짜별 최고 · 최저와 가장 추운 날.
+  const week = (d.time || []).map((t, i) => ({ t, hi: d.temperature_2m_max?.[i], lo: d.temperature_2m_min?.[i], code: d.weather_code?.[i] })).filter(x => x.hi != null && x.lo != null).slice(2);
+  if (week.length) {
+    const name = t => `${Number(t.slice(8, 10))}일(${DAYS[new Date(t + "T00:00:00Z").getUTCDay()]})`;
+    out.push("이후: " + week.map(x => `${name(x.t)} ${WMO[x.code] || ""} ${r(x.hi)}/${r(x.lo)}도`).join(", ") + ".");
+    const all = (d.time || []).map((t, i) => ({ t, lo: d.temperature_2m_min?.[i] })).filter(x => x.lo != null);
+    const cold = all.reduce((a, b) => b.lo < a.lo ? b : a);
+    const drop = all.find((x, i) => i > 0 && x.lo <= all[0].lo - 4);
+    out.push(`일주일 중 가장 추운 날은 ${name(cold.t)} 최저 ${r(cold.lo)}도.` + (drop ? ` 오늘보다 4도 넘게 추워지는 첫날은 ${name(drop.t)}.` : " 오늘보다 크게 추워지는 날은 없음."));
+  }
   const pm10 = air?.current?.pm10, pm25 = air?.current?.pm2_5;
   const grade = (v, cut) => v == null ? "" : v <= cut[0] ? "좋음" : v <= cut[1] ? "보통" : v <= cut[2] ? "나쁨" : "매우 나쁨";
   if (pm10 != null || pm25 != null) out.push(`미세먼지 ${grade(pm10, [30, 80, 150])}(${r(pm10)}), 초미세먼지 ${grade(pm25, [15, 35, 75])}(${r(pm25)}).`);
