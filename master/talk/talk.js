@@ -7,7 +7,7 @@ import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, Google
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { listenForMessages, setupPush } from "./msg.js?v=t10";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
-import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t13";
+import { vehicleReport, fleetReport, nearCars, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t14";
 import { HELLO, shouldGreet, asked, answered, newsNote } from "./news.js?v=t19";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
@@ -36,11 +36,12 @@ function startData() {
   unsub.forEach(f => f()); unsub = [];
   const bind = (path, key, flag) => unsub.push(onValue(ref(db, path),
     s => { store[key] = s.val() || {}; store[flag] = true; },
-    () => { store[key] = {}; store[flag] = false; }));
+    () => { store[key] = {}; store[flag] = false; store.lost = true; }));
   bind("records", "records", "recordsReady");
   bind("aosClaims", "aos", "aosReady");
 }
 async function ready(ms = 6000, flag = "recordsReady") {
+  if (store.lost && !store[flag]) { store.lost = false; startData(); }   // 자료 연결이 끊겼으면 다시 잇는다
   const t = Date.now();
   while (!store[flag] && Date.now() - t < ms) await new Promise(r => setTimeout(r, 200));
 }
@@ -55,7 +56,7 @@ function resolvePlate(spoken) {
     let data; try { data = lookupCEO(store, plate); } catch { data = {}; }
     if (data.candidates?.length > 1) return { error: `끝번호 ${plate} 차량이 ${data.candidates.length}대 있습니다: ${data.candidates.slice(0, 5).join(", ")}. 어느 차인지 물어보세요.` };
     const full = String(data.records?.[0]?.plate || data.candidates?.[0] || "").replace(/\s/g, "");
-    if (!/\d[가-힣]\d{4}$/.test(full)) return { error: `끝번호 ${plate} 차량을 UN 에서 찾지 못했습니다. 전체 차량번호를 말해 달라고 하세요.` };
+    if (!/\d[가-힣]\d{4}$/.test(full)) return { error: nearCars(store, plate) };
     plate = full.replace(/^[가-힣]{2}(?=\d)/, "");
   }
   return { plate };
@@ -113,6 +114,16 @@ async function weatherTool() {
   const [w, air] = await Promise.all([grab(WEATHER_URL), grab(AIR_URL)]);
   return w ? weatherReport(w, air) : nowLine() + "\n날씨 정보를 지금 받아오지 못했습니다.";
 }
+
+// 도구에서 오류가 나면 한 번 더 해 보고, 그래도 안 되면 다시 말씀해 달라고 한다.
+const safe = f => async args => {
+  poke();
+  for (let i = 0; i < 2; i++) {
+    try { return await f(args || {}); }
+    catch { if (!i) await new Promise(r => setTimeout(r, 300)); }
+  }
+  return "자료를 불러오지 못했습니다. \"잠시 연결이 안 됐습니다. 한 번만 다시 말씀해 주세요\"라고 말하세요.";
+};
 
 // ── 화면 ──
 function show(name) { for (const k of ["boot", "login", "talk"]) ui[k].hidden = k !== name; }
@@ -188,14 +199,14 @@ async function start(plain = false) {
       dynamicVariables: { today: koreaToday() },
       ...(greet ? { overrides: { agent: { firstMessage: HELLO } } } : {}),
       clientTools: {
-        lookup_vehicle: async ({ plate }) => { poke(); return vehicleTool(plate); },
-        fleet_status: async () => { poke(); await ready(); return fleetReport(store); },
-        document_report: async ({ plate }) => { poke(); return docTool(plate); },
-        money_status: async () => { poke(); await ready(); await ready(6000, "aosReady"); return moneyReport(store); },
-        find_vehicle: async ({ model, when } = {}) => { poke(); await ready(); return findReport(store, model, when); },
-        today_briefing: async () => { poke(); return briefTool(); },
-        weather: async () => { poke(); return weatherTool(); },
-        shop_sales: async ({ when } = {}) => { poke(); return salesTool(when); }
+        lookup_vehicle: safe(({ plate }) => vehicleTool(plate)),
+        fleet_status: safe(async () => { await ready(); return fleetReport(store); }),
+        document_report: safe(({ plate }) => docTool(plate)),
+        money_status: safe(async () => { await ready(); await ready(6000, "aosReady"); return moneyReport(store); }),
+        find_vehicle: safe(async ({ model, when }) => { await ready(); return findReport(store, model, when); }),
+        today_briefing: safe(() => briefTool()),
+        weather: safe(() => weatherTool()),
+        shop_sales: safe(({ when }) => salesTool(when))
       },
       onConnect: () => { poke(); },
       onDisconnect: () => {

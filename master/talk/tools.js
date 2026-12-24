@@ -66,6 +66,28 @@ function mask(memo) {
     .replace(/\s+/g, " ").trim().slice(0, 220);
 }
 
+// 말한 번호가 UN 에 없을 때: 「기록이 없습니다」로 끝내지 않고, 비슷한 번호와 공장 안 차를 알려 준다(12/23 「티볼리 8993」).
+export function nearCars(store, id, today = koreaToday()) {
+  const four = String(id).slice(-4), latest = new Map();
+  for (const r of Object.values(store?.records || {})) {
+    const n = squash(r?.carNum); if (!r || r._deletedAt || !plateRe.test(n)) continue;
+    if (!latest.has(n) || day(r.inDate) > day(latest.get(n).inDate)) latest.set(n, r);
+  }
+  const all = [...latest].map(([n, r]) => ({ last: n.slice(-4), r, open: ACTIVE.includes(r.status) }))
+    .sort((a, b) => day(b.r.inDate).localeCompare(day(a.r.inDate)));
+  const name = c => `${String(c.r.carModel || "").trim() || "차종 미기재"} ${c.last}`;
+  // 네 자리 중 세 자리가 같거나, 순서만 바뀐 번호
+  const close = c => c.last === four ? 5 : [...c.last].sort().join("") === [...four].sort().join("") ? 4 : [...c.last].filter((x, i) => x === four[i]).length;
+  const like = all.filter(c => close(c) >= 3 && (c.open || daysBetween(day(c.r.outDate) || day(c.r.inDate), today) <= 60))
+    .sort((a, b) => close(b) - close(a) || b.open - a.open).slice(0, 3);
+  const inside = all.filter(c => c.open);
+  return [`번호 ${id} 차량은 UN 에 없음. 번호를 잘못 들었거나 잘못 말씀하신 것일 수 있음. "기록이 없습니다"로만 끝내지 말 것.`,
+    like.length ? `비슷한 번호: ${like.map(c => name(c) + (c.open ? "(공장에 있음)" : day(c.r.outDate) ? `(${md(day(c.r.outDate))} 출고)` : "")).join(", ")}.` : "비슷한 번호는 없음.",
+    inside.length ? `지금 공장에 있는 차: ${inside.slice(0, 40).map(name).join(", ")}.` : "",
+    `대표님이 차종을 말씀하셨으면 위에서 같은 차종만 골라 "${four}은 없고, 공장에 있는 ○○는 ○○○○, ○○○○입니다. 어느 차인가요?"처럼 한 문장으로 물을 것. 차종을 안 말씀하셨으면 비슷한 번호만 말하고, 그것도 없으면 차종을 물을 것. 공장에 있는 차를 전부 읽지 말 것.`,
+  ].filter(Boolean).join("\n");
+}
+
 // docs: 그 차의 ceoDocs(P드라이브 서류 요약). undefined 면 못 읽은 것(청구서 유무로 판단하지 않음).
 // docsStale: P드라이브 정리가 멈춰 있음 → 금액은 말하되 청구서가 없다는 것으로 작업 중을 판단하지 않는다.
 // 대표님은 막히는 답을 한 번 들으면 다시 안 쓰신다(사장님 2026-12-22): 어떤 질문이 와도 바로 답할 수 있게
@@ -81,6 +103,7 @@ export function vehicleReport(store, lookup, spoken, today = koreaToday(), docs 
     const names = data.candidates.slice(0, 5).join(", ");
     return `끝번호 ${id} 차량이 ${data.candidates.length}대 있습니다: ${names}. 어느 차인지 앞자리를 물어보세요.`;
   }
+  if (!data.records?.length && !data.rows?.length && !Object.keys(docs || {}).length) return nearCars(store, id, today);
   const lines = [`조회 번호 ${id}. 오늘(한국) ${today}. UN 기록 기준으로 단정해서 말할 것("확인이 안 된다"고 하지 말 것).`];
   const visits = data.records || [];
   if (!visits.length) lines.push("UN 입고 기록 없음.");

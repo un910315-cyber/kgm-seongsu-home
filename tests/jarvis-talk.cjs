@@ -100,6 +100,12 @@ const assert = require("assert");
   // 브리핑에 볼트 줄이 붙고, 밑줄로 시작하는 칸을 서류로 세지 않는다
   v = T.briefReport(store, { _meta: {}, _bolt: bolt }, today);
   ok("브리핑: 볼트 줄", /볼트 오늘: 경정비 5대 들어옴. KGM 경정비 매출 약 120만 원, KGM 사고차 매출 약 210만 원/.test(v) && /아직 없음/.test(v), v);
+  // 12/23 「티볼리, 8993」 → 「기록이 없습니다」로 끝나지 않게
+  v = T.vehicleReport(store, lookup, "1112", today, {}, false);
+  ok("없는 번호: 비슷한 번호를 알려 줌", /번호 1112 차량은 UN 에 없음/.test(v) && /비슷한 번호: 토레스 1111\(공장에 있음\)/.test(v) && !DEAD.test(v), v);
+  ok("없는 번호: 공장 안 차만, 나간 차는 빼고", /지금 공장에 있는 차: 렉스턴 스포츠 2222, 토레스 1111\./.test(v), v);
+  ok("없는 번호: 출고 두 달 안이면 비슷한 번호로", /티볼리 5555\(11월 10일 출고\)/.test(T.nearCars(store, "5556", today)) && /비슷한 번호는 없음/.test(T.nearCars(store, "5556", "2027-03-01")), "");
+  ok("없는 번호: 앞자리만 틀린 전체 번호", /비슷한 번호: 토레스 1111/.test(T.nearCars(store, "99가1111", today)), "");
   // 업데이트 소개: 새 업데이트마다 한 번만
   const N = await import(pathToFileURL(path.join(__dirname, "../master/talk/news.js"))), D0 = N.NEWS.date;
   ok("소개: 처음 켜면 여쭘", N.shouldGreet(null, D0) && N.shouldGreet({ id: "옛것", done: true }, D0), "");
