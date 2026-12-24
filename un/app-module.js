@@ -1543,6 +1543,8 @@
   function _aosClaimKey(c, fallback) {
     return ((c.insurer || '_') + '|' + (c.receiptNo || fallback || '') + '|' + (c.carNum || '')).replace(/[.#$/\[\]]/g, '_');
   }
+  // 소유자가 *** 로 시작하면(***, ***88 등) 2팀 차량이라 우리 매출이 아니다. 000 · * 한 개는 우리 차(2026-12-24)
+  function _aosTeam2(owner) { return String(owner || '').trim().startsWith('***'); }
   // 옛 자료는 키에 차량번호가 없다 → 저장된 키 대신 내용으로 다시 맞춰 비교한다
   function _aosNewlyPaid(latest, prev) {
     const paidBefore = {};
@@ -1555,7 +1557,7 @@
 
   let aosClaimsData = {};
 
-  // 보험청구 현황 엑셀 파싱 → 소유자***·쌍용차 제외 → 오늘 날짜로 저장
+  // 보험청구 현황 엑셀 파싱 → 소유자 ***로 시작(2팀) 제외 → 오늘 날짜로 저장
   function handleAosExcel(file) {
     if (!file) return;
     const statusEl = document.getElementById('aosExcelStatus');
@@ -1573,7 +1575,7 @@
           if (!r) continue;
           const carNum = String(r[7] || '').trim();      // H 차량번호
           if (!carNum) continue;
-          if (String(r[9] || '').trim() === '***') { exStar++; continue; }  // J 소유자
+          if (_aosTeam2(r[9])) { exStar++; continue; }  // J 소유자
           const carName = String(r[8] || '').trim();      // I 차량명 (KGM 쌍용차 포함)
           const claimAmount = _aosNum(r[10]);              // K 청구금액
           // 렌트카(하/호/허 번호판)의 마이너스 청구는 제외

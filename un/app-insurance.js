@@ -177,7 +177,7 @@ function handleAosFile(file) {
       const 미결 = rows.filter(r => {
         const 지급일자없음 = !r['지급일자'] || r['지급일자'].toString().trim() === '';
         const 지급금액없음 = !r['지급금액'] || r['지급금액'].toString().trim() === '' || Number(r['지급금액']) === 0;
-        const 소유자제외 = (r['소유자']||'').toString().trim() !== '***';
+        const 소유자제외 = !(r['소유자']||'').toString().trim().startsWith('***');  // ***, ***88 = 2팀 차량
         const 청구일자있음 = r['청구일자'] && r['청구일자'].toString().trim() !== '';
         return 지급일자없음 && 지급금액없음 && 소유자제외 && 청구일자있음;
       });
