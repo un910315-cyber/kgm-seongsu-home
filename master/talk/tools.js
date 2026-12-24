@@ -224,6 +224,16 @@ function claimsOf(store) {
     paid: Number.isSafeInteger(c.payAmount) ? c.payAmount : null, payDate: cal(c.payDate), status: String(c.status || "").trim()
   })) : [] };
 }
+// KGM(옛 쌍용)은 UN 매출보고(un/app-module.js KGM_MODELS)와 같은 기준. 볼트에는 KGM 차만 있고, 외제차 · 국산 타사 차는 AOS 에만 있다.
+const KGM_CAR = /렉스턴|무쏘|무소|로디우스|코란도|액티언|엑티언|이스타나|체어맨|카이런|티볼리|토레스|토래스/;
+const KOR_CAR = /[가-힣]|^(G[789]0|GV\d0|EQ900|K\d|EV\d|SM\d|QM\d|XM3|i[34]0)/i;   // AOS 는 외제차 이름을 영문으로 적는다
+export const maker = name => KGM_CAR.test(name) ? "kgm" : KOR_CAR.test(name) ? "kor" : "imp";
+function byMaker(list) {
+  const g = { kgm: [0, 0], imp: [0, 0], kor: [0, 0] };
+  for (const c of list) { const x = g[maker(c.model)]; x[0]++; x[1] += c.amount || 0; }
+  return g;
+}
+const makerLine = list => { const g = byMaker(list); return [["KGM", g.kgm], ["외제차", g.imp], ["국산 타사 차", g.kor]].filter(x => x[1][0]).map(([n, [k, v]]) => `${n} ${k}건 ${manSay(v)}`).join(", "); };
 const isPaid = c => c.paid > 0 && !!c.payDate && !BAD_PAY.test(c.status);
 const prevMonth = m => { const [y, n] = m.split("-").map(Number); return n === 1 ? `${y - 1}-12` : `${y}-${String(n - 1).padStart(2, "0")}`; };
 function monthLine(list, m, label) {
@@ -231,6 +241,8 @@ function monthLine(list, m, label) {
   const sum = (a, k) => a.reduce((t, c) => t + c[k], 0);
   return `${label}(${Number(m.slice(5))}월): 청구 ${cl.length}건 ${won(sum(cl, "amount")) || "0원"}, 보험사 지급 ${pd.length}건 ${won(sum(pd, "paid")) || "0원"}.`;
 }
+
+const claimSplit = (list, m) => { const s = makerLine(list.filter(c => c.amount > 0 && c.claimDate.startsWith(m))); return s ? `  청구를 나누면: ${s}.` : ""; };
 
 export function moneyReport(store, today = koreaToday()) {
   if (store?.aosReady === false) return "AOS 청구 자료를 읽지 못했습니다(관리자 계정만 볼 수 있음).";
@@ -246,9 +258,10 @@ export function moneyReport(store, today = koreaToday()) {
   return [
     `AOS 청구 자료 기준(${md(up)} 올림, 오늘 ${today}). 보험사가 지급한 금액이며 통장 입금은 별도 확인. 부가세 · 면책금은 들어 있지 않음.`,
     late > 3 ? `주의: AOS 자료를 ${late}일 전에 올려서 그 뒤 청구 · 지급은 빠져 있음. 미지급 숫자가 실제보다 클 수 있다고 꼭 말할 것.` : "",
-    monthLine(list, month, "이번 달"),
-    monthLine(list, prevMonth(month), "지난달"),
-    unpaid.length ? `아직 지급 안 된 청구 ${unpaid.length}건, 청구액 합계 ${won(sum(unpaid))}.` : "아직 지급 안 된 청구 없음.",
+    "이 숫자는 KGM 차와 외제차 · 국산 타사 차를 모두 합한 보험 청구임. 합계를 말할 때 「외제차까지 합해서」라고 밝히고, 나눈 금액도 함께 말할 것.",
+    monthLine(list, month, "이번 달"), claimSplit(list, month),
+    monthLine(list, prevMonth(month), "지난달"), claimSplit(list, prevMonth(month)),
+    unpaid.length ? `아직 지급 안 된 청구 ${unpaid.length}건, 청구액 합계 ${won(sum(unpaid))}(${makerLine(unpaid)}).` : "아직 지급 안 된 청구 없음.",
     old.length ? `그중 청구한 지 30일 넘은 건 ${old.length}건 ${won(sum(old))}. 오래된 순: ${old.slice(0, 3).map(c => `${[c.model, c.plate].filter(Boolean).join(" ")} ${c.insurer} ${c.cover} ${won(c.amount)}, ${c.age}일째`).join(" / ")}${old.length > 3 ? ` 외 ${old.length - 3}건` : ""}.` : "",
     old.some(c => c.age >= 180) ? `6개월 넘은 건 ${old.filter(c => c.age >= 180).length}건은 받기 어려운 건이거나 AOS 에 지급 기록만 빠진 것일 수 있어 사무실 확인 필요.` : "",
     drafts ? `AOS 에서 아직 작성 중(청구 전)인 건 ${drafts}건.` : "",
@@ -348,9 +361,9 @@ export function briefReport(store, docs, today = koreaToday()) {
     if (st) out.push(st);
   }
   const b = docs?._bolt, t0 = b?.d?.[today.replace(/-/g, "")];
-  if (t0 && kstDay(b.meta?.at) === today) { const x = addUp([t0]); out.push(`볼트 오늘: 경정비 ${x.inM}대, 매출 ${wonSay(x.all) || "0원"}(보증 포함, 부가세 뺌).`); }
+  if (t0 && kstDay(b.meta?.at) === today) { const x = addUp([t0]); out.push(`볼트 오늘: 경정비 ${x.inM}대 들어옴. KGM 경정비 매출 ${manSay(x.light)}, KGM 사고차 매출 ${manSay(x.crash)}(부가세 뺌, 외제차는 안 들어 있음).`); }
   const { up, list } = claimsOf(store);
-  if (up && list.length) out.push(monthLine(list, today.slice(0, 7), "이번 달 AOS") + ` (AOS 자료는 ${md(up)} 올린 것)`);
+  if (up && list.length) out.push(monthLine(list, today.slice(0, 7), "이번 달 AOS(외제차까지 합한 보험 청구)") + ` (AOS 자료는 ${md(up)} 올린 것)`);
   return out.filter(Boolean).join("\n").slice(0, 1800);
 }
 
@@ -361,9 +374,12 @@ function addUp(rows) {
   const k = ["part", "labor", "out", "sum", "gen", "ins", "wLabor", "wPart", "mLabor", "mPart", "mwLabor", "mwPart", "cash", "card", "online", "inM", "inMdone", "inB", "inAll"];
   const x = Object.fromEntries(k.map(n => [n, rows.reduce((t, r) => t + (Number(r?.[n]) || 0), 0)]));
   x.war = x.wLabor + x.wPart; x.all = x.sum + x.war; x.etc = Math.max(0, x.sum - x.part - x.labor - x.out);
-  x.mAll = x.mLabor + x.mPart + x.mwLabor + x.mwPart;
+  // 경정비 = 정비과 일반 + 보증 전부, 사고차 = 나머지(판금 · 도장, 외주). 둘을 더하면 x.all.
+  x.crash = rows.reduce((t, r) => t + Math.max(0, (Number(r?.sum) || 0) - (Number(r?.mLabor) || 0) - (Number(r?.mPart) || 0)), 0);
+  x.light = x.all - x.crash;
   return x;
 }
+const manSay = v => v < 0 ? "마이너스 " + manSay(-v) : v ? (v < 100000 ? won(v) : "약 " + won(Math.round(v / 10000) * 10000)) : "0원";
 export function salesRange(when, today) {
   const s = squash(when);
   if (!s) return [today, today];
@@ -378,28 +394,38 @@ export function salesRange(when, today) {
   if (/^작년(한해|전체)?$/.test(s)) return [`${y}-01-01`, `${y}-12-31`];
   return whenRange(when, today);
 }
-export function salesReport(bolt, when, today = koreaToday()) {
+// 볼트에 없는 차(외제차 · 국산 타사): AOS 보험 청구를 청구한 날로 센다. KGM 건은 볼트와 겹치므로 여기서 뺀다.
+function otherCars(store, a, b, kgm) {
+  const { up, list } = claimsOf(store);
+  if (!up || !list.length) return ["외제차와 국산 타사 차는 볼트에 없고 AOS 자료도 아직 없어 이 숫자에 안 들어 있음. KGM 차만의 매출이라고 말할 것."];
+  if (a > up) return [`외제차와 국산 타사 차는 볼트에 없음. AOS 자료가 ${md(up)}까지라 그 뒤 청구는 아침에 새 자료가 들어와야 나옴. KGM 차만의 매출이라고 말할 것.`];
+  const g = byMaker(list.filter(c => c.amount > 0 && c.claimDate >= a && c.claimDate <= b)), one = ([n, v]) => n ? `${n}건 ${manSay(v)}` : "청구 없음", rest = g.imp[1] + g.kor[1];
+  return [`볼트에 없는 차(AOS 보험 청구${b > up ? `, ${md(up)} 자료까지` : ""}): 외제차 ${one(g.imp)}, 국산 타사 차(현대 · 기아 · 제네시스 등) ${one(g.kor)}.`,
+    rest ? `KGM 과 다른 회사 차를 모두 더하면 ${manSay(kgm + rest)}. 볼트는 정산한 금액, AOS 는 청구한 금액이라 대략임.` : ""].filter(Boolean);
+}
+export function salesReport(bolt, when, today = koreaToday(), store = null) {
   const D = bolt?.d, at = Date.parse(bolt?.meta?.at || "");
   if (!D || !at) return "볼트 매출 자료가 아직 올라오지 않았습니다. 사무실에서 볼트 자료를 켜야 한다고 짧게 말할 것.";
   const range = salesRange(when, today);
   if (!range) return `「${when}」이 언제인지 알아듣지 못했습니다. 오늘 · 일주일 · 이번 달 · 지난달 · 11월처럼 다시 물어보세요.`;
-  let [a, b] = range; const upto = kstDay(bolt.meta.at), first = String(bolt.meta.first || "").replace(/^(\d{4})(\d\d)(\d\d)$/, "$1-$2-$3");
+  let [a, b] = range; const [askA, askB] = range; const upto = kstDay(bolt.meta.at), first = String(bolt.meta.first || "").replace(/^(\d{4})(\d\d)(\d\d)$/, "$1-$2-$3");
   const span = (x, y) => { const out = [], miss = []; for (let d = x; d <= y; d = addDays(d, 1)) { const r = D[d.replace(/-/g, "")]; r ? out.push([d, r]) : miss.push(d); } return { rows: out, miss }; };
   const label = (x, y) => { const yr = x.slice(0, 4) !== today.slice(0, 4) ? x.slice(0, 4) + "년 " : ""; return yr + (x === y ? md(x) : `${md(x)}~${md(y)}`); };
   const t = new Date(at + 9 * 36e5), hm = `${md(upto)} ${t.getUTCHours()}시 ${t.getUTCMinutes()}분`;
-  const out = [`볼트 기준(${hm}까지). 금액은 부가세 뺀 것. 물어본 것만 한두 문장으로 답하고, 나머지는 더 물으실 때 말할 것.`];
+  const out = [`볼트 기준(${hm}까지). 금액은 부가세 뺀 것. 매출은 반드시 「KGM 경정비 얼마, KGM 사고차 얼마, 외제차 얼마」로 구분해 말할 것(합계만 말하면 오해하심). 나머지는 더 물으실 때 말할 것.`];
   if (first && b < first) return `볼트 매출 자료는 ${label(first, first)}부터 있습니다. 그보다 앞은 없다고 말할 것.`;
   if (first && a < first) { a = first; out.push(`자료가 ${label(first, first)}부터라 그날부터 셈.`); }
   if (a > upto) { out.push(`${label(a, b)} 숫자는 아직 안 들어왔음. 대신 가장 최근인 ${md(upto)} 숫자를 날짜와 함께 말할 것.`); a = b = upto; }
   else if (b > upto) { b = upto; out.push(`${md(upto)}까지의 숫자라고 말할 것.`); }
-  const { rows, miss } = span(a, b), x = addUp(rows.map(r => r[1])), W = v => v ? (v < 100000 ? won(v) : "약 " + won(Math.round(v / 10000) * 10000)) : "0원";
+  const { rows, miss } = span(a, b), x = addUp(rows.map(r => r[1])), W = manSay;
   if (miss.length) out.push(`주의: ${miss.slice(0, 3).map(md).join(", ")}${miss.length > 3 ? ` 외 ${miss.length - 3}일` : ""} 자료가 빠져 있어 실제보다 적을 수 있음.`);
   out.push(`[${a === today && b === today ? "오늘 " : ""}${label(a, b)}]`,
-    `들어온 차: 경정비(정비과) ${x.inM}대${a === b ? `(그중 끝난 차 ${x.inMdone}대)` : ""}, 판금 · 도장 ${x.inB}대.`,
-    `매출 합계 ${wonSay(x.all) || "0원"}(보증 포함). 그중 정비과 ${W(x.mAll)}.`,
-    `나누면: 일반 ${W(x.gen)}, 보험 ${W(x.ins)}, 보증 ${W(x.war)}.`,
-    `공임 ${W(x.labor + x.wLabor)}, 부품 ${W(x.part + x.wPart)}${x.out ? `, 외주 ${W(x.out)}` : ""}${x.etc ? `, 기타 ${W(x.etc)}` : ""}. 이 안에 보증 공임 ${W(x.wLabor)}, 보증 부품 ${W(x.wPart)} 들어 있음.`,
-    `정비과만: 공임 ${W(x.mLabor + x.mwLabor)}, 부품 ${W(x.mPart + x.mwPart)}.`,
+    `KGM 차(볼트): 경정비 매출 ${W(x.light)}, 사고차 매출 ${W(x.crash)}. KGM 합계 ${wonSay(x.all) || "0원"}.`,
+    ...otherCars(store, askA, askB, x.all),
+    `들어온 KGM 차: 경정비 ${x.inM}대${a === b ? `(그중 끝난 차 ${x.inMdone}대)` : ""}, 사고차 ${x.inB}대.`,
+    `KGM 경정비 매출 나누면: 공임 ${W(x.mLabor + x.wLabor)}, 부품 ${W(x.mPart + x.wPart)}. 이 안에 보증 ${W(x.war)}(공임 ${W(x.wLabor)}, 부품 ${W(x.wPart)}) 들어 있음.`,
+    `KGM 사고차 매출 나누면: 공임 ${W(Math.max(0, x.labor - x.mLabor))}, 부품 ${W(Math.max(0, x.part - x.mPart))}${x.out ? `, 외주 ${W(x.out)}` : ""}${x.etc ? `, 기타 ${W(x.etc)}` : ""}. 사고차는 수리가 끝나 정산한 날에 매출로 잡힘.`,
+    `KGM 매출을 받는 곳으로 나누면: 보험 ${W(x.ins)}, 일반(손님) ${W(x.gen)}, 보증 ${W(x.war)}.`,
     `손님에게 받은 돈: 카드 ${W(x.card)}, 현금 ${W(x.cash)}, 온라인 입금 ${W(x.online)}.`);
   // 견주기: 하루는 전날, 달은 지난달 같은 날까지(아니면 앞달 전체), 그 밖에는 바로 앞 같은 길이.
   const len = daysBetween(a, b) + 1, month = a.endsWith("-01") && a.slice(0, 7) === b.slice(0, 7) && len > 1;
@@ -410,13 +436,13 @@ export function salesReport(bolt, when, today = koreaToday()) {
   } else { d = addDays(a, -1); c = addDays(d, 1 - len); name = len === 1 ? "전날" : `그 앞 ${len}일`; }
   if ((!first || c >= first) && len <= 100) {
     const p = span(c, d);
-    if (!p.miss.length) { const y = addUp(p.rows.map(r => r[1])), diff = x.all - y.all; out.push(`견주기: ${name}(${label(c, d)}) 매출 ${W(y.all)}, 경정비 ${y.inM}대 → 매출이 ${diff ? `${W(Math.abs(diff))} ${diff > 0 ? "늘었음" : "줄었음"}` : "같음"}.`); }
+    if (!p.miss.length) { const y = addUp(p.rows.map(r => r[1])), move = v => v ? `${W(Math.abs(v))} ${v > 0 ? "늘었음" : "줄었음"}` : "같음"; out.push(`견주기: ${name}(${label(c, d)})보다 KGM 경정비 매출은 ${move(x.light - y.light)}(그때 ${W(y.light)}, ${y.inM}대), KGM 사고차 매출은 ${move(x.crash - y.crash)}(그때 ${W(y.crash)}).`); }
   }
   if (len > 6) {
     const work = rows.map(([k, r]) => [k, addUp([r]).all]).filter(r => r[1] > 0).sort((p, q) => q[1] - p[1]);
-    if (work.length) out.push(`가장 많은 날 ${md(work[0][0])} ${W(work[0][1])}. 매출 있는 ${work.length}일 하루 평균 ${W(Math.round(x.all / work.length))}.`);
+    if (work.length) out.push(`KGM 매출이 가장 많은 날 ${md(work[0][0])} ${W(work[0][1])}. 매출 있는 ${work.length}일 하루 평균 경정비 ${W(Math.round(x.light / work.length))}, 사고차 ${W(Math.round(x.crash / work.length))}.`);
   }
-  return out.join("\n").slice(0, 1800);
+  return out.filter(Boolean).join("\n").slice(0, 2200);
 }
 
 // ── P드라이브 서류 요약이 얼마나 새것인지 ──

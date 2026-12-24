@@ -7,7 +7,7 @@ import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, Google
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { listenForMessages, setupPush } from "./msg.js?v=t10";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
-import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t11";
+import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t12";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
 const SERVER = "https://trusty-crane-45.un910315-cyber.deno.net/";
@@ -101,7 +101,8 @@ async function salesTool(when) {
       if (!boltBox.v) return "매출 자료를 불러오는 데 시간이 걸립니다. 한 번만 다시 물어봐 달라고 하세요.";
     }
   }
-  return salesReport(boltBox.v, when);
+  await ready(4000, "aosReady");   // 외제차는 볼트에 없어 AOS 청구로 센다
+  return salesReport(boltBox.v, when, koreaToday(), store);
 }
 
 // 날씨 · 지금 시각: 핸드폰에서 Open-Meteo(키 없음)를 바로 부른다. 위치는 성수동 고정이라 핸드폰 위치를 쓰지 않는다.
