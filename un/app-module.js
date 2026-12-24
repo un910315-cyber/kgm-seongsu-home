@@ -1537,6 +1537,22 @@
   // 보험사가 오픈링크면 목록 맨 아래로
   function _isOpenlink(c) { return String((c && c.insurer) || '').indexOf('오픈링크') >= 0; }
 
+  // 청구 한 건을 가르는 키 = 보험사 | 접수번호 | 차량번호.
+  // 한 사고로 차 두 대가 들어오면 접수번호가 같아도 각각 받을 돈이라 따로 저장한다(2026-12-24).
+  // 같은 차가 같은 접수번호로 두 번 있으면(추가·재청구) 하나만 남는다.
+  function _aosClaimKey(c, fallback) {
+    return ((c.insurer || '_') + '|' + (c.receiptNo || fallback || '') + '|' + (c.carNum || '')).replace(/[.#$/\[\]]/g, '_');
+  }
+  // 옛 자료는 키에 차량번호가 없다 → 저장된 키 대신 내용으로 다시 맞춰 비교한다
+  function _aosNewlyPaid(latest, prev) {
+    const paidBefore = {};
+    Object.values(prev || {}).forEach(c => {
+      if (c && (Number(c.payAmount) || 0) > 0) paidBefore[_aosClaimKey(c)] = true;
+    });
+    return Object.values(latest || {}).filter(c =>
+      c && (Number(c.payAmount) || 0) > 0 && !paidBefore[_aosClaimKey(c)]);
+  }
+
   let aosClaimsData = {};
 
   // 보험청구 현황 엑셀 파싱 → 소유자***·쌍용차 제외 → 오늘 날짜로 저장
@@ -1564,7 +1580,7 @@
           if (claimAmount < 0 && /[하호허]/.test(carNum)) { exRentMinus++; continue; }
           const insurer = String(r[3] || '').trim();       // D 보험사
           const receiptNo = String(r[4] || '').trim();     // E 접수번호
-          const key = ((insurer || '_') + '|' + (receiptNo || ('row' + i))).replace(/[.#$/\[\]]/g, '_');
+          const key = _aosClaimKey({ insurer: insurer, receiptNo: receiptNo, carNum: carNum }, 'row' + i);
           claims[key] = {
             carNum: carNum, carName: carName, insurer: insurer, receiptNo: receiptNo,
             cover: String(r[5] || '').trim(),             // F 담보
@@ -1587,9 +1603,9 @@
           claims: claims
         });
         if (statusEl) {
-          statusEl.textContent = day + ' 저장 완료 — ' + kept + '건 (제외: 소유자*** ' + exStar + ' · 렌트카 마이너스 ' + exRentMinus + ')';
+          statusEl.textContent = day + ' 저장 완료 — ' + Object.keys(claims).length + '건 (제외: 소유자*** ' + exStar + ' · 렌트카 마이너스 ' + exRentMinus + ')';
         }
-        showNotif('AOS 보험청구 ' + kept + '건 저장 — 미수금/입금이 갱신됩니다');
+        showNotif('AOS 보험청구 ' + Object.keys(claims).length + '건 저장 — 미수금/입금이 갱신됩니다');
       } catch (e) {
         console.error('handleAosExcel', e);
         if (statusEl) statusEl.textContent = '파일을 읽지 못했어요 — 파일을 확인해주세요';
@@ -1619,12 +1635,7 @@
     const prevDate = dates.length >= 2 ? dates[dates.length - 2] : null;
     const prev = prevDate ? ((aosClaimsData[prevDate] || {}).claims || {}) : {};
 
-    const paidNew = [];
-    Object.keys(latest).forEach(k => {
-      const c = latest[k];
-      const prevPaid = prev[k] ? (Number(prev[k].payAmount) || 0) : 0;
-      if ((Number(c.payAmount) || 0) > 0 && prevPaid <= 0) paidNew.push(c);
-    });
+    const paidNew = _aosNewlyPaid(latest, prev);
     // 미수 = 지급금액 없음 + 청구일자 있음 (청구 안 한 건은 아직 미수 아님)
     let owed = Object.keys(latest).map(k => latest[k]).filter(c =>
       (Number(c.payAmount) || 0) <= 0 && String(c.claimDate || '').trim() !== '');
