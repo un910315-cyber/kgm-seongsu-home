@@ -100,5 +100,14 @@ const assert = require("assert");
   // 브리핑에 볼트 줄이 붙고, 밑줄로 시작하는 칸을 서류로 세지 않는다
   v = T.briefReport(store, { _meta: {}, _bolt: bolt }, today);
   ok("브리핑: 볼트 줄", /볼트 오늘: 경정비 5대 들어옴. KGM 경정비 매출 약 120만 원, KGM 사고차 매출 약 210만 원/.test(v) && /아직 없음/.test(v), v);
+  // 업데이트 소개: 새 업데이트마다 한 번만
+  const N = await import(pathToFileURL(path.join(__dirname, "../master/talk/news.js"))), D0 = N.NEWS.date;
+  ok("소개: 처음 켜면 여쭘", N.shouldGreet(null, D0) && N.shouldGreet({ id: "옛것", done: true }, D0), "");
+  const s1 = N.asked(null);
+  ok("소개: 답하시면 끝", ["응 그래", "됐어", "오늘 매출 얼마야"].every(w => !N.shouldGreet(N.answered(s1, w), D0)), "");
+  ok("소개: 나중에라고 하시면 다음에 다시", N.shouldGreet(N.answered(s1, "나중에 해"), D0), "");
+  ok("소개: 답이 없으면 세 번까지", N.shouldGreet(N.asked(s1), D0) && !N.shouldGreet(N.asked(N.asked(s1)), D0), "");
+  ok("소개: 한 달 지나면 안 꺼냄", !N.shouldGreet(null, new Date(Date.parse(D0) + 31 * 864e5).toISOString().slice(0, 10)), "");
+  ok("소개: 길이 200자 안팎", N.NEWS.text.length < 230 && N.HELLO.length < 70, N.NEWS.text.length);
   console.log("jarvis-talk: " + n + " checks passed");
 })().catch(e => { console.error(e.message || e); process.exit(1); });

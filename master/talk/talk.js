@@ -8,6 +8,7 @@ import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, Google
 import { listenForMessages, setupPush } from "./msg.js?v=t10";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
 import { vehicleReport, fleetReport, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t12";
+import { HELLO, shouldGreet, asked, answered, newsNote } from "./news.js?v=t19";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
 const SERVER = "https://trusty-crane-45.un910315-cyber.deno.net/";
@@ -165,12 +166,18 @@ function poke() {
   idleTimer = setTimeout(() => { if (convo) stop("한동안 말씀이 없어 대화를 마쳤어요"); }, IDLE_END_MS);
 }
 
-async function start() {
+// 업데이트를 이미 소개했는지는 이 핸드폰에만 적어 둔다.
+const NEWS_KEY = "jarvis-news";
+const newsSaved = () => { try { return JSON.parse(localStorage.getItem(NEWS_KEY)); } catch { return null; } };
+const saveNews = v => { try { localStorage.setItem(NEWS_KEY, JSON.stringify(v)); } catch {} };
+
+async function start(plain = false) {
   if (convo || starting || !auth.currentUser) return;
   starting = true;
   setState("connecting", "연결 중…"); caption(ui.you, ""); caption(ui.jv, "");
   // iOS: 탭한 순간에 마이크 권한을 먼저 받는다(이후 await 뒤에서는 거절될 수 있음).
-  let probe;
+  let probe, retry = false, heard = false, ended = false, wait = false;
+  const greet = !plain && shouldGreet(newsSaved(), koreaToday());
   try { probe = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch { starting = false; setState("idle", PROBLEM.mic); return; }
   try {
@@ -179,6 +186,7 @@ async function start() {
     convo = await Conversation.startSession({
       ...opts,
       dynamicVariables: { today: koreaToday() },
+      ...(greet ? { overrides: { agent: { firstMessage: HELLO } } } : {}),
       clientTools: {
         lookup_vehicle: async ({ plate }) => { poke(); return vehicleTool(plate); },
         fleet_status: async () => { poke(); await ready(); return fleetReport(store); },
@@ -190,18 +198,32 @@ async function start() {
         shop_sales: async ({ when } = {}) => { poke(); return salesTool(when); }
       },
       onConnect: () => { poke(); },
-      onDisconnect: () => { cleanup(); },
+      onDisconnect: () => {
+        ended = true;
+        const lost = convo && greet && !heard;   // 인사도 못 하고 끊김 → 평소 인사로 다시 연결
+        cleanup();
+        if (lost) start(true);
+      },
       onError: () => {},
       onModeChange: ({ mode }) => {
         if (!convo) return;
+        poke();   // 길게 말한 뒤에도 45초를 처음부터 센다
         setState(mode === "speaking" ? "speaking" : "listening", mode === "speaking" ? "말하는 중" : "듣는 중…");
       },
       onMessage: ({ source, message }) => {
         poke();
-        if (source === "user") caption(ui.you, message);
-        else { caption(ui.jv, message); }
+        if (source === "user") {
+          caption(ui.you, message);
+          if (wait) { wait = false; saveNews(answered(newsSaved(), message)); }
+        } else {
+          caption(ui.jv, message);
+          if (greet && !heard) { wait = true; saveNews(asked(newsSaved())); }
+          heard = true;
+        }
       }
     });
+    if (ended) throw "service";
+    try { convo.sendContextualUpdate(newsNote(greet)); } catch {}
     ui.end.hidden = false; ui.mute.hidden = false; ui.note.hidden = true;
     ui.orb.setAttribute("aria-label", "말을 끊고 듣기");
     setState("listening", "듣는 중…");
@@ -209,8 +231,10 @@ async function start() {
   } catch (e) {
     probe?.getTracks().forEach(t => t.stop());
     convo = null; cleanup();
+    retry = greet && !heard && (ended || typeof e !== "string");   // 권한 · 크레딧 문제면 다시 하지 않는다
     setState("idle", PROBLEM[typeof e === "string" && PROBLEM[e] ? e : "service"]);
   } finally { starting = false; }
+  if (retry) return start(true);
 }
 
 async function stop(message) {
