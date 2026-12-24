@@ -100,8 +100,9 @@ export function vehicleReport(store, lookup, spoken, today = koreaToday(), docs 
       const claims = docs === undefined || docsStale ? null : Object.values(docs || {}).filter(d => d?.kind === "claim");
       const noClaim = claims && !claims.length;
       working = !out || !!noClaim;
-      const stage = { "입고": "아직 작업 시작 전(입고만 된 상태)", "수리대기": "아직 작업 시작 전(수리 대기)", "수리중": "작업을 시작해 수리하는 중", "수리완료": "수리는 끝났고 출고만 남음", "금일 출고예정": "수리는 끝났고 오늘 출고 예정" }[r.status];
-      if (!out && stage) lines.push(`작업 진행: ${stage}. "작업 시작했어?", "다 끝났어?"에는 이 줄로 답할 것.`);
+      // 실제로 손을 댔는지는 자료에 없다(UN 표시는 직원이 바꾸는 값, 사장님 지적 12/24) → 시작했다 · 안 했다고 말하지 않는다.
+      const stage = { "수리완료": "UN 에 수리완료로 표시돼 있고 출고만 남음", "금일 출고예정": "UN 에 오늘 출고 예정으로 표시돼 있음" }[r.status] || "작업을 시작했는지는 자료에 없음. 시작했다거나 아직 시작 전이라고 말하지 말고, 물으시면 \"시작했는지는 제가 알 수 없고, 아직 출고 전입니다\"라고 할 것";
+      if (!out) lines.push(`작업 진행: ${stage}.`);
       if (!out) lines.push(`작업 상태: 아직 작업 중(UN 에 출고 처리가 없음${noClaim ? ", P드라이브에 청구서도 없음" : ""})${r.outDate && day(r.outDate) < today ? `. 출고 예정일 ${md(day(r.outDate))}이 지났음` : ""}. "아직 작업 중인 차량입니다"라고 말할 것.`);
       else if (noClaim) lines.push(`작업 상태: UN 에는 출고로 돼 있지만 P드라이브에 청구서가 없어 아직 작업 중인 차량(청구 마무리 전). "아직 작업 중인 차량입니다"라고 말할 것.`);
       else if (claims) lines.push("작업 상태: 끝남(UN 출고 처리, P드라이브 청구서 있음).");

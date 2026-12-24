@@ -26,8 +26,8 @@ const assert = require("assert");
   ok("견적서가 있으면 금액과 판수", /견적 금액: 총액 110만 원/.test(T.vehicleReport(store, lookup, "1111", today,
     { x: { kind: "estimate", total: 1100000, parts: 400000, labor: 600000, date: "2026-12-12", work: [["프론트 범퍼 도장", 1], ["휀더-LH 보수도장", 1]] } }, false)), "");
   // 12/23 「작업 시작도 안 했어?」「보험사는 어디였어?」
-  ok("입고 상태 = 작업 시작 전", /작업 진행: 아직 작업 시작 전/.test(T.vehicleReport(store, lookup, "2222", today, {}, false)), "");
-  ok("수리중 = 작업 시작함", /작업 진행: 작업을 시작해 수리하는 중/.test(v), v);
+  // 12/24 사장님: 작업을 시작했는지는 자비스가 모른다 → 단정하지 않는다
+  for (const x of [T.vehicleReport(store, lookup, "2222", today, {}, false), v]) ok("작업 시작 여부를 단정하지 않음", /작업을 시작했는지는 자료에 없음/.test(x) && !/작업을 시작해|작업 시작 전\(/.test(x), x);
   const paidLookup = (st, id) => ({ ...lookup(st, id), rows: [{ insurer: "DB", cover: "자차", amount: 2457220, claimDate: "2026-12-07", paid: 1998000, payDate: "2026-12-08", status: "청구" }] });
   let p = T.vehicleReport(store, paidLookup, "3333", today, {}, false);
   ok("보험사 이름을 풀어서", /보험사 DB손해보험, 담보 자차/.test(p), p);
