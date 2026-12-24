@@ -228,9 +228,9 @@ function claimsOf(store) {
 const KGM_CAR = /렉스턴|무쏘|무소|로디우스|코란도|액티언|엑티언|이스타나|체어맨|카이런|티볼리|토레스|토래스/;
 const KOR_CAR = /[가-힣]|^(G[789]0|GV\d0|EQ900|K\d|EV\d|SM\d|QM\d|XM3|i[34]0)/i;   // AOS 는 외제차 이름을 영문으로 적는다
 export const maker = name => KGM_CAR.test(name) ? "kgm" : KOR_CAR.test(name) ? "kor" : "imp";
-function byMaker(list) {
+function byMaker(list, key = "amount") {
   const g = { kgm: [0, 0], imp: [0, 0], kor: [0, 0] };
-  for (const c of list) { const x = g[maker(c.model)]; x[0]++; x[1] += c.amount || 0; }
+  for (const c of list) { const x = g[maker(c.model)]; x[0]++; x[1] += c[key] || 0; }
   return g;
 }
 const makerLine = list => { const g = byMaker(list); return [["KGM", g.kgm], ["외제차", g.imp], ["국산 타사 차", g.kor]].filter(x => x[1][0]).map(([n, [k, v]]) => `${n} ${k}건 ${manSay(v)}`).join(", "); };
@@ -394,14 +394,17 @@ export function salesRange(when, today) {
   if (/^작년(한해|전체)?$/.test(s)) return [`${y}-01-01`, `${y}-12-31`];
   return whenRange(when, today);
 }
-// 볼트에 없는 차(외제차 · 국산 타사): AOS 보험 청구를 청구한 날로 센다. KGM 건은 볼트와 겹치므로 여기서 뺀다.
+// 볼트에 없는 차(외제차 · 국산 타사): AOS 에서 보험사가 지급한 돈을 지급일로 센다.
+// 볼트의 보험 정산도 「지급받은 뒤」 하는 것이라 기준이 같다(2026년 볼트 13.1억 ≒ AOS KGM 지급 13.6억, 청구는 20.9억). KGM 지급은 볼트와 겹치므로 뺀다.
 function otherCars(store, a, b, kgm) {
   const { up, list } = claimsOf(store);
   if (!up || !list.length) return ["외제차와 국산 타사 차는 볼트에 없고 AOS 자료도 아직 없어 이 숫자에 안 들어 있음. KGM 차만의 매출이라고 말할 것."];
-  if (a > up) return [`외제차와 국산 타사 차는 볼트에 없음. AOS 자료가 ${md(up)}까지라 그 뒤 청구는 아침에 새 자료가 들어와야 나옴. KGM 차만의 매출이라고 말할 것.`];
-  const g = byMaker(list.filter(c => c.amount > 0 && c.claimDate >= a && c.claimDate <= b)), one = ([n, v]) => n ? `${n}건 ${manSay(v)}` : "청구 없음", rest = g.imp[1] + g.kor[1];
-  return [`볼트에 없는 차(AOS 보험 청구${b > up ? `, ${md(up)} 자료까지` : ""}): 외제차 ${one(g.imp)}, 국산 타사 차(현대 · 기아 · 제네시스 등) ${one(g.kor)}.`,
-    rest ? `KGM 과 다른 회사 차를 모두 더하면 ${manSay(kgm + rest)}. 볼트는 정산한 금액, AOS 는 청구한 금액이라 대략임.` : ""].filter(Boolean);
+  const owed = makerLine(list.filter(c => c.amount > 0 && c.claimDate && !isPaid(c) && c.status !== "작성중"));
+  const due = owed ? `아직 못 받은 돈(미수, ${md(up)} 현재 청구액, 위 매출에 안 들어 있음): ${owed}.` : "";
+  if (a > up) return [`외제차와 국산 타사 차는 볼트에 없음. AOS 자료가 ${md(up)}까지라 그 뒤 지급은 아침에 새 자료가 들어와야 나옴. KGM 차만의 매출이라고 말할 것.`, due];
+  const g = byMaker(list.filter(c => isPaid(c) && c.payDate >= a && c.payDate <= b), "paid"), one = ([n, v]) => n ? `${n}건 ${manSay(v)}` : "받은 돈 없음", rest = g.imp[1] + g.kor[1];
+  return [`볼트에 없는 차(AOS 에서 보험사가 지급한 돈${b > up ? `, ${md(up)} 자료까지` : ""}): 외제차 ${one(g.imp)}, 국산 타사 차(현대 · 기아 · 제네시스 등) ${one(g.kor)}.`,
+    rest ? `KGM 과 다른 회사 차를 모두 더하면 ${manSay(kgm + rest)}.` : "", due];
 }
 export function salesReport(bolt, when, today = koreaToday(), store = null) {
   const D = bolt?.d, at = Date.parse(bolt?.meta?.at || "");
@@ -424,7 +427,7 @@ export function salesReport(bolt, when, today = koreaToday(), store = null) {
     ...otherCars(store, askA, askB, x.all),
     `들어온 KGM 차: 경정비 ${x.inM}대${a === b ? `(그중 끝난 차 ${x.inMdone}대)` : ""}, 사고차 ${x.inB}대.`,
     `KGM 경정비 매출 나누면: 공임 ${W(x.mLabor + x.wLabor)}, 부품 ${W(x.mPart + x.wPart)}. 이 안에 보증 ${W(x.war)}(공임 ${W(x.wLabor)}, 부품 ${W(x.wPart)}) 들어 있음.`,
-    `KGM 사고차 매출 나누면: 공임 ${W(Math.max(0, x.labor - x.mLabor))}, 부품 ${W(Math.max(0, x.part - x.mPart))}${x.out ? `, 외주 ${W(x.out)}` : ""}${x.etc ? `, 기타 ${W(x.etc)}` : ""}. 사고차는 수리가 끝나 정산한 날에 매출로 잡힘.`,
+    `KGM 사고차 매출 나누면: 공임 ${W(Math.max(0, x.labor - x.mLabor))}, 부품 ${W(Math.max(0, x.part - x.mPart))}${x.out ? `, 외주 ${W(x.out)}` : ""}${x.etc ? `, 기타 ${W(x.etc)}` : ""}. 사고차는 돈을 받아 볼트에서 정산한 날에 매출로 잡힘.`,
     `KGM 매출을 받는 곳으로 나누면: 보험 ${W(x.ins)}, 일반(손님) ${W(x.gen)}, 보증 ${W(x.war)}.`,
     `손님에게 받은 돈: 카드 ${W(x.card)}, 현금 ${W(x.cash)}, 온라인 입금 ${W(x.online)}.`);
   // 견주기: 하루는 전날, 달은 지난달 같은 날까지(아니면 앞달 전체), 그 밖에는 바로 앞 같은 길이.

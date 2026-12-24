@@ -74,16 +74,17 @@ const assert = require("assert");
   ok("볼트: 쉬는 날은 0원", /경정비 매출 0원, 사고차 매출 0원/.test(S("어제")), S("어제"));
   // 12/24 사장님: 볼트의 KGM 매출인지 외제차까지 합한 것인지 구분해서
   const cl = (carName, claimAmount, claimDate, o = {}) => ({ carNum: "00가0000", carName, insurer: "DB", cover: "대물", claimAmount, claimDate, payAmount: 0, payDate: "", status: "청구", ...o });
-  const st2 = { aosReady: true, aos: { "2026-12-22": { claims: { a: cl("E CLASS(16)", 5000000, "2026-12-22"), b: cl("G80(20)", 1000000, "2026-12-22"), c: cl("토레스(22)", 9000000, "2026-12-22"), d: cl("5SERIES", 2000000, "2026-12-10"), e: cl("코란도투리스모", 700000, "2026-11-10") } } } };
+  const st2 = { aosReady: true, aos: { "2026-12-22": { claims: { a: cl("E CLASS(16)", 5500000, "2026-12-01", { payAmount: 5000000, payDate: "2026-12-22" }), b: cl("G80(20)", 1000000, "2026-12-02", { payAmount: 1000000, payDate: "2026-12-22" }), c: cl("토레스(22)", 9000000, "2026-12-22", { payAmount: 9000000, payDate: "2026-12-22" }), d: cl("5SERIES", 2000000, "2026-12-10"), f: cl("X5", 2100000, "2026-11-20", { payAmount: 2000000, payDate: "2026-12-05" }), e: cl("코란도투리스모", 700000, "2026-11-10") } } } };
   v = T.salesReport(bolt, "오늘", today, st2);
-  ok("외제차 · 국산 타사는 AOS 로 따로", /외제차 1건 약 500만 원, 국산 타사 차\(현대 · 기아 · 제네시스 등\) 1건 약 100만 원/.test(v), v);
+  ok("외제차 · 국산 타사는 AOS 지급액으로 따로", /외제차 1건 약 500만 원, 국산 타사 차\(현대 · 기아 · 제네시스 등\) 1건 약 100만 원/.test(v), v);
   ok("KGM 보험 건은 두 번 더하지 않음(330+600)", /모두 더하면 약 930만 원/.test(v), v);
   ok("이번 달 외제차 2건", /외제차 2건 약 700만 원/.test(T.salesReport(bolt, "한 달", today, st2)), "");
-  ok("청구 없는 날", /외제차 청구 없음, 국산 타사 차\(현대 · 기아 · 제네시스 등\) 청구 없음/.test(T.salesReport(bolt, "12월 15일", today, st2)), "");
+  ok("지급 없는 날", /외제차 받은 돈 없음, 국산 타사 차\(현대 · 기아 · 제네시스 등\) 받은 돈 없음/.test(T.salesReport(bolt, "12월 15일", today, st2)), "");
   ok("AOS 자료가 어제까지면 KGM 만이라고 말함", /12월 22일까지라/.test(T.salesReport(bolt, "오늘", "2026-12-23", st2)) && /KGM 차만의 매출/.test(S("오늘")), "");
   assert.deepStrictEqual(["렉스턴스포츠칸(18)", "코란도투리스모", "i3", "i30", "K5", "EV3", "MODEL Y", "GV80", "아이오닉6", "M2 COUPE", "ES", "BOLT"].map(T.maker), ["kgm", "kgm", "imp", "kor", "kor", "kor", "imp", "kor", "kor", "imp", "imp", "imp"]); n++;
   v = T.moneyReport(st2, today);
-  ok("AOS 돈 이야기도 회사별로", /외제차 · 국산 타사 차를 모두 합한/.test(v) && /청구를 나누면: KGM 1건 약 900만 원, 외제차 2건 약 700만 원, 국산 타사 차 1건 약 100만 원/.test(v), v);
+  ok("AOS 돈 이야기도 회사별로", /외제차 · 국산 타사 차를 모두 합한/.test(v) && /청구를 나누면: KGM 1건 약 900만 원, 외제차 2건 약 750만 원, 국산 타사 차 1건 약 100만 원/.test(v), v);
+  ok("미수는 매출에 안 넣고 따로", /아직 못 받은 돈\(미수, 12월 22일 현재 청구액, 위 매출에 안 들어 있음\): KGM 1건 약 70만 원, 외제차 1건 약 200만 원/.test(T.salesReport(bolt, "오늘", today, st2)), "");
   ok("할인으로 마이너스인 날은 사고차 0원", /경정비 매출 90만 원|경정비 매출 약 90만 원, 사고차 매출 0원/.test(S("오늘", { d: { ...D, "20261222": { part: 400000, labor: 500000, sum: 900000, gen: 900000, mLabor: 550000, mPart: 400000 } }, meta: bolt.meta })), "");
   // 볼트 로그인이 풀려도 막히지 않는다: 마지막 숫자를 날짜와 함께
   v = S("오늘", bolt, "2026-12-23");
