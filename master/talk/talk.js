@@ -7,7 +7,7 @@ import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, Google
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { listenForMessages, setupPush } from "./msg.js?v=t10";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
-import { vehicleReport, fleetReport, nearCars, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t14";
+import { vehicleReport, fleetReport, nearCars, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t15";
 import { HELLO, shouldGreet, asked, answered, newsNote } from "./news.js?v=t19";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";

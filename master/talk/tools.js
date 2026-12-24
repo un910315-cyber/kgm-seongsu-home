@@ -283,7 +283,7 @@ export function moneyReport(store, today = koreaToday()) {
     `AOS 청구 자료 기준(${md(up)} 올림, 오늘 ${today}). 보험사가 지급한 금액이며 통장 입금은 별도 확인. 부가세 · 면책금은 들어 있지 않음.`,
     late > 3 ? `주의: AOS 자료를 ${late}일 전에 올려서 그 뒤 청구 · 지급은 빠져 있음. 미지급 숫자가 실제보다 클 수 있다고 꼭 말할 것.` : "",
     "이 숫자는 KGM 차와 외제차 · 국산 타사 차를 모두 합한 보험 청구임. 합계를 말할 때 「외제차까지 합해서」라고 밝히고, 나눈 금액도 함께 말할 것.",
-    "KGM 청구 · 지급액은 부품 + 공임을 합친 금액이라 커 보임(부품값은 그대로 남는 돈이 아님). AOS 자료로는 부품과 공임을 나눌 수 없고, 그 차의 청구서를 봐야 앎. 나눈 금액을 물으시면 추측하지 말고 볼트에서 정산된 매출(shop_sales)로 답할 것.",
+    "KGM 청구 · 지급액은 부품 + 공임을 합친 금액이라 커 보임(부품값은 그대로 남는 돈이 아님). AOS 자료로는 부품과 공임을 나눌 수 없고, 그 차의 청구서를 봐야 앎. 외제차 · 국산 타사 차는 부품을 청구하지 않아 전부 공임임. KGM 의 나눈 금액을 물으시면 추측하지 말고 볼트에서 정산된 매출(shop_sales)로 답할 것.",
     monthLine(list, month, "이번 달"), claimSplit(list, month),
     monthLine(list, prevMonth(month), "지난달"), claimSplit(list, prevMonth(month)),
     unpaid.length ? `아직 지급 안 된 청구 ${unpaid.length}건, 청구액 합계 ${won(sum(unpaid))}(${makerLine(unpaid)}).` : "아직 지급 안 된 청구 없음.",
@@ -428,7 +428,7 @@ function otherCars(store, a, b, kgm) {
   const due = owed ? `아직 못 받은 돈(미수, ${md(up)} 현재 청구액, 위 매출에 안 들어 있음): ${owed}.` : "";
   if (a > up) return [`외제차와 국산 타사 차는 볼트에 없음. AOS 자료가 ${md(up)}까지라 그 뒤 지급은 아침에 새 자료가 들어와야 나옴. KGM 차만의 매출이라고 말할 것.`, due];
   const g = byMaker(list.filter(c => isPaid(c) && c.payDate >= a && c.payDate <= b), "paid"), one = ([n, v]) => n ? `${n}건 ${manSay(v)}` : "받은 돈 없음", rest = g.imp[1] + g.kor[1];
-  return [`볼트에 없는 차(AOS 에서 보험사가 지급한 돈${b > up ? `, ${md(up)} 자료까지` : ""}): 외제차 ${one(g.imp)}${g.imp[0] ? "(공임만. 부품은 우리가 청구하지 않아 안 들어 있음)" : ""}, 국산 타사 차(현대 · 기아 · 제네시스 등) ${one(g.kor)}.`,
+  return [`볼트에 없는 차(AOS 에서 보험사가 지급한 돈${b > up ? `, ${md(up)} 자료까지` : ""}): 외제차 ${one(g.imp)}, 국산 타사 차(현대 · 기아 · 제네시스 등) ${one(g.kor)}.${rest ? " KGM 이 아닌 차는 모두 공임만이고, 부품은 우리가 청구하지 않아 안 들어 있음." : ""}`,
     rest ? `KGM 과 다른 회사 차를 모두 더하면 ${manSay(kgm + rest)}.` : "", due];
 }
 export function salesReport(bolt, when, today = koreaToday(), store = null) {
@@ -440,7 +440,7 @@ export function salesReport(bolt, when, today = koreaToday(), store = null) {
   const span = (x, y) => { const out = [], miss = []; for (let d = x; d <= y; d = addDays(d, 1)) { const r = D[d.replace(/-/g, "")]; r ? out.push([d, r]) : miss.push(d); } return { rows: out, miss }; };
   const label = (x, y) => { const yr = x.slice(0, 4) !== today.slice(0, 4) ? x.slice(0, 4) + "년 " : ""; return yr + (x === y ? md(x) : `${md(x)}~${md(y)}`); };
   const t = new Date(at + 9 * 36e5), hm = `${md(upto)} ${t.getUTCHours()}시 ${t.getUTCMinutes()}분`;
-  const out = [`볼트 기준(${hm}까지). 금액은 부가세 뺀 것. 매출은 반드시 「KGM 은 부품과 공임을 합쳐 경정비 얼마, 사고차 얼마, 외제차는 공임만 얼마」로 구분하고 부품 포함 여부도 말할 것(합계만 말하면 오해하심). 나머지는 더 물으실 때 말할 것.`];
+  const out = [`볼트 기준(${hm}까지). 금액은 부가세 뺀 것. 매출은 반드시 「KGM 은 부품과 공임을 합쳐 경정비 얼마, 사고차 얼마, 외제차와 국산 타사 차는 공임만 얼마」로 구분하고 부품 포함 여부도 말할 것(합계만 말하면 오해하심). 나머지는 더 물으실 때 말할 것.`];
   if (first && b < first) return `볼트 매출 자료는 ${label(first, first)}부터 있습니다. 그보다 앞은 없다고 말할 것.`;
   if (first && a < first) { a = first; out.push(`자료가 ${label(first, first)}부터라 그날부터 셈.`); }
   if (a > upto) { out.push(`${label(a, b)} 숫자는 아직 안 들어왔음. 대신 가장 최근인 ${md(upto)} 숫자를 날짜와 함께 말할 것.`); a = b = upto; }
