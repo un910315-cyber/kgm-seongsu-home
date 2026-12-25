@@ -98,7 +98,7 @@ export function salesView(bolt, when, today = koreaToday(), store = null) {
   rows.sort((p, q) => q[3][0][0] - p[3][0][0]);
   const t = new Date(at + 9 * 36e5);
   return head(`${span(a, b, today)} ${g ? "매출" : "KGM 차 매출"}`, man(x.all + (g ? g.imp[1] + g.kor[1] : 0))) + bars(rows)
-    + `<div class="pair">${pair("들어온 경정비 차", x.inM + "대")}${pair("들어온 사고차", x.inB + "대")}</div>`
+    + `<div class="pair">${pair("들어온 KGM 경정비 차", x.inM + "대")}${pair("들어온 KGM 사고차", x.inB + "대")}</div>`
     + asof(`KGM 차는 ${md(upto)} ${t.getUTCHours()}시 ${t.getUTCMinutes()}분까지${up ? `, 보험금은 ${md(up)} 자료까지입니다.` : "입니다."} 부가세는 뺐습니다.`,
       g ? "" : "외제차와 다른 국산차는 아직 자료가 없어 빠져 있습니다.", miss ? `${miss}일 치 자료가 빠져 있어 실제보다 적을 수 있습니다.` : "");
 }
