@@ -173,7 +173,7 @@
    for(let i=0;i<9;i++)arc(c,[79,106,116,121,138,144,190,220,257][i],0,360,rgba(cold,.45-.041*i),i%3===1?2.3:.95);
    c.rotate(t*.21);for(let k=0;k<6;k++){c.rotate(PI/3);arc(c,130,5,34,k%2?"#a2fcff":"#3dbfff",3);arc(c,158,16,47,"#4689ac",1.5)}
    c.restore();
-   const gr=c.createLinearGradient(0,0,0,-r*.93);gr.addColorStop(0,"#0995cf31");gr.addColorStop(1,"#128eda00");
+   const gr=c.createLinearGradient(0,0,0,-r*.93);gr.addColorStop(0,window.orbNew?"#0995cf12":"#0995cf31");gr.addColorStop(1,"#128eda00");
    c.beginPath();c.moveTo(-r*.36,0);c.lineTo(-r*.94,-r);c.lineTo(r*.94,-r);c.lineTo(r*.36,0);c.fillStyle=gr;c.fill();
    for(let k=0;k<125;k++){
      const y=((k*.743+t*(.1+(k%7)*.04))%1);
@@ -245,6 +245,8 @@
    c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
    room(t,X,Y,R);
    platform(t,X,Y+R*1.43,R,gesture);
+   // 넓은 화면은 입체 구체(orb3.js)가 대신 그린다
+   if(window.orbNew)window.orbAt(X+fx*5,Y+fy*5,rad,full,t,gesture,attention,burst);else{
    c.save();c.translate(X+fx*5,Y+fy*5);c.scale(rad/144,rad/144);
    c.globalCompositeOperation="lighter";
    glow(c,0,0,301,301,"23,133,202",.23+burst*.17);
@@ -264,8 +266,9 @@
    glow(c,0,0,318,1.6,"27,188,251",.57+.31*burst);
    glow(c,0,0,132,5.2,cold,.25+.26*gesture);glow(c,0,0,2,135,cold,.2);
    c.restore();
+   }
    transfer(t,X,Y,R,small);
-   if(!small&&W>=900){
+   if(!window.orbNew&&!small&&W>=900){
      const span=1-ease(offset*3);
      if(span>0){
        c.save();c.globalAlpha=span;
@@ -354,7 +357,7 @@
  }
  function tick(ms){
    frame=0;if(!live||paused)return;
-   if(ms-last>=1000/40-1){
+   if(ms-last>=(window.orbNew?1000/60-2:1000/40-1)){
      const dt=min(.059,max(0,(ms-last)/1000));last=ms;
      if(progress<1)stageAt(ms);
      gesture+=((state==="speaking"?1:state==="listening"?.6:0)-gesture)*min(1,dt*7);
@@ -378,6 +381,6 @@
  new ResizeObserver(resize).observe(stage);
  document.addEventListener("visibilitychange",()=>{live=!document.hidden;if(live){stageAt(performance.now());again()}});
  window.jarvisState=mode=>{state=mode;root.dataset.voice=mode};
- window.cinemaScene=open;sync();
+ window.cinemaScene=open;window.cinemaRedraw=sync;sync();
 })();
 

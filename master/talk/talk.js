@@ -7,7 +7,9 @@ import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, Google
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { listenForMessages, setupPush } from "./msg.js?v=t10";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
-import { vehicleReport, fleetReport, nearCars, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t15";
+import { vehicleReport, fleetReport, nearCars, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t16";
+import { vehicleView, salesView, moneyView, fleetView, findView, docView, weatherView } from "./view.js?v=t1";
+import { wide, showView, closeView, fullScreen } from "./cinema.js?v=t1";
 import { HELLO, shouldGreet, asked, answered, newsNote } from "./news.js?v=t19";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
@@ -62,6 +64,12 @@ function resolvePlate(spoken) {
   return { plate };
 }
 
+// 넓은 화면(노트북)이면 답을 화면에도 띄운다. 화면에서 오류가 나도 말로 하는 답은 그대로 나간다.
+function onScreen(make) {
+  if (!wide() || !(convo || starting)) return;
+  try { showView(make()); } catch {}
+}
+
 // 차 한 대: UN · AOS 에 더해, 작업 중인지 판단하려고 그 차의 P드라이브 서류 요약도 읽는다(못 읽으면 빼고 답함).
 async function vehicleTool(spoken) {
   await ready();
@@ -69,6 +77,7 @@ async function vehicleTool(spoken) {
   // P드라이브 정리가 멈춰 있으면 금액은 말하되, 청구서가 없다는 것으로 작업 중을 판단하지 않는다.
   const [docs, stale] = plate ? await withTimeout(Promise.all([get(ref(db, "ceoDocs/" + plate)), get(ref(db, "ceoDocs/_meta"))]), 4000)
     .then(([s, m]) => [s.val() || {}, !!staleLine(m.val())], () => [undefined, false]) : [undefined, false];
+  onScreen(() => vehicleView(store, lookupCEO, spoken, koreaToday(), docs, stale));
   return vehicleReport(store, lookupCEO, spoken, koreaToday(), docs, stale);
 }
 
@@ -78,6 +87,7 @@ async function docTool(spoken) {
   if (error) return error;
   try {
     const [snap, meta] = await withTimeout(Promise.all([get(ref(db, "ceoDocs/" + plate)), get(ref(db, "ceoDocs/_meta"))]));
+    onScreen(() => docView(plate, snap.val(), meta.val()));
     return docReport(plate, snap.val(), koreaToday(), meta.val());
   } catch (e) {
     return /permission/i.test(String(e)) ? "서류 요약은 관리자 계정에서만 볼 수 있습니다." : "서류 자료를 지금 불러오지 못했습니다. 잠시 뒤 다시 물어봐 달라고 하세요.";
@@ -89,6 +99,7 @@ const withTimeout = (p, ms = 8000) => Promise.race([p, new Promise((_, no) => se
 async function briefTool() {
   await ready();
   const docs = await withTimeout(get(ref(db, "ceoDocs"))).then(s => s.val() || {}, () => null);
+  onScreen(() => fleetView(store));
   return briefReport(store, docs);
 }
 
@@ -104,6 +115,7 @@ async function salesTool(when) {
     }
   }
   await ready(4000, "aosReady");   // 외제차는 볼트에 없어 AOS 청구로 센다
+  onScreen(() => salesView(boltBox.v, when, koreaToday(), store));
   return salesReport(boltBox.v, when, koreaToday(), store);
 }
 
@@ -112,12 +124,14 @@ async function weatherTool() {
   const grab = u => fetch(u, { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(7000) })
     .then(r => r.ok ? r.json() : null).catch(() => null);
   const [w, air] = await Promise.all([grab(WEATHER_URL), grab(AIR_URL)]);
+  onScreen(() => weatherView(w, air));
   return w ? weatherReport(w, air) : nowLine() + "\n날씨 정보를 지금 받아오지 못했습니다.";
 }
 
 // 도구에서 오류가 나면 한 번 더 해 보고, 그래도 안 되면 다시 말씀해 달라고 한다.
 const safe = f => async args => {
   poke();
+  if (wide()) window.jarvisState?.("thinking");
   for (let i = 0; i < 2; i++) {
     try { return await f(args || {}); }
     catch { if (!i) await new Promise(r => setTimeout(r, 300)); }
@@ -185,6 +199,7 @@ const saveNews = v => { try { localStorage.setItem(NEWS_KEY, JSON.stringify(v));
 async function start(plain = false) {
   if (convo || starting || !auth.currentUser) return;
   starting = true;
+  closeView(true); fullScreen(true);
   setState("connecting", "연결 중…"); caption(ui.you, ""); caption(ui.jv, "");
   // iOS: 탭한 순간에 마이크 권한을 먼저 받는다(이후 await 뒤에서는 거절될 수 있음).
   let probe, retry = false, heard = false, ended = false, wait = false;
@@ -200,10 +215,10 @@ async function start(plain = false) {
       ...(greet ? { overrides: { agent: { firstMessage: HELLO } } } : {}),
       clientTools: {
         lookup_vehicle: safe(({ plate }) => vehicleTool(plate)),
-        fleet_status: safe(async () => { await ready(); return fleetReport(store); }),
+        fleet_status: safe(async () => { await ready(); onScreen(() => fleetView(store)); return fleetReport(store); }),
         document_report: safe(({ plate }) => docTool(plate)),
-        money_status: safe(async () => { await ready(); await ready(6000, "aosReady"); return moneyReport(store); }),
-        find_vehicle: safe(async ({ model, when }) => { await ready(); return findReport(store, model, when); }),
+        money_status: safe(async () => { await ready(); await ready(6000, "aosReady"); onScreen(() => moneyView(store)); return moneyReport(store); }),
+        find_vehicle: safe(async ({ model, when }) => { await ready(); const said = findReport(store, model, when); onScreen(() => findView(said)); return said; }),
         today_briefing: safe(() => briefTool()),
         weather: safe(() => weatherTool()),
         shop_sales: safe(({ when }) => salesTool(when))
@@ -262,8 +277,12 @@ function cleanup(message) {
   ui.mute.setAttribute("aria-pressed", "false");
   ui.orb.setAttribute("aria-label", "대화 시작");
   setState("idle", message || "눌러서 말씀하세요");
+  closeView();   // 마지막 답은 잠깐 더 보여 준다
   setTimeout(() => inbox?.resume(), 800);   // 대화 중에 온 메시지는 끝난 뒤 읽는다
 }
+
+// 자비스 구체가 실제 목소리 크기에 맞춰 움직이게 한다(넓은 화면).
+window.jarvisLevel = () => { try { return convo && ui.orb.dataset.state === "speaking" ? convo.getOutputVolume() : undefined; } catch { return undefined; } };
 
 async function keepAwake() {
   try { wake = await navigator.wakeLock?.request("screen"); } catch {}

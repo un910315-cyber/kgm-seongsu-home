@@ -4,14 +4,14 @@
 
 const ZONES = {"판금":"2층 판금","도장":"3층 도장","정비":"1층 정비","조립중":"2층 조립","5층":"5층 주차장"};
 const KNOWN = [...Object.values(ZONES),"1층","2층","3층","4층","지하","도장대기중","조립대기중"];
-const ACTIVE = ["입고","수리대기","수리중","수리완료","금일 출고예정"];
-const CLOSED = ["출고","미수리 출고","전손처리"];
+export const ACTIVE = ["입고","수리대기","수리중","수리완료","금일 출고예정"];
+export const CLOSED = ["출고","미수리 출고","전손처리"];
 const DIGIT = {"영":"0","공":"0","일":"1","이":"2","삼":"3","사":"4","오":"5","육":"6","륙":"6","칠":"7","팔":"8","구":"9"};
 
 export function koreaToday(now = Date.now()) {
   return new Date(now + 9 * 3600000).toISOString().slice(0, 10);
 }
-const place = v => Object.hasOwn(ZONES, v) ? ZONES[v] : KNOWN.includes(v) ? v : "위치 미확인";
+export const place = v => Object.hasOwn(ZONES, v) ? ZONES[v] : KNOWN.includes(v) ? v : "위치 미확인";
 // 금액은 귀로 듣기 쉽게 「123만 4,560원」처럼 만 · 억 단위로 (정확한 값은 그대로).
 export function won(v) {
   if (!Number.isSafeInteger(v) || v < 0 || v > 99999999999) return "";
@@ -20,7 +20,7 @@ export function won(v) {
   return [eok && eok.toLocaleString("ko-KR") + "억", man && man.toLocaleString("ko-KR") + "만", rest && rest.toLocaleString("ko-KR")]
     .filter(Boolean).join(" ") + (rest ? "원" : " 원");
 }
-const day = v => { const s = String(v || "").trim().replace(/[./]/g, "-").slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(s) ? s : ""; };
+export const day = v => { const s = String(v || "").trim().replace(/[./]/g, "-").slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(s) ? s : ""; };
 // AOS 엑셀 날짜(2026-12-18 · 2026.12.18 · 20261218 · 엑셀 일련번호)
 function cal(v) {
   const s = String(v ?? "").trim();
@@ -28,9 +28,9 @@ function cal(v) {
   const m = /^(\d{4})[.\/-]?(\d\d)[.\/-]?(\d\d)/.exec(s);
   return m ? m.slice(1).join("-") : "";
 }
-const daysBetween = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
-const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
-const md = d => d ? `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일` : "";
+export const daysBetween = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
+export const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+export const md = d => d ? `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일` : "";
 const carName = r => [String(r.carModel || "").trim(), squash(r.carNum)].filter(Boolean).join(" ");
 const plateRe = /^(?:[가-힣]{2})?\d{2,3}[가-힣]\d{4}$/;
 const squash = v => String(v ?? "").normalize("NFC").replace(/[\s.,-]/g, "").toUpperCase();
@@ -175,25 +175,30 @@ export function paintList(d) {
 
 // UN 수리 메모에서 바깥 판(범퍼 · 휀더 · 도어 · 본네트 …)을 센다. UN 에는 교환 · 판금 · 수리만 적으므로 적힌 바깥 판 = 도장할 판.
 const PANEL_RE = /(LH|RH|좌측?|우측?|운전석|조수석)?\s*(앞\s*뒤|앞|뒤|프론트|리어|전면|후면)?\s*(쿼터\s*판넬|쿼터|트렁크\s*리드|트렁크\s*도어|트렁크|테일\s*게이트|백\s*도어|데크\s*사이드|사이드\s*실|실\s*판넬|범퍼|휀더|펜더|훤다|휀다|펜다|도어|본네트|보닛|후드|루프|스텝)(?:\s*[(\-]\s*(LH|RH|좌|우)\)?|\s+(좌|우)(?![가-힣]))?(?!\s*(?:빔|레일|브라켓|서포트|몰딩|가드|라이너|램프|센서|트림|미러|핸들|웨더|글라스|래치|모듈|커버|스트립|힌지|체커|탈부착|탈착))/g;
-export function memoPanels(memo) {
+export const memoPanels = memo => [...panelWork(memo).keys()];
+// 판 이름 → 「교환」 · 「판금」(수리 포함) · ""(적혀 있지 않음). 화면의 차 그림이 같이 쓴다.
+export function panelWork(memo) {
   const side = s => !s ? "" : /LH|좌|운전석/.test(s) ? "좌측 " : "우측 ";
   const pos = (p, part) => /앞|프론트|전면/.test(p || "") ? "앞" : /뒤|리어|후면/.test(p || "") ? "뒤" : part === "휀더" ? "앞" : "";
   const name = p => { p = p.replace(/\s/g, "");
     return /쿼터/.test(p) ? "쿼터" : /트렁크|테일게이트|백도어/.test(p) ? "트렁크" : /데크사이드/.test(p) ? "데크사이드" : /사이드실|실판넬|스텝/.test(p) ? "사이드실" : /펜더|휀더|훤다|휀다|펜다/.test(p) ? "휀더" : /보닛|후드|본네트/.test(p) ? "본네트" : p; };
-  const out = new Set();
-  for (const m of String(memo || "").normalize("NFC").matchAll(PANEL_RE)) {
+  const out = new Map(), text = String(memo || "").normalize("NFC");
+  for (const m of text.matchAll(PANEL_RE)) {
+    const act = /교환|판금|수리|복원/.exec(text.slice(m.index + m[0].length).split("\n")[0].slice(0, 40))?.[0] || "", job = act && act !== "교환" ? "판금" : act;
     const part = name(m[3]);
     const noSide = ["본네트", "트렁크", "루프", "범퍼"].includes(part);
     const noPos = ["본네트", "트렁크", "루프", "쿼터", "사이드실", "데크사이드"].includes(part);
     const both = /앞\s*뒤/.test(m[2] || "");   // 「조수석 앞뒤 도어」 = 앞도어 + 뒤도어
-    for (const p of both ? ["앞", "뒤"] : [m[2]])
-      out.add(((noSide ? "" : side(m[1] || m[4] || m[5])) + (noPos ? "" : pos(p, part)) + part).trim());
+    for (const p of both ? ["앞", "뒤"] : [m[2]]) {
+      const key = ((noSide ? "" : side(m[1] || m[4] || m[5])) + (noPos ? "" : pos(p, part)) + part).trim();
+      if (out.get(key) !== "교환") out.set(key, job || out.get(key) || "");
+    }
   }
-  return [...out];
+  return out;
 }
 
 // UN 입출고 기록을 한 번 훑어 오늘 입고 · 출고와 공장 안 차량(번호당 하나)을 모은다.
-function scan(store, today) {
+export function scan(store, today) {
   const now = new Map(), arrivals = new Map(), departures = new Map();
   for (const r of Object.values(store.records || {})) {
     if (!r || r._deletedAt) continue;
@@ -239,8 +244,8 @@ export function fleetReport(store, today = koreaToday()) {
 export function aosDay(store) {
   return Object.keys(store?.aos || {}).filter(d => /^\d{4}-\d\d-\d\d$/.test(d) && store.aos[d]?.claims).sort().at(-1) || "";
 }
-const BAD_PAY = /반송|취소|환수|거절|반려|회수|부지급|정정|미지급|지급보류/;
-function claimsOf(store) {
+export const BAD_PAY = /반송|취소|환수|거절|반려|회수|부지급|정정|미지급|지급보류/;
+export function claimsOf(store) {
   const up = aosDay(store);
   return { up, list: up ? Object.values(store.aos[up].claims || {}).filter(Boolean).map(c => ({
     plate: squash(c.carNum), model: String(c.carName || "").trim(), insurer: String(c.insurer || "").trim(), cover: String(c.cover || "").trim(),
@@ -252,13 +257,13 @@ function claimsOf(store) {
 const KGM_CAR = /렉스턴|무쏘|무소|로디우스|코란도|액티언|엑티언|이스타나|체어맨|카이런|티볼리|토레스|토래스/;
 const KOR_CAR = /[가-힣]|^(G[789]0|GV\d0|EQ900|K\d|EV\d|SM\d|QM\d|XM3|i[34]0)/i;   // AOS 는 외제차 이름을 영문으로 적는다
 export const maker = name => KGM_CAR.test(name) ? "kgm" : KOR_CAR.test(name) ? "kor" : "imp";
-function byMaker(list, key = "amount") {
+export function byMaker(list, key = "amount") {
   const g = { kgm: [0, 0], imp: [0, 0], kor: [0, 0] };
   for (const c of list) { const x = g[maker(c.model)]; x[0]++; x[1] += c[key] || 0; }
   return g;
 }
 const makerLine = list => { const g = byMaker(list); return [["KGM", g.kgm], ["외제차", g.imp], ["국산 타사 차", g.kor]].filter(x => x[1][0]).map(([n, [k, v]]) => `${n} ${k}건 ${manSay(v)}`).join(", "); };
-const isPaid = c => c.paid > 0 && !!c.payDate && !BAD_PAY.test(c.status);
+export const isPaid = c => c.paid > 0 && !!c.payDate && !BAD_PAY.test(c.status);
 const prevMonth = m => { const [y, n] = m.split("-").map(Number); return n === 1 ? `${y - 1}-12` : `${y}-${String(n - 1).padStart(2, "0")}`; };
 function monthLine(list, m, label) {
   const cl = list.filter(c => c.amount > 0 && c.claimDate.startsWith(m)), pd = list.filter(c => isPaid(c) && c.payDate.startsWith(m));
@@ -394,8 +399,8 @@ export function briefReport(store, docs, today = koreaToday()) {
 
 // ── 볼트 매출 · 경정비 대수(ceoDocs/_bolt, 사무실 PC 의 bolt-sync.mjs 가 하루치씩 올림) ──
 // d/<YYYYMMDD>: part 부품 · labor 공임 · out 외주 · sum 계 · gen 일반 · ins 보험(여기까지 보증 빠짐) · wLabor/wPart 보증 · m… 정비과 · in… 들어온 차. 0 인 칸은 없음.
-const kstDay = v => { const n = Date.parse(v || ""); return n ? new Date(n + 9 * 36e5).toISOString().slice(0, 10) : ""; };
-function addUp(rows) {
+export const kstDay = v => { const n = Date.parse(v || ""); return n ? new Date(n + 9 * 36e5).toISOString().slice(0, 10) : ""; };
+export function addUp(rows) {
   const k = ["part", "labor", "out", "sum", "gen", "ins", "wLabor", "wPart", "mLabor", "mPart", "mwLabor", "mwPart", "cash", "card", "online", "inM", "inMdone", "inB", "inAll"];
   const x = Object.fromEntries(k.map(n => [n, rows.reduce((t, r) => t + (Number(r?.[n]) || 0), 0)]));
   x.war = x.wLabor + x.wPart; x.all = x.sum + x.war; x.etc = Math.max(0, x.sum - x.part - x.labor - x.out);
@@ -485,7 +490,7 @@ export function staleLine(meta, now = Date.now()) {
 }
 
 // ── 날씨 · 지금 시각(성수동, Open-Meteo) ──
-const WMO = { 0: "맑음", 1: "대체로 맑음", 2: "구름 조금", 3: "흐림", 45: "안개", 48: "서리 안개", 51: "약한 이슬비", 53: "이슬비", 55: "강한 이슬비",
+export const WMO = { 0: "맑음", 1: "대체로 맑음", 2: "구름 조금", 3: "흐림", 45: "안개", 48: "서리 안개", 51: "약한 이슬비", 53: "이슬비", 55: "강한 이슬비",
   56: "어는 이슬비", 57: "강한 어는 이슬비", 61: "약한 비", 63: "비", 65: "강한 비", 66: "어는 비", 67: "강한 어는 비", 71: "약한 눈", 73: "눈", 75: "강한 눈",
   77: "싸락눈", 80: "소나기", 81: "소나기", 82: "강한 소나기", 85: "약한 눈소나기", 86: "강한 눈소나기", 95: "천둥번개", 96: "천둥번개와 우박", 99: "강한 천둥번개와 우박" };
 export const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=37.5446&longitude=127.0560&current=temperature_2m,apparent_temperature,weather_code"

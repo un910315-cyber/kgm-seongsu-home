@@ -1,0 +1,91 @@
+/* 넓은 화면(노트북) 전용. 모두 html.cinema 아래에만 적는다(핸드폰 화면은 talk.css 그대로). */
+html.cinema{--u:min(1vw,1.72vh);--text:#fbf8f2;--soft:#cdbfa8;--faint:#a08f76;--rule:#4a3a22;--cyan:#17a6c9;--amber:#c97a2b;--night:#070503;--deep:#1c1408}
+html.cinema,html.cinema body{overflow:hidden}
+html.cinema body{background:radial-gradient(110% 80% at 50% 45%,var(--deep) 0%,var(--night) 64%);font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+html.cinema #talk{position:fixed;inset:0;min-height:0;padding:0;display:block;color:var(--text)}
+html.cinema #jv-sky{position:absolute;inset:0;width:auto}
+html.cinema .jv-horizon{position:absolute;inset:0;min-height:0}
+html.cinema .jv-stage{inset:0 0 15%}
+html.cinema .waveband{display:none}
+html.cinema #cosmos{filter:hue-rotate(192deg) saturate(.75)}
+html.cinema #orb3{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+html.cinema:not(.orb-new) #orb3{display:none}
+
+html.cinema .top{position:absolute;z-index:4;top:14px;left:0;right:0;width:auto;pointer-events:none}
+html.cinema .top>*{pointer-events:auto}
+html.cinema .brand{color:#f0dfc0}
+html.cinema .ghost,html.cinema .note{color:var(--faint)}
+html.cinema .bottom{position:absolute;z-index:4;top:10px;right:110px;min-height:0;gap:10px}
+html.cinema .bottom .round{width:44px;height:44px;background:#2b2010}
+html.cinema .bottom .round svg{fill:#f0dfc0}
+html.cinema .bottom .round[aria-pressed="true"]{background:#5a1f1f}
+html.cinema .bottom .pill.end{min-height:44px;padding:0 22px;font-size:16px;background:#2b2010;color:#f6dcc6}
+html.cinema .note{position:absolute;left:0;right:0;bottom:18px;font-size:15px}
+html.cinema .push{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);margin:0;color:#e9d3a8;border-color:#7a6238}
+html.cinema .msg{position:absolute;z-index:5;left:50%;bottom:9%;transform:translateX(-50%);width:min(640px,60vw);margin:0;background:#1b130a;border-color:#7a6238}
+html.cinema .msg-from{color:#e9d3a8;font-size:15px;letter-spacing:0}
+html.cinema .msg-text{font-size:22px}
+
+html.cinema .state,html.cinema .captions{position:absolute;z-index:2;left:50%;transform:translateX(-50%);text-align:center;transition:left 1.1s cubic-bezier(.4,0,.2,1),top 1.1s cubic-bezier(.4,0,.2,1)}
+html.cinema .state{top:79%;width:60vw;font-size:calc(var(--u)*1.5);font-weight:500;color:var(--soft)}
+html.cinema .captions{top:83.5%;width:62vw;max-width:none;min-height:0;gap:calc(var(--u)*.5);display:grid;grid-template-columns:100%}
+html.cinema #jv-sky[data-scene=result]~.state{left:27.3%;top:67.5%;width:36vw}
+html.cinema #jv-sky[data-scene=result]~.captions{left:27.3%;top:71.3%;width:38vw}
+html.cinema #jv-sky[data-scene=result]~:is(.note,.push){display:none}
+html.cinema .captions p{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+html.cinema .captions .you{font-size:calc(var(--u)*1.4);color:var(--soft);-webkit-line-clamp:1}
+html.cinema .captions .you:not(:empty)::before{content:none}
+html.cinema .captions .jv{font-size:calc(var(--u)*1.75)!important;line-height:1.42;font-weight:500;color:var(--text);-webkit-line-clamp:3}
+html.cinema #jv-sky[data-scene=result]~.captions .jv{-webkit-line-clamp:5}
+
+/* 답 */
+.folio{display:none}
+html.cinema .folio{position:absolute;left:47%;right:5%;top:10%;bottom:-11%;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.8);transform-origin:0 47%;will-change:transform,clip-path;text-align:left}
+html.cinema #jv-sky[data-scene=idle] #folio{visibility:hidden}
+.folio h2{font-size:calc(var(--u)*1.9);font-weight:500;color:var(--soft)}
+.folio h3{font-size:calc(var(--u)*1.4);font-weight:500;color:var(--soft);margin-bottom:calc(var(--u)*.4)}
+.folio .head{display:grid;gap:calc(var(--u)*.6)}
+.folio .big{font-size:calc(var(--u)*5);font-weight:700;line-height:1.12;letter-spacing:-.02em}
+.folio .big small{font-size:.5em;font-weight:600;letter-spacing:0;margin-left:.1em}
+.folio .asof{font-size:calc(var(--u)*1.25);line-height:1.5;color:var(--faint)}
+.folio .bars{display:grid;grid-template-columns:max-content 1fr max-content;gap:calc(var(--u)*1.4) calc(var(--u)*1.5);align-items:center;font-size:calc(var(--u)*1.8)}
+.folio .bars .n span{display:block;font-size:.68em;color:var(--faint)}
+.folio .bars .v{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.folio .track{display:flex;gap:2px;height:calc(var(--u)*1.5)}
+.folio .track b{min-width:3px;background:var(--cyan)}
+.folio .track b:last-child{border-radius:0 4px 4px 0}
+.folio .track b.late{background:var(--amber)}
+.folio .key{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6) calc(var(--u)*2.4);font-size:calc(var(--u)*1.4);color:var(--soft)}
+.folio .key span::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:2px;background:var(--cyan);margin-right:.5em;vertical-align:-.05em}
+.folio .key .late::before{background:var(--amber)}
+.folio .key .fix::before{background:repeating-linear-gradient(135deg,var(--amber) 0 3px,transparent 3px 6px);outline:1.5px solid var(--amber);outline-offset:-1.5px}
+.folio .pair{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2) calc(var(--u)*4)}
+.folio .pair p,.folio .moves>div:not(.head) p{font-size:calc(var(--u)*2);font-weight:600}
+.folio .car{display:grid;grid-template-columns:minmax(0,.7fr) 1fr;gap:calc(var(--u)*3);align-items:center}
+.folio .car.nosvg{grid-template-columns:1fr}
+.folio .carmap{width:100%;max-height:44vh;display:block}
+.folio .carmap path{fill:#1a130a;stroke:#6e5a3a;stroke-width:1.4;stroke-linejoin:round}
+.folio .carmap .swap{fill:var(--cyan);stroke:#8fe6f8}
+.folio .carmap .fix{fill:url(#jvHatch);stroke:#e0a066}
+.folio .carmap rect{fill:var(--amber)}
+.folio .carmap .glass{fill:#0f0a05;stroke-width:1.2}
+.folio .facts{display:grid;gap:calc(var(--u)*.95)}
+.folio .facts dt,.folio .facts dt.key{font-size:calc(var(--u)*1.25);color:var(--faint)}
+.folio .facts dd{font-size:calc(var(--u)*1.85);font-weight:600;line-height:1.35}
+.folio .steps{display:grid;grid-template-columns:repeat(5,1fr);list-style:none;font-size:calc(var(--u)*1.45)}
+.folio .steps li{border-top:3px solid var(--rule);padding-top:calc(var(--u)*.8);color:var(--faint)}
+.folio .steps li.ok{border-color:var(--cyan);color:var(--text);font-weight:600}
+.folio .steps span{display:block;font-size:.82em;font-weight:400;color:var(--faint)}
+.folio .shop{display:grid;grid-template-columns:minmax(max-content,.6fr) 1fr;gap:calc(var(--u)*3.4);align-items:start}
+.folio .moves{display:grid;gap:calc(var(--u)*1.6);align-content:start;max-width:calc(var(--u)*20)}
+.folio table{width:100%;border-collapse:collapse;font-size:calc(var(--u)*1.65)}
+.folio td{padding:calc(var(--u)*.65) calc(var(--u)*1) calc(var(--u)*.65) 0;border-bottom:1px solid var(--rule)}
+.folio td:not(:first-child){white-space:nowrap}
+.folio td:nth-child(2){color:var(--soft)}
+.folio td:last-child{padding-right:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.folio .week{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(var(--u)*.8);text-align:center;font-size:calc(var(--u)*1.5)}
+.folio .week .d{font-weight:600}.folio .week .d span{display:block;font-size:.8em;font-weight:400;color:var(--faint)}
+.folio .week svg{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);margin:calc(var(--u)*1) auto;display:block;stroke:var(--text);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.folio .range{position:relative;height:20vh}
+.folio .range b{position:absolute;left:50%;width:calc(var(--u)*.8);transform:translateX(-50%);border-radius:4px;background:var(--cyan)}
+.folio .range em{position:absolute;left:0;right:0;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
