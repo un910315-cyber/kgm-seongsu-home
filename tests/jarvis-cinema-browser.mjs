@@ -57,6 +57,13 @@ try {
   }
   await js(`document.getElementById("endBtn").click()`); await sleep(500);
   ok("대화 끝", await js(`return __c.ended===1&&document.getElementById("endBtn").hidden`)); if (WIDE) { ok("끝난 뒤 마지막 답을 잠깐 둠", await js(`return document.getElementById("jv-sky").dataset.scene`) === "result"); await sleep(10600); ok("그 뒤 저절로 닫힘", await js(`return document.getElementById("jv-sky").dataset.scene`) === "idle"); }
+  if (WIDE) {   // 호출어로 연 창: 누르지 않아도 시작하고, 끝나면 스스로 닫힌다
+    ok("평소에는 제목으로 대화 중이라 하지 않음", await js(`return document.title`) === "자비스 대화", await js(`return document.title`));
+    await s("Page.navigate", { url: BASE + "/master/talk/index.html?wake=1" }); await sleep(3200);
+    ok("호출어: 저절로 대화 시작", await js(`return document.getElementById("state").textContent==="듣는 중…"&&document.title==="자비스 대화 중"`), await js(`return document.title`));
+    await js(`__c.endSession()`); await sleep(9000); ok("호출어: 마지막 답을 보는 동안은 안 닫힘", await js(`return document.title`) === "자비스 대화");
+    await js(`window.__closed=0;window.close=()=>{window.__closed++}`); await sleep(6500); ok("호출어: 끝나면 창을 닫음", await js(`return window.__closed>0`));
+  }
   ok("알림 등록 말고는 쓰지 않음", await js(`return !(window.__writes||[]).some(p=>!p.startsWith("ceoPushTokens/"))`), await js(`return JSON.stringify(window.__writes)`)); ok("오류 없음", !errors.length, errors.join("\n"));
   s("Browser.close");
 } catch (e) { bad++; console.log("중단:", e.message, errors.join("\n")); }

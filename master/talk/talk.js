@@ -5,7 +5,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { listenForMessages, setupPush } from "./msg.js?v=t10";
+import { listenForMessages, setupPush } from "./msg.js?v=t11";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
 import { vehicleReport, fleetReport, nearCars, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t16";
 import { vehicleView, salesView, moneyView, fleetView, findView, docView, weatherView } from "./view.js?v=t1";
@@ -16,6 +16,9 @@ const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
 const SERVER = "https://trusty-crane-45.un910315-cyber.deno.net/";
 const IDLE_END_MS = 45000;      // 아무 말 없이 45초 → 대화 종료
 const HIDDEN_END_MS = 8000;     // 화면을 떠나고 8초 → 대화 종료(요금 보호)
+// 노트북의 호출어 프로그램이 「자비스」를 듣고 연 창(?wake=1): 누르지 않아도 대화를 시작하고, 끝나면 창을 닫는다.
+const WAKE = new URLSearchParams(location.search).get("wake") === "1";
+const WAKE_CLOSE_S = 13;        // 끝난 뒤 마지막 답을 보여 주고(10초) 닫는다
 
 const app = initializeApp({
   apiKey: "AIzaSyDkXYh2P-EJPf2A_jwq2Kk2gDs0ZFdMP2M",
@@ -160,11 +163,13 @@ onAuthStateChanged(auth, user => {
   if (user) { startData(); show("talk"); setState("idle", "눌러서 말씀하세요");
     inbox?.off(); inbox = listenForMessages({ db, auth, busy: () => !!convo || starting,
       ui: { card: $("msg"), text: $("msgText"), play: $("msgPlay"), close: $("msgDone"), note: t => setState("idle", t) } });
-    setupPush({ app, db, auth, button: $("pushBtn") }).catch(() => {}); }
+    setupPush({ app, db, auth, button: $("pushBtn") }).catch(() => {});
+    if (WAKE && !woke) { woke = true; start(); } }
   else { inbox?.off(); inbox = null; unsub.forEach(f => f()); unsub = []; store.records = {}; store.aos = {}; store.recordsReady = false; show("login"); }
 });
 
 // ── 대화 ──
+let woke = false;
 let convo = null, starting = false, idleTimer = 0, hiddenTimer = 0, wake = null;
 const PROBLEM = {
   forbidden: "이 계정은 자비스 대화 권한이 없습니다.", unauthorized: "다시 로그인해 주세요.",
@@ -308,4 +313,15 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && convo) hiddenTimer = setTimeout(() => stop("화면을 떠나 대화를 마쳤어요"), HIDDEN_END_MS);
   else if (convo && !wake) keepAwake();
 });
+// 창 제목으로 대화 중인지 알린다. 호출어 프로그램은 대화 중일 때 듣기를 멈춘다(자비스 목소리에 다시 켜지지 않게).
+const TITLE = document.title;
+let quiet = 0;
+for (const e of ["pointerdown", "keydown"]) window.addEventListener(e, () => { quiet = 0; });
+setInterval(() => {
+  const busy = !!convo || starting || !!inbox?.playing();
+  const title = busy ? "자비스 대화 중" : TITLE;
+  if (document.title !== title) document.title = title;
+  quiet = busy || !auth.currentUser ? 0 : quiet + 1;
+  if (WAKE && quiet >= WAKE_CLOSE_S) window.close();
+}, 1000);
 window.addEventListener("pagehide", () => { convo?.endSession().catch(() => {}); });

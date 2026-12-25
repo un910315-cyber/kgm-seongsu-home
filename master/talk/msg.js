@@ -60,6 +60,7 @@ export function listenForMessages({ db, auth, busy, ui }) {
   }, () => { queue = []; render(); });   // 권한 없는 계정은 아무것도 안 보임
   return {
     off: () => { off(); stop?.(); cache.forEach(u => URL.revokeObjectURL(u)); cache.clear(); queue = []; render(); },
+    playing: () => !!playing,
     resume: () => speak(queue[0], true)   // 대화가 끝나면 밀린 메시지를 읽는다
   };
 }
