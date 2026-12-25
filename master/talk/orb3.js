@@ -1,10 +1,10 @@
-// 자비스 입체 구체(넓은 화면 전용, cinema.js 가 불러온다). cosmos.js 가 window.orbAt(X,Y,R,Rfull,t,voice,think,burst) 로 매 프레임 그린다.
+// 자비스 입체 구체(cinema.js 가 불러온다). cosmos.js 가 window.orbAt(X,Y,R,Rfull,t,voice,think,burst) 로 매 프레임 그린다.
 (()=>{
 "use strict";
 const cv=document.getElementById("orb3"),gl=cv.getContext("webgl2",{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:"high-performance"});
 if(!gl)return;
 cv.addEventListener("webglcontextlost",()=>{window.orbAt=null;window.orbNew=false;cv.style.display="none"});
-const HDR=!!gl.getExtension("EXT_color_buffer_float");gl.getExtension("OES_texture_float_linear");
+const HDR=!!(gl.getExtension("EXT_color_buffer_float")||gl.getExtension("EXT_color_buffer_half_float"));gl.getExtension("OES_texture_float_linear");
 const SPAN=2.15,tau=Math.PI*2,{sin,cos,sqrt,acos,PI}=Math;
 let sd=77123;const R=()=>((sd=Math.imul(sd,1664525)+1013904223>>>0)/4294967296);
 const dir=()=>{const z=R()*2-1,a=R()*tau,r=sqrt(1-z*z);return[r*cos(a),r*sin(a),z]};
@@ -90,7 +90,7 @@ let loud=0;
 window.orbTheme="gold";   // "blue" 로 바꾸면 파란색
 window.orbAt=(X,Y,r,full,t,voice,think,burst)=>{
  const vol=window.jarvisLevel?.();if(Number.isFinite(vol)){loud+=(Math.min(1,vol*1.7)-loud)*.3;voice=voice*.45+loud*.8}   // 실제 목소리 크기
- const nowMs=performance.now(),gap=nowMs-prev;prev=nowMs;if(gap<200){slow=slow*.95+gap*.05;if(slow>30&&q>.55){q-=.15;slow=0}}
+ const nowMs=performance.now(),gap=nowMs-prev;prev=nowMs;if(gap<200){slow=slow*.95+gap*.05;if(slow>(window.orbLite?45:30)&&q>.55){q-=.15;slow=0}}
  size(full);cv.style.transform=`translate(${X-css/2}px,${Y-css/2}px)`;
  const th=themes[window.orbTheme]||themes.blue,scale=r/full;
  const common=o=>{gl.useProgram(o.p);for(const k of["main_","hot","accent"])if(o.u[k])gl.uniform3fv(o.u[k],th[k]);for(const[k,v]of Object.entries({t,voice,think,burst,scale,px:N/760}))if(o.u[k])gl.uniform1f(o.u[k],v)};

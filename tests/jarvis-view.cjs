@@ -58,6 +58,6 @@ const DIR = path.join(__dirname, "../master/talk"), url = (f, v) => pathToFileUR
   // 버전 문자열: 같은 파일을 서로 다른 주소로 부르면 옛 파일이 섞인다
   const src = f => fs.readFileSync(path.join(DIR, f), "utf8"), ver = f => [...new Set([...["index.html", "talk.js", "view.js", "cinema.js"].map(src).join("\n").matchAll(new RegExp(f.replace(".", "\\.") + "\\?v=(\\w+)", "g"))].map(m => m[1]))];
   for (const f of ["tools.js", "view.js", "cinema.js", "orb3.js", "cosmos.js"]) ok(f + " 버전이 하나", ver(f).length === 1, ver(f).join());
-  ok("넓은 화면 규칙은 핸드폰에 영향 없음", src("cinema.css").split("\n").every(l => !/^[^/@{}\s][^{]*\{/.test(l) || /^(html\.cinema|\.folio)/.test(l)), "");
+  ok("화면 규칙이 노트북 · 핸드폰으로 나뉨", src("cinema.css").split("\n").every(l => !/^[^/@{}\s][^{]*\{/.test(l) || /^(html\.(cinema|phone)|\.folio)/.test(l)), "");
   console.log("jarvis-view: " + n + " checks passed");
 })().catch(e => { console.error(e.message || e); process.exit(1); });

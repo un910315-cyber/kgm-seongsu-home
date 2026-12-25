@@ -9,7 +9,7 @@ import { listenForMessages, setupPush } from "./msg.js?v=t11";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
 import { vehicleReport, fleetReport, nearCars, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t16";
 import { vehicleView, salesView, moneyView, fleetView, findView, docView, weatherView } from "./view.js?v=t1";
-import { wide, showView, closeView, fullScreen } from "./cinema.js?v=t1";
+import { wide, showView, closeView, fullScreen } from "./cinema.js?v=t2";
 import { HELLO, shouldGreet, asked, answered, newsNote } from "./news.js?v=t19";
 
 const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";

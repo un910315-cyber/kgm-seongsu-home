@@ -38,7 +38,7 @@ try {
   await s("Page.navigate", { url: BASE + "/master/talk/index.html" }); await sleep(1800);
   ok("대화 화면이 뜸", await js(`return !document.getElementById("talk").hidden`));
   ok("넓은 화면에서만 새 모습", await js(`return document.documentElement.classList.contains("cinema")`) === WIDE);
-  ok("입체 구체", await js(`return !!window.orbNew`) === WIDE); ok("핸드폰은 구체 파일을 안 받음", WIDE || await js(`return !document.querySelector("#orb3,#folio")`));
+  ok("입체 구체", await js(`return !!window.orbNew&&document.getElementById("orb3").width>200`)); ok("핸드폰은 답 화면이 없음", WIDE || await js(`return !document.querySelector("#folio")`)); ok("옆으로 안 밀림", await js(`return document.documentElement.scrollWidth<=innerWidth&&(scrollTo(50,0),scrollX===0)`));
   await pic("0_대기");
   await js(`document.getElementById("orb").click()`); await sleep(900);
   ok("대화 시작", await js(`return document.getElementById("state").textContent`) === "듣는 중…", await js(`return document.getElementById("state").textContent`));
@@ -52,7 +52,7 @@ try {
     await sleep(OUT ? 2300 : 1500);
     const m = await js(`const f=document.getElementById("folio");if(!f)return null;const b=e=>e.getBoundingClientRect(),kids=[...f.children].map(b),cap=b(document.querySelector(".captions .jv"));return{scene:document.getElementById("jv-sky").dataset.scene,text:f.innerText.length,over:f.scrollHeight-f.clientHeight,wide:f.scrollWidth-f.clientWidth,top:Math.min(...kids.map(k=>k.top)),bottom:Math.max(...kids.map(k=>k.bottom)),cap:cap.bottom,capRight:cap.right,left:b(f).left,h:innerHeight}`);
     if (WIDE) { ok(name + ": 화면에 뜸", m.scene === "result" && m.text > 5, JSON.stringify(m)); ok(name + ": 안 잘림", m.over <= 1 && m.wide <= 1 && m.top >= 40 && m.bottom <= m.h && m.cap <= m.h && m.capRight <= m.left + 4, JSON.stringify(m)); }
-    else ok(name + ": 핸드폰은 예전 그대로", m === null);
+    else ok(name + ": 핸드폰은 답 화면 없음", m === null);
     await pic(name);
   }
   await js(`document.getElementById("endBtn").click()`); await sleep(500);

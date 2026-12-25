@@ -245,7 +245,7 @@
    c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
    room(t,X,Y,R);
    platform(t,X,Y+R*1.43,R,gesture);
-   // 넓은 화면은 입체 구체(orb3.js)가 대신 그린다
+   // 입체 구체(orb3.js)를 쓸 수 있으면 그것이 대신 그린다
    if(window.orbNew)window.orbAt(X+fx*5,Y+fy*5,rad,full,t,gesture,attention,burst);else{
    c.save();c.translate(X+fx*5,Y+fy*5);c.scale(rad/144,rad/144);
    c.globalCompositeOperation="lighter";
@@ -357,7 +357,7 @@
  }
  function tick(ms){
    frame=0;if(!live||paused)return;
-   if(ms-last>=(window.orbNew?1000/60-2:1000/40-1)){
+   if(ms-last>=(window.orbNew&&!window.orbLite?1000/60-2:1000/40-1)){
      const dt=min(.059,max(0,(ms-last)/1000));last=ms;
      if(progress<1)stageAt(ms);
      gesture+=((state==="speaking"?1:state==="listening"?.6:0)-gesture)*min(1,dt*7);

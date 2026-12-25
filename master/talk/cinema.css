@@ -1,4 +1,31 @@
-/* 넓은 화면(노트북) 전용. 모두 html.cinema 아래에만 적는다(핸드폰 화면은 talk.css 그대로). */
+/* 핸드폰: 배치는 talk.css 그대로, 색만 금색 */
+html.phone{overflow-x:hidden}
+html.phone #jv-sky{overflow-x:clip}
+html.phone,html.phone body{background-color:#070503}
+html.phone body{background-image:radial-gradient(120% 70% at 50% 38%,#1f1609 0%,#070503 62%);color:#fbf8f2}
+html.phone #cosmos,html.phone .jv-wave{filter:hue-rotate(192deg) saturate(.75)}
+html.phone #orb3{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+html.phone:not(.orb-new) #orb3{display:none}
+html.phone #talk>:not(#jv-sky){position:relative;z-index:1}
+html.phone .brand{color:#f0dfc0}
+html.phone :is(.sub,.ghost){color:#b3a082}
+html.phone .note{color:#a08f76}
+html.phone .state{color:#fbf0dc}
+html.phone .you{color:#cdbfa8}
+html.phone .you:not(:empty)::before{color:#a08f76}
+html.phone .jv{color:#fbf8f2}
+html.phone .pill{background:#e9b765;color:#1d1204;box-shadow:0 6px 24px #e9b76544}
+html.phone .pill.end{background:#2b2010;color:#f6dcc6;box-shadow:none}
+html.phone .round{background:#2b2010}
+html.phone .round svg{fill:#f0dfc0}
+html.phone .round[aria-pressed="true"]{background:#5a1f1f}
+html.phone .round[aria-pressed="true"] svg{fill:#ffb4a8}
+html.phone .msg{background:#1b130a;border-color:#7a6238}
+html.phone .msg-from{color:#e9d3a8}
+html.phone .push{color:#e9d3a8;border-color:#7a6238}
+html.phone .jv-visual:focus-visible{box-shadow:0 0 0 2px #e9b76588}
+
+/* 넓은 화면(노트북) 전용. 모두 html.cinema 아래에만 적는다. */
 html.cinema{--u:min(1vw,1.72vh);--text:#fbf8f2;--soft:#cdbfa8;--faint:#a08f76;--rule:#4a3a22;--cyan:#17a6c9;--amber:#c97a2b;--night:#070503;--deep:#1c1408}
 html.cinema,html.cinema body{overflow:hidden}
 html.cinema body{background:radial-gradient(110% 80% at 50% 45%,var(--deep) 0%,var(--night) 64%);font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
