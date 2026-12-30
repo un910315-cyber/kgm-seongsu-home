@@ -40,6 +40,7 @@
   .cr-row{grid-template-columns:minmax(0,1fr) auto}
   .cr-main{grid-column:1/-1;grid-row:2}
   .cr-row>button,.cr-acts .btn{min-height:44px}
+  .cr-due{text-align:left}
   .cr-side{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}
   .cr-form{grid-template-columns:minmax(0,1fr)}
   .cr-form input{font-size:16px}
