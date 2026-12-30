@@ -36,15 +36,18 @@ await p.evaluate(()=>window._renderCarProgress());
 const info=await p.evaluate(()=>[...document.querySelectorAll('.cp-group')].map(g=>({g:g.dataset.g,rows:[...g.querySelectorAll('.cp-row')].map(r=>({car:r.querySelector('.car-num').textContent,chips:[...r.querySelectorAll('.cp-chip')].map(c=>(c.classList.contains('on')?'Y':'N')+c.dataset.k),count:r.querySelector('.cp-count').textContent}))})));
 assert.deepEqual(info.map(g=>g.g),['dom','for','none']);
 assert.deepEqual(info[0].rows.map(r=>r.car),['34나5678','12가 3456','12가3456'],'KGM+국산차, newest first, 출고·전손 제외');
-assert.deepEqual(info[0].rows[1].chips,['Yun','YboltRecep','Yro','Nesti','Naos','Nclaim']);assert.equal(info[0].rows[1].count,'3/6');
+assert.deepEqual(info[0].rows[1].chips,['Yun','YboltRecep','Yro','Nesti','Naos','Nclaim','Nfax']);assert.equal(info[0].rows[1].count,'3/7');
 assert.deepEqual(info[1].rows.map(r=>r.car),['56다7890','78라1234']);
-assert.deepEqual(info[1].rows[0].chips,['Yun','Naos','Nclaim'],'외산차·현대해상은 BOLT 단계 없음');
+assert.deepEqual(info[1].rows[0].chips,['Yun','Naos','Nclaim','Nfax'],'외산차·현대해상은 BOLT 단계 없음');
 assert.deepEqual(info[2].rows.map(r=>r.car),['90마5678']);
 const tip=await p.getAttribute('.cp-chip[data-id="a"][data-k="ro"]','title');assert(tip.includes('admin@test')&&tip.includes('완료'),tip);
 // 칩 누르면 저장하고 ✓로 바뀜, UN접수는 못 누름
 await p.click('.cp-chip[data-id="a"][data-k="esti"]');await p.waitForFunction(()=>document.querySelector('.cp-chip[data-id="a"][data-k="esti"]').classList.contains('on'));
 assert(await p.isDisabled('.cp-chip[data-id="a"][data-k="un"]'));
 await p.click('.cp-chip[data-id="a"][data-k="ro"]');await p.waitForFunction(()=>!document.querySelector('.cp-chip[data-id="a"][data-k="ro"]').classList.contains('on'));
+// 팩스: 모든 차에 있고 눌러서 켜고 끔 (외산차 포함)
+await p.click('.cp-chip[data-id="c"][data-k="fax"]');await p.waitForFunction(()=>document.querySelector('.cp-chip[data-id="c"][data-k="fax"]').classList.contains('on'));
+assert.equal(await p.locator('.cp-chip[data-k="fax"]').count(),await p.locator('.cp-row').count());
 // window.unProgress
 const api=await p.evaluate(async()=>{
  const u=window.unProgress;
@@ -57,11 +60,11 @@ const api=await p.evaluate(async()=>{
   setType:await u.set('12가3456','aos','yes'),
   get:u.get(' 56다7890 '),getNone:u.get('없는차'),saved:window.__saved};
 });
-assert.deepEqual(api.steps,['un','boltRecep','ro','esti','aos','claim']);
+assert.deepEqual(api.steps,['un','boltRecep','ro','esti','aos','claim','fax']);
 assert.equal(api.set1.ok,true);assert.equal(api.set1.id,'a');assert.equal(api.set1.steps.aos.done,true);assert.equal(api.set1.steps.esti.done,true);assert.equal(api.set1.steps.ro.done,false);
 for(const k of ['setFor','setUn','setBad','setNone','setType'])assert.equal(api[k].ok,false,k),assert(api[k].reason,k);
-assert.equal(api.get.ok,true);assert.deepEqual(Object.keys(api.get.steps),['un','aos','claim']);assert.equal(api.getNone.ok,false);
-assert.deepEqual(api.saved,[['a','esti',true],['a','ro',false],['a','aos',true]]);
+assert.equal(api.get.ok,true);assert.deepEqual(Object.keys(api.get.steps),['un','aos','claim','fax']);assert.equal(api.getNone.ok,false);
+assert.deepEqual(api.saved,[['a','esti',true],['a','ro',false],['c','fax',true],['a','aos',true]]);
 // 관리자가 아니면 막음
 assert.equal((await p.evaluate(async()=>{window._userRole='staff';const r=await window.unProgress.set('12가3456','aos',false);window._userRole='admin';return r;})).ok,false);
 for(const width of [360,390,844,1366]){

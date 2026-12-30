@@ -12,12 +12,13 @@
   {key:'ro',label:'RO발행'},
   {key:'esti',label:'견적'},
   {key:'aos',label:'AOS'},
-  {key:'claim',label:'청구'}
+  {key:'claim',label:'청구'},
+  {key:'fax',label:'팩스'} // 보험사로 팩스 보냄
  ];
  const ALL=STEPS.map(s=>s.key);
  const GROUPS=[
   {id:'dom',label:'KGM · 국산차',types:['KGM','국산차'],steps:ALL},
-  {id:'for',label:'외산차 · 현대해상',types:['외산차','현대해상'],steps:['un','aos','claim']},
+  {id:'for',label:'외산차 · 현대해상',types:['외산차','현대해상'],steps:['un','aos','claim','fax']},
   {id:'none',label:'구분 없음',note:'등록 정보에서 차량 구분을 고르면 위 묶음으로 옮겨집니다',types:null,steps:ALL}
  ];
  const groupOf=r=>GROUPS.find(g=>g.types&&g.types.includes(r.carType))||GROUPS[GROUPS.length-1];

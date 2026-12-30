@@ -1,0 +1,56 @@
+/* 고객 요청사항 · 안내한 출고일 */
+#page-custrequests .main{max-width:1100px}
+.cr-badge{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:#c2410c;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+.cr-badge[hidden]{display:none}
+.cr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.cr-head h2{margin:0;font-size:20px;color:var(--text)}
+.cr-tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.cr-tabs button{min-height:44px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--text-dim);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.cr-tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--text)}
+.cr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.cr-bar input[type=search]{width:280px;max-width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font-size:14px}
+.cr-bar label{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:14px;cursor:pointer}
+.cr-note{margin:10px 0 14px;color:var(--text-dim);font-size:13px;line-height:1.6;word-break:keep-all}
+.cr-row{display:grid;grid-template-columns:210px minmax(0,1fr) auto;gap:8px 20px;align-items:start;padding:16px 4px;border-top:1px solid var(--border);color:var(--text)}
+.cr-row:last-child{border-bottom:1px solid var(--border)}
+.cr-row.done .cr-car,.cr-row.done .cr-main{opacity:.6}
+.cr-car{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cr-num{align-self:flex-start;padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:17px;font-weight:700;text-align:left;cursor:pointer}
+.cr-num:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.cr-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.cr-acts{display:flex;flex-wrap:wrap;gap:6px}
+.cr-form{display:grid;grid-template-columns:180px minmax(0,1fr);gap:10px 12px}
+.cr-form label{display:flex;flex-direction:column;gap:5px;color:var(--text);font-size:13px;font-weight:600}
+.cr-form input{box-sizing:border-box;width:100%;min-width:0;height:42px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font-size:15px}
+.cr-form .cr-sub,.cr-form .cr-acts{grid-column:1/-1}
+.cr-car span{color:var(--text-dim);font-size:13px;overflow-wrap:anywhere}
+.cr-car .cr-phone{color:var(--text);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.cr-main time{color:var(--text-dim);font-size:13px}
+.cr-main p{margin:0}
+.cr-main .cr-text{margin-top:4px;color:var(--text)!important;font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.cr-main .cr-said{color:var(--text)!important;font-size:17px;font-weight:700}
+.cr-main .cr-sub{margin-top:5px;color:var(--text-dim);font-size:13px;line-height:1.5;word-break:keep-all}
+.cr-main em{color:#c2410c;font-style:normal;font-weight:600}
+.cr-due{color:var(--text-dim);font-size:14px;text-align:right;white-space:nowrap}
+.cr-due b{display:block;color:var(--text);font-size:16px}
+.cr-due.soon,.cr-due.late{color:#b45309;font-weight:600}
+.ui-dark .cr-main em,.ui-dark .cr-due.soon,.ui-dark .cr-due.late{color:#f3b15f}
+.cr-empty{padding:48px 0;color:var(--text-dim);text-align:center}
+@media(max-width:700px){
+  .cr-row{grid-template-columns:minmax(0,1fr) auto}
+  .cr-main{grid-column:1/-1;grid-row:2}
+  .cr-row>button,.cr-acts .btn{min-height:44px}
+  .cr-due{text-align:left}
+  .cr-side{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}
+  .cr-form{grid-template-columns:minmax(0,1fr)}
+  .cr-form input{font-size:16px}
+  .cr-bar input[type=search]{width:100%;font-size:16px}
+}
+/* 새 테마의 메뉴 아이콘. 처리할 건수는 PC에서 아이콘 위에 겹쳐 메뉴 이름이 잘리지 않게 한다. */
+@media(min-width:901px){
+  :root body.ui-next:has(:is(#page-dashboard, .page).active) #tab-custrequests::before{-webkit-mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4h16v12H9l-5 4z'/><path d='M8 8.5h8M8 12h5'/></svg>");mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4h16v12H9l-5 4z'/><path d='M8 8.5h8M8 12h5'/></svg>")}
+  #tab-custrequests{position:relative}
+  #tab-custrequests .cr-badge{position:absolute;left:28px;top:3px;min-width:17px;margin:0;padding:0 4px;font-size:11px;line-height:17px}
+}
+html body.ui-next:not(.ui-dark) #page-custrequests :is(#crSearch,.cr-form input){border:1px solid #a9a1cf!important;background:#fff!important;color:#14102f!important}
+html body.ui-next:not(.ui-dark) #page-custrequests #crSearch::placeholder{color:#6b6594!important;opacity:1}

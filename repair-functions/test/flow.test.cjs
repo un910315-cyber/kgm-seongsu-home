@@ -7,8 +7,9 @@ const admission={carNum:'12가3456',carModel:'토레스',name:'가상 고객',ph
 const mocks={
  'firebase-functions/v2/https':{onRequest:(options,fn)=>{assert.equal(options.maxInstances,2);return fn;}},
  'firebase-functions/params':{defineSecret:()=>({value:()=> 'unit-test-secret-not-a-real-secret'})},
+ './owner.cjs':{isOwner:email=>email==='admin@example.test'},
  'firebase-admin/app':{initializeApp:()=>{}},
- 'firebase-admin/auth':{getAuth:()=>({verifyIdToken:async token=>{if(!['admin','staff','viewer'].includes(token))throw Error();return {uid:token,email:token+'@example.test',email_verified:true,name:'가상 직원'};}})},
+ 'firebase-admin/auth':{getAuth:()=>({verifyIdToken:async token=>{if(!['admin','staff','viewer','other-admin'].includes(token))throw Error();return {uid:token,email:token==='other-admin'?'admin@second.test':token+'@example.test',email_verified:true,name:'가상 직원'};}})},
  'firebase-admin/database':{getDatabase:()=>({ref:p=>({get:async()=>({val:()=>p.startsWith('allowedEmails/')?p.split('/')[1].split('@')[0]:p==='records/admission-a'||p==='records/admission-b'?clone(admission):null})})})},
  'firebase-admin/firestore':{getFirestore:name=>{assert.equal(name,'kgm-repair');return db;}},
  'firebase-admin/storage':{getStorage:()=>({bucket:()=>({file:path=>({save:async data=>{objects.set(path,Buffer.from(data));},createReadStream:()=>require('node:stream').Readable.from(objects.get(path))})})})}
@@ -81,7 +82,7 @@ test('connected staff and mobile customer UI complete a test send and confirmati
   await frame.locator('[data-eta-mode="date"]').click();assert(await frame.locator('#rg-date').isVisible());await frame.locator('[data-eta-mode="range"]').click();await frame.locator('[data-range="1~2주"]').click();
   await frame.locator('#rg-send').click();await frame.locator('#rg-sent-open').waitFor();const newest=[...documents].filter(([k])=>k.startsWith('sends/')).map(([,v])=>v).sort((a,b)=>b.created-a.created)[0];
   assert.equal(newest.mode,'test');assert.equal(newest.snapshot.expectedDeliveryRange,'1~2주');assert.equal(newest.snapshot.expectedDeliveryDate,'');await frame.locator('#rg-send').click();await frame.locator('#rg-send').isEnabled();
-  const customer=await browser.newPage({viewport:{width:390,height:844}});customer.on('pageerror',e=>errors.push(e.message));await customer.goto(base+'/repair-guide/?id='+newest.id+'#token='+d.tokenFor(newest.id,'unit-test-secret-not-a-real-secret'));await customer.locator('[data-confirm]').click();await customer.getByText(/확인 일시:/).waitFor();assert(await customer.locator('[data-confirm]').isDisabled());assert.equal(new URL(customer.url()).hash,'');await customer.reload();await customer.getByText(/확인 일시:/).waitFor();assert.match(await customer.locator('.rg-date').innerText(),/예상 출고\s+약 1~2주 \(\d+월 \d+일 안내 기준\)/);assert(await customer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const customer=await browser.newPage({viewport:{width:390,height:844}});customer.on('pageerror',e=>errors.push(e.message));await customer.addInitScript(()=>{window.closeCalls=0;window.close=()=>{window.closeCalls++;};});await customer.goto(base+'/repair-guide/?id='+newest.id+'#token='+d.tokenFor(newest.id,'unit-test-secret-not-a-real-secret'));await customer.locator('[data-request]').click();assert.match(await customer.locator('.rg-request-status').innerText(),/적어주세요/);await customer.locator('#rg-request-text').fill('전화 부탁드립니다');await customer.locator('[data-request]').click();await customer.getByText(/요청사항이 접수되었습니다/).waitFor();assert.equal(await customer.locator('#rg-request-text').inputValue(),'');assert.equal([...documents].filter(([k])=>k.startsWith('customerRequests/')).length,1);await customer.locator('#rg-request-text').fill('확인만 누른 글');await customer.route('**/request',route=>route.abort());await customer.locator('[data-confirm]').click();await customer.getByText(/요청사항을 보내지 못했습니다/).waitFor();assert.equal(documents.get('sends/'+newest.id).confirmation,null);assert.equal(await customer.locator('#rg-request-text').inputValue(),'확인만 누른 글');await customer.unroute('**/request');await customer.locator('[data-confirm]').click();await customer.getByText(/확인 일시:/).waitFor();assert.equal([...documents].filter(([k,v])=>k.startsWith('customerRequests/')&&v.text==='확인만 누른 글').length,1);[...documents.keys()].filter(k=>k.startsWith('customerRequest')).forEach(k=>documents.delete(k));await customer.waitForFunction(()=>window.closeCalls===1);assert.equal(await customer.locator('[data-confirm]').innerText(),'닫기');const confirmedAt=documents.get('sends/'+newest.id).confirmation.created;await customer.locator('[data-confirm]').click();await customer.waitForFunction(()=>window.closeCalls===2);assert.equal(documents.get('sends/'+newest.id).confirmation.created,confirmedAt);assert.equal(new URL(customer.url()).hash,'');await customer.reload();await customer.getByText(/확인 일시:/).waitFor();assert.match(await customer.locator('.rg-date').innerText(),/예상 출고\s+약 1~2주 \(\d+월 \d+일 안내 기준\)/);assert(await customer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await frame.locator('[data-tab="history"]').click();await frame.getByRole('button',{name:'보기',exact:true}).first().click();await frame.locator('#rg-detail').waitFor();assert.match(await frame.locator('#rg-detail').innerText(),/고객 확인 기록/);assert.deepEqual(errors,[]);
   await frame.locator('[data-tab="send"]').click();await frame.locator('.staff-kind [data-kind="deductible"]').click();
   assert(await frame.locator('#rg-repair-fields').isHidden());assert(await frame.locator('#rg-message-button').isHidden());
@@ -315,3 +316,54 @@ test('plaza notice: own template draft, estimate link with files, no customer co
  // 테스트 재발송은 같은 문구
  const again=(await send({admissionId:'admission-a',resendOf:row.id,requestKey:'plaza-resend-000000001',scenario:'delivered',kind:'plaza'})).value;assert.equal(again.kind,'plaza');assert.equal(again.message.text,row.message.text);assert.notEqual(again.id,row.id);
 });
+
+test('customer requests: owner only, one notice per request, saved even when the notice fails, promised delivery per car',async()=>{
+ const post=(row,body,t=token(row))=>call('/api/customer/sends/'+row.id+'/request',{method:'POST',token:t,body}),list=async()=>(await call('/api/staff/requests')).value;
+ const originalFetch=global.fetch,texts=[];let failNotice=false;
+ global.fetch=async(url,options)=>{if(String(url).includes('/messages/v4/send-many/detail')){const m=JSON.parse(options.body).messages[0];if(m.type==='SMS'){texts.push(m);if(failNotice)return {ok:false,status:500,json:async()=>({errorCode:'X'})};}return {ok:true,json:async()=>({messageList:[{messageId:'R'+texts.length}],failedMessageList:[],groupInfo:{groupId:'RG'+Date.now()}})};}return originalFetch(url,options);};
+ try{
+  const live=(await call('/api/staff/sends',{method:'POST',body:payload('req-live-repair-0001',{mode:'live',expectedDeliveryDate:'',expectedDeliveryRange:'1~2주'})})).value;
+  const body={text:'  전화 부탁드립니다.\n오후 2시 이후  ',requestKey:'customer-request-0001'};
+  const [a,b]=await Promise.all([post(live,body),post(live,body)]);assert.equal(a.code,200);assert.deepEqual(a.value,b.value);assert.deepEqual(Object.keys(a.value),['created']);
+  assert.equal(texts.length,1);assert.equal(texts[0].to,'01033883466');assert(texts[0].text.includes('12가3456'));assert(!texts[0].text.includes('전화 부탁'),'notice carries no customer text');
+  const bytes=[...texts[0].text].reduce((n,c)=>n+(c.charCodeAt(0)>127?2:1),0);assert(bytes<=90,'SMS bytes '+bytes);
+  assert([...require('../requests.cjs').smsText('가'.repeat(40))].reduce((n,c)=>n+(c.charCodeAt(0)>127?2:1),0)<=90,'long plate fits one SMS');
+  let rows=(await list()).requests;assert.equal(rows.length,1);const item=rows[0];assert.equal(item.text,'전화 부탁드립니다.\n오후 2시 이후');assert.equal(item.carNum,'12가3456');assert.equal(item.phone,'01000000000');assert.equal(item.notice,'sent');assert.equal(item.done,null);
+  // 다른 관리자·직원은 내용도 접수 사실도 볼 수 없다
+  for(const t of ['other-admin','staff','viewer','wrong'])assert([401,403].includes((await call('/api/staff/requests',{token:t})).code),t);
+  assert.equal((await call('/api/staff/requests/'+item.id+'/done',{method:'POST',token:'other-admin',body:{done:true}})).code,403);
+  assert.equal((await call('/api/staff/sends',{token:'other-admin'})).code,200);assert(!JSON.stringify((await call('/api/staff/sends',{token:'other-admin'})).value).includes('전화 부탁'));
+  assert(!JSON.stringify((await call('/api/customer/sends/'+live.id,{token:token(live)})).value).includes('전화 부탁'),'link does not reveal earlier requests');
+  assert.equal((await call('/api/staff/sends/'+live.id)).value.events.some(e=>/request/.test(e.kind)&&e.kind!=='send_requested'),false);
+  assert((await call('/api/staff/requests/'+item.id+'/done',{method:'POST',body:{done:true}})).value.done>0);assert.equal((await call('/api/staff/requests/'+item.id+'/done',{method:'POST',body:{done:false}})).value.done,null);
+  assert.equal((await call('/api/staff/requests/'+item.id+'/done',{method:'POST',body:{done:'x'}})).code,400);assert.equal((await call('/api/staff/requests/none/done',{method:'POST',body:{done:true}})).code,404);
+  // 입력 검증과 문자 실패
+  for(const bad of [{text:'  ',requestKey:'customer-request-bad1'},{text:'가'.repeat(501),requestKey:'customer-request-bad2'},{text:'x',requestKey:'short'},{requestKey:'customer-request-bad3'},undefined])assert.equal((await post(live,bad)).code,400);
+  assert.equal((await post(live,body,'A'.repeat(43))).code,404);
+  failNotice=true;assert.equal((await post(live,{text:'두 번째',requestKey:'customer-request-0002'})).code,200);failNotice=false;assert.equal((await list()).requests.find(r=>r.text==='두 번째').notice,'failed');
+  for(let i=3;i<=10;i++)assert.equal((await post(live,{text:'n'+i,requestKey:'customer-request-00'+(10+i)})).code,200);
+  assert.equal((await post(live,{text:'열한 번째',requestKey:'customer-request-9999'})).code,429);
+  // 테스트 발송은 문자 없음, 취소된 링크와 다른 종류는 거부
+  const n=texts.length,trial=(await call('/api/staff/sends',{method:'POST',body:payload('req-test-repair-0001')})).value;assert.equal((await post(trial,{text:'테스트',requestKey:'customer-request-test'})).code,200);assert.equal(texts.length,n);
+  await call('/api/staff/sends/'+trial.id+'/cancel',{method:'POST'});assert.equal((await post(trial,{text:'취소 뒤',requestKey:'customer-request-late'})).code,410);
+  const plaza=(await call('/api/staff/sends',{method:'POST',body:payload('req-test-plaza-00001',{kind:'plaza',plazaName:'성북프라자',amount:1000})})).value;assert.equal((await post(plaza,{text:'프라자',requestKey:'customer-request-plz1'})).code,404);
+  const mine=async()=>(await list()).promises.find(p=>p.admission==='admission-a'),change=(body,t='admin')=>call('/api/staff/requests/promises/admission-a',{method:'POST',token:t,body});
+  let car=await mine();assert.equal(car.current.text,'약 1~2주');assert.equal(car.basis,car.current.created);assert.equal(car.edited,null);
+  const sentBefore=clone(documents.get('sends/'+live.id)),basis=car.basis;
+  assert.equal((await change({action:'edit',basis,due:'2027-01-15'},'other-admin')).code,403);
+  for(const bad of [{action:'edit',basis},{action:'edit',basis,due:'2027-02-30'},{action:'edit',basis,due:'x'},{action:'edit',basis,text:'가'.repeat(101)},{action:'drop',basis},{action:'hide'},undefined])assert.equal((await change(bad)).code,400);
+  assert.equal((await change({action:'edit',basis,due:'2027-01-15',text:''})).code,200);car=await mine();assert.equal(car.edited.due,'2027-01-15');assert.match(car.edited.text,/1월 15일/);assert.equal(car.current.text,'약 1~2주');
+  await change({action:'hide',basis});car=await mine();assert.equal(car.hidden,true);assert.equal(car.edited,null);
+  await change({action:'reset',basis});car=await mine();assert.equal(car.hidden,false);assert.equal(car.edited,null);
+  await change({action:'hide',basis});assert.deepEqual(documents.get('sends/'+live.id),sentBefore,'sent record is untouched');
+  await new Promise(r=>setTimeout(r,5));await call('/api/staff/sends',{method:'POST',body:{kind:'delay',mode:'live',admissionId:'admission-a',phone:'01000000000',expectedDeliveryRange:'3~4주',requestKey:'req-live-delay-00001',files:[]}});car=await mine();assert.equal(car.hidden,false,'a newer notice shows again');assert.equal(car.current.text,'약 3~4주');
+ }finally{global.fetch=originalFetch;}
+});
+test('promised delivery uses the latest delivered notice and its latest day',()=>{
+ const {promises}=require('../requests.cjs'),at=iso=>Date.parse(iso),row=(created,snapshot,extra={})=>({admission:'a',mode:'live',kind:'repair',delivery:'delivered',created:at(created),snapshot:{vehicle:{carNum:'1',phone:'010'},...snapshot},...extra});
+ const rows=[row('2026-12-01T10:00:00+09:00',{expectedDeliveryRange:'1~2주'}),row('2026-12-10T23:30:00+09:00',{expectedDeliveryRange:'2~3주'},{kind:'delay'}),row('2026-12-12T10:00:00+09:00',{releaseText:'12월 20일(일)'},{kind:'release',delivery:'failed'}),row('2026-12-13T10:00:00+09:00',{expectedDeliveryDate:'2026-12-30'},{mode:'test'}),row('2026-12-14T10:00:00+09:00',{amount:1},{kind:'deductible'})];
+ const [car]=promises(rows);assert.equal(car.current.text,'약 2~3주');assert.equal(car.current.due,'2026-12-31');assert.equal(car.previous.length,1);assert.equal(car.previous[0].text,'약 1~2주');assert.equal(car.failed.text,'12월 20일(일)');
+ assert.equal(promises([row('2026-12-01T10:00:00+09:00',{expectedDeliveryRange:'부품 입고 후 안내'})])[0].current.due,'');
+ assert.equal(promises([row('2026-12-01T10:00:00+09:00',{expectedDeliveryDate:'2026-12-24'},{kind:undefined})])[0].current.due,'2026-12-24');
+});
+test('only the configured account hash is the owner',()=>{const o=require('../owner.cjs');assert.equal(o.isOwner('admin@example.test'),false);assert.equal(o.isOwner(''),false);assert.equal(o.isOwner(undefined),false);});
