@@ -391,7 +391,7 @@ export function findReport(store, model, when, today = koreaToday()) {
   }
   hits.slice(0, 8).forEach(r => out.push(`${carName(r)}: ${r.status || "상태 미기재"}, 입고 ${md(day(r.inDate)) || "?"}${ACTIVE.includes(r.status) ? `, 위치 ${place(String(r.location || "").trim())}` : day(r.outDate) ? `, 출고 ${md(day(r.outDate))}` : ""}.`));
   if (hits.length > 8) out.push(`외 ${hits.length - 8}대. 날짜나 차종을 좁혀 물어보세요.`);
-  if (!hits.length) out.push(range ? "그날 들어온 기록이 없습니다." : kind ? `지금 공장 안에 ${kind[1]}는 없습니다.` : "지금 공장 안에 그 차종이 없습니다. 이미 나갔으면 들어온 날을 같이 물어보세요.");
+  if (!hits.length) out.push(range ? "그날 들어온 기록이 없습니다." : kind ? `지금 공장 안에 ${kind[1]}로 등록된 차가 없습니다.` : "지금 공장 안에 그 차종이 없습니다. 이미 나갔으면 들어온 날을 같이 물어보세요.");
   if (hits.length === 1) out.push(`한 대뿐이니 번호를 되묻지 말고 바로 lookup_vehicle(${squash(hits[0].carNum)}) 로 조회해 답할 것.`);
   if (hits.length > 1) out.push("끝 네 자리와 상태를 짧게 불러 주고 어느 차인지 물은 뒤 lookup_vehicle 로.");
   return out.join("\n");
