@@ -20,8 +20,8 @@
 .cr-car .cr-phone{color:var(--text);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .cr-main time{color:var(--text-dim);font-size:13px}
 .cr-main p{margin:0}
-.cr-main .cr-text{margin-top:4px;font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.cr-main .cr-said{font-size:17px;font-weight:700}
+.cr-main .cr-text{margin-top:4px;color:var(--text)!important;font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.cr-main .cr-said{color:var(--text)!important;font-size:17px;font-weight:700}
 .cr-main .cr-sub{margin-top:5px;color:var(--text-dim);font-size:13px;line-height:1.5;word-break:keep-all}
 .cr-main em{color:#c2410c;font-style:normal;font-weight:600}
 .cr-due{color:var(--text-dim);font-size:14px;text-align:right;white-space:nowrap}
@@ -35,3 +35,11 @@
   .cr-row>button{min-height:44px}
   .cr-bar input[type=search]{width:100%;font-size:16px}
 }
+/* 새 테마의 메뉴 아이콘. 처리할 건수는 PC에서 아이콘 위에 겹쳐 메뉴 이름이 잘리지 않게 한다. */
+@media(min-width:901px){
+  :root body.ui-next:has(:is(#page-dashboard, .page).active) #tab-custrequests::before{-webkit-mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4h16v12H9l-5 4z'/><path d='M8 8.5h8M8 12h5'/></svg>");mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4h16v12H9l-5 4z'/><path d='M8 8.5h8M8 12h5'/></svg>")}
+  #tab-custrequests{position:relative}
+  #tab-custrequests .cr-badge{position:absolute;left:28px;top:3px;min-width:17px;margin:0;padding:0 4px;font-size:11px;line-height:17px}
+}
+html body.ui-next:not(.ui-dark) #page-custrequests #crSearch{border:1px solid #a9a1cf!important;background:#fff!important;color:#14102f!important}
+html body.ui-next:not(.ui-dark) #page-custrequests #crSearch::placeholder{color:#6b6594!important;opacity:1}
