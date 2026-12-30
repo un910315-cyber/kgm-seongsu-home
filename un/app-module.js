@@ -233,7 +233,7 @@
     viewer: ['leave','board']
   };
   window._requireRole=function(...roles){if(roles.includes(window._userRole)&&window._userEmail)return true;showNotif('접근 권한이 없습니다.',true);return false;};
-  window._canAccessPage=function(name){return (ROLE_MENUS[window._userRole]||[]).includes(name)||(name==='blacklist'&&window._userRole==='admin');};
+  window._canAccessPage=function(name){return (ROLE_MENUS[window._userRole]||[]).includes(name)||(name==='blacklist'&&window._userRole==='admin')||(name==='custrequests'&&window._userRole==='admin'&&window._custRequestsAllowed===true);};
   // 'blacklist' 페이지는 ROLE_MENUS에 포함하지 않음 — 출고완료 페이지의 작은 버튼으로만 진입 (admin 전용 가드)
 
   // (이전에 여기에도 authGoogleLogin 정의가 있었는데 아래쪽 두 번째 정의가
@@ -385,6 +385,7 @@
       // 로그인 화면 숨기기 → 앱 표시
       _authDiag('-> login OK, role=' + role + ', hiding login screen');
       startRealtimeListeners();
+      try { if (window._initCustRequests) window._initCustRequests(); } catch(_) {}
       loginScreen.style.display='none';
       document.body.style.overflow='';
       // Matrix 배경 애니메이션 중지 (성능)

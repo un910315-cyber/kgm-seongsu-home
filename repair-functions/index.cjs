@@ -13,6 +13,8 @@ const solapi=require('./solapi.cjs');
 const db=getFirestore('kgm-repair'),bucket=getStorage().bucket('unmotors-kgm-repair-private');
 const sends=db.collection('sends'),reports=require('./reports.cjs')(db);
 const provider=()=>solapi.client({key:solapiKey.value(),secret:solapiSecret.value(),allowDispatch:config.liveEnabled});
+const OWNER_PHONE='01033883466';
+const owner=require('./owner.cjs'),requests=require('./requests.cjs')({db,sends,notify:text=>provider().notify({to:OWNER_PHONE,from:OWNER_PHONE,text})});
 const config={mode:'live',liveEnabled:true,center:'KGM 성수서비스센터',centerPhone:'010-3388-3466'};
 const bearer=req=>String(req.headers.authorization||'').replace(/^Bearer /,'');
 const noLink=kind=>kind==='deductible'||kind==='accident'||kind==='vat'||kind==='release'||kind==='delay';
@@ -80,6 +82,13 @@ exports.kgmRepairApi=onRequest({region:'asia-northeast3',memory:'512MiB',timeout
    if(req.method==='GET'&&route==='provider'){if(user.role!=='admin')throw d.fail(403,'관리자만 확인할 수 있습니다.');if(req.query.kind&&!['repair','deductible','accident','vat','release','delay','plaza'].includes(req.query.kind))throw d.fail(400,'안내 종류를 확인해주세요.');res.json(await provider().readiness(req.query.kind));return;}
    if(req.method==='GET'&&route==='config'){res.json(config);return;}
    if(route==='plaza-contacts'){const doc=db.collection('settings').doc('plazaContacts');if(req.method==='PUT'){const name=String(req.body&&req.body.name||''),phone=String(req.body&&req.body.phone||'').trim();if(!['성북프라자','중랑프라자','노원프라자'].includes(name))throw d.fail(400,'프라자를 확인해주세요.');await doc.set({[name]:phone?d.phone(phone):''},{merge:true});}else if(req.method!=='GET')throw d.fail(405,'허용되지 않은 요청입니다.');const saved=(await doc.get()).data()||{};res.json({'성북프라자':saved['성북프라자']||'','중랑프라자':saved['중랑프라자']||'','노원프라자':saved['노원프라자']||''});return;}
+   // 고객 요청사항·안내한 출고일: 관리자라도 지정된 한 계정만 볼 수 있다.
+   if(route==='requests'){
+    if(!owner.isOwner(user.email))throw d.fail(403,'접근 권한이 없습니다.');
+    if(req.method==='GET'&&parts.length===3){res.json(await requests.list());return;}
+    if(req.method==='POST'&&parts.length===5&&parts[4]==='done'){res.json(await requests.setDone(parts[3],req.body&&req.body.done));return;}
+    throw d.fail(405,'허용되지 않은 요청입니다.');
+   }
    if(route==='manuals'){
     if(req.method==='PUT'){if(user.role!=='admin')throw d.fail(403,'관리자만 수정할 수 있습니다.');const m=req.body;if(!['basic','insurance','parts'].includes(m.id)||typeof m.title!=='string'||!m.title.trim()||m.title.length>100||typeof m.body!=='string'||!m.body.trim()||m.body.length>6000)throw d.fail(400,'안내문을 확인해주세요.');await db.collection('manuals').doc(m.id).set({id:m.id,title:m.title,body:m.body});}
     else if(req.method!=='GET')throw d.fail(405,'허용되지 않은 요청입니다.');res.json(await manuals());return;
@@ -93,6 +102,7 @@ exports.kgmRepairApi=onRequest({region:'asia-northeast3',memory:'512MiB',timeout
     if(req.method==='POST'&&parts[4]==='cancel'){if(noLink(row.kind))throw d.fail(400,'이 안내에는 고객 링크가 없습니다.');await db.runTransaction(async tx=>{const current=(await tx.get(ref)).data();if(!current.canceled)tx.update(ref,{canceled:true,events:[...current.events,{kind:'link_canceled',created:Date.now()}]});});res.json({ok:true});return;}
    }
   }else if(parts[1]==='customer'&&parts[2]==='sends'){
+   if(req.method==='POST'&&parts[4]==='request'&&parts.length===5){res.json(await requests.create(d.id(parts[3]),bearer(req),req.body));return;}
    const ref=sends.doc(d.id(parts[3])),row=d.checkToken((await ref.get()).data(),bearer(req));
    if(req.method==='GET'&&parts[4]==='file'){await attachment(res,row,req.query.id);return;}
    if(req.method==='GET'&&parts.length===4){const snapshot={...row.snapshot,deliveryBasis:row.created,files:row.snapshot.files.map(({path,digest,...file})=>file)};const later=((await deliveryUpdates.doc(d.hash(row.admission)).get()).data()||{})[row.mode];if(later&&later.created>row.created)Object.assign(snapshot,{expectedDeliveryDate:later.expectedDeliveryDate||'',expectedDeliveryRange:later.expectedDeliveryRange||'',deliveryBasis:later.created,deliveryChanged:true});res.json({snapshot,response:row.response,confirmation:row.confirmation,mode:row.mode});return;}
