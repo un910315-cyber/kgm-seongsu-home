@@ -3321,31 +3321,24 @@
       bar.innerHTML = `<div style="color:var(--text-dim);text-align:center;padding:20px;">데이터가 없습니다</div>`;
     }
 
-    // 이번 달 차량 구분 비율 — 항상 현재 월 기준 (필터 무관)
+    // 월별 입고 추이 아래 차량 구분 막대 — 위에서 고른 연도·월을 따른다
     const tmBar = document.getElementById('thisMonthRatioBar');
     if (tmBar) {
-      const now = new Date();
-      const moPrefix = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-      const tmData = list.filter(r => (r.inDate || '').startsWith(moPrefix));
-      if (tmData.length > 0) {
-        const tmKgm = tmData.filter(r => r.carType === 'KGM').length;
-        const tmDom = tmData.filter(r => r.carType === '국산차').length;
-        const tmFor = tmData.filter(r => r.carType === '외산차').length;
-        const tmHy = tmData.filter(r => r.carType === '현대해상').length;
-        const tmTot = tmData.length;
+      const tmTot = periodData.length;
+      const tmLabel = isMonthly ? year + '년 ' + parseInt(selMonth, 10) + '월' : year + '년 전체';
+      if (tmTot > 0) {
         const pct = (n) => Math.round(n / tmTot * 100);
-        const kP = pct(tmKgm), dP = pct(tmDom), fP = pct(tmFor), hP = pct(tmHy);
-        const moLabel = (now.getMonth() + 1) + '월';
-        tmBar.innerHTML = `<div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;font-weight:600;letter-spacing:.3px;">이번 달(${moLabel}) 차량 구분 · 총 ${tmTot}대</div>`
+        const kP = pct(kgm.length), dP = pct(domestic.length), fP = pct(foreign.length), hP = pct(hyundai.length);
+        tmBar.innerHTML = `<div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;font-weight:600;letter-spacing:.3px;">${tmLabel} 차량 구분 · 총 ${tmTot}대</div>`
           + _ratioBarHtml([
-            { label: 'KGM', count: tmKgm, pct: kP, color: 'var(--c-kgm, var(--accent))' },
-            { label: '국산', count: tmDom, pct: dP, color: 'var(--c-dom, var(--blue))' },
-            { label: '외산', count: tmFor, pct: fP, color: 'var(--c-for, var(--red))' },
-            { label: '현대해상', count: tmHy, pct: hP, color: 'var(--c-hy, #f59e0b)' },
-            { label: '미분류', count: tmTot - tmKgm - tmDom - tmFor - tmHy, pct: Math.max(0, 100 - kP - dP - fP - hP), color: 'var(--border)' }
+            { label: 'KGM', count: kgm.length, pct: kP, color: 'var(--c-kgm, var(--accent))' },
+            { label: '국산', count: domestic.length, pct: dP, color: 'var(--c-dom, var(--blue))' },
+            { label: '외산', count: foreign.length, pct: fP, color: 'var(--c-for, var(--red))' },
+            { label: '현대해상', count: hyundai.length, pct: hP, color: 'var(--c-hy, #f59e0b)' },
+            { label: '미분류', count: tmTot - kgm.length - domestic.length - foreign.length - hyundai.length, pct: Math.max(0, 100 - kP - dP - fP - hP), color: 'var(--border)' }
           ], 24);
       } else {
-        tmBar.innerHTML = `<div style="font-size:11px;color:var(--text-dim);text-align:center;padding:6px 0;">이번 달 입고 데이터 없음</div>`;
+        tmBar.innerHTML = `<div style="font-size:11px;color:var(--text-dim);text-align:center;padding:6px 0;">${tmLabel} 입고 데이터 없음</div>`;
       }
     }
 
