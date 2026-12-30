@@ -50,6 +50,19 @@ const assert = require("assert");
   v = T.findReport(store, "", "지난달", today);
   ok("지난달: 입고 2대 · 출고 1대", /11월 1일~11월 30일 입고 차량 2대/.test(v) && /출고 1대/.test(v), v);
   ok("11월 = 지난달", T.findReport(store, "", "11월", today) === v, "");
+  // 12/28 「이번 달 KGM 차량은 몇 대」 — UN 에 고른 구분(carType)으로, 두 번 들어온 차는 두 번 센다(UN 첫 화면과 같게)
+  const kr = (n, m, t, st, i, o = "") => ({ ...rec(n, m, st, i, o), carType: t });
+  const ks = { recordsReady: true, records: {
+    a: kr("11가1111", "토레스", "KGM", "수리중", "2026-12-10"), b: kr("11가1111", "토레스", "KGM", "출고", "2026-12-02", "2026-12-04"),
+    c: kr("22나2222", "벤츠 E250", "외산차", "입고", "2026-12-22"), d: kr("33다3333", "그랜져", "국산차", "출고", "2026-12-05", "2026-12-09"),
+    e: kr("44라4444", "투싼", "현대해상", "입고", "2026-12-22"), f: kr("55마5555", "티볼리", "KGM", "출고", "2026-11-05", "2026-11-09"), g: { ...kr("66바6666", "티볼리", "KGM", "입고", "2026-12-06"), _deletedAt: 1 } } };
+  v = T.findReport(ks, "", "이번 달", today);
+  ok("이번 달 대수를 구분", /차량 5대/.test(v) && /구분하면: KGM 2대, 외제차 1대, 국산 타사 차 1대, 현대해상 협력 차 1대/.test(v), v);
+  for (const w of ["KGM", "kgm 차량", "케이지엠", "쌍용차"]) { v = T.findReport(ks, w, "이번 달", today);
+    ok(w + ": 이번 달 2대, 전체 5대", /입고 KGM 차량 2대/.test(v) && /전체는 5대/.test(v) && /같은 기간 출고 1대/.test(v), v); }
+  for (const w of ["외제차", "수입차", "외산차"]) ok(w + ": 1대", /외제차 차량 1대/.test(T.findReport(ks, w, "이번 달", today)), w);
+  ok("지금 공장의 KGM 1대", /지금 공장 안 KGM 차량 1대/.test(T.findReport(ks, "KGM", "", today)), "");
+  ok("공장 현황도 구분", /공장 안 차를 구분하면: KGM 1대, 외제차 1대, 현대해상/.test(T.fleetReport(ks, today)), T.fleetReport(ks, today));
   // 12/22 「렉스턴 차 하나 결제됐는지」 — 번호를 되묻지 않는다
   v = T.findReport(store, "렉스턴", "", today);
   ok("차종 한 대면 바로 조회", /한 대뿐이니 번호를 되묻지 말고 바로 lookup_vehicle\(22나2222\)/.test(v), v);

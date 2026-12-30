@@ -7,8 +7,8 @@ import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, Google
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { listenForMessages, setupPush } from "./msg.js?v=t11";
 import { lookupCEO } from "../ceo/launcher.js?v=v31-cinema-20261218";
-import { vehicleReport, fleetReport, nearCars, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t16";
-import { vehicleView, salesView, moneyView, fleetView, findView, docView, weatherView } from "./view.js?v=t1";
+import { vehicleReport, fleetReport, nearCars, docReport, heardPlate, koreaToday, moneyReport, findReport, briefReport, weatherReport, salesReport, nowLine, staleLine, WEATHER_URL, AIR_URL } from "./tools.js?v=t17";
+import { vehicleView, salesView, moneyView, fleetView, findView, docView, weatherView } from "./view.js?v=t2";
 import { wide, showView, closeView, fullScreen } from "./cinema.js?v=t2";
 import { HELLO, shouldGreet, asked, answered, newsNote } from "./news.js?v=t19";
 

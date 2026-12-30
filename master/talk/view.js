@@ -1,7 +1,7 @@
 // 넓은 화면(노트북)에서 자비스 옆에 띄우는 답. 말로 하는 답(tools.js)과 같은 자료 · 같은 계산을 쓴다.
 // 모두 HTML 글자를 돌려주는 순수 함수라 node 로 검사할 수 있다(tests/jarvis-view.cjs). 띄울 것이 없으면 "".
 import { ACTIVE, BAD_PAY, CLOSED, WMO, addDays, addUp, byMaker, claimsOf, day, daysBetween, heardPlate, insurerName, isPaid, koreaToday, kstDay,
-  md, nearCars, paintList, panelWork, place, salesRange, scan, staleLine } from "./tools.js?v=t16";
+  md, nearCars, paintList, panelWork, place, salesRange, scan, staleLine } from "./tools.js?v=t17";
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 // 화면 금액은 만 원 단위로 반올림(말로 하는 금액과 같음)
