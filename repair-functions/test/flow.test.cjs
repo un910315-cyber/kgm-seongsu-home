@@ -347,7 +347,16 @@ test('customer requests: owner only, one notice per request, saved even when the
   const n=texts.length,trial=(await call('/api/staff/sends',{method:'POST',body:payload('req-test-repair-0001')})).value;assert.equal((await post(trial,{text:'테스트',requestKey:'customer-request-test'})).code,200);assert.equal(texts.length,n);
   await call('/api/staff/sends/'+trial.id+'/cancel',{method:'POST'});assert.equal((await post(trial,{text:'취소 뒤',requestKey:'customer-request-late'})).code,410);
   const plaza=(await call('/api/staff/sends',{method:'POST',body:payload('req-test-plaza-00001',{kind:'plaza',plazaName:'성북프라자',amount:1000})})).value;assert.equal((await post(plaza,{text:'프라자',requestKey:'customer-request-plz1'})).code,404);
-  assert.equal((await list()).promises.find(p=>p.admission==='admission-a').current.text,'약 1~2주');
+  const mine=async()=>(await list()).promises.find(p=>p.admission==='admission-a'),change=(body,t='admin')=>call('/api/staff/requests/promises/admission-a',{method:'POST',token:t,body});
+  let car=await mine();assert.equal(car.current.text,'약 1~2주');assert.equal(car.basis,car.current.created);assert.equal(car.edited,null);
+  const sentBefore=clone(documents.get('sends/'+live.id)),basis=car.basis;
+  assert.equal((await change({action:'edit',basis,due:'2027-01-15'},'other-admin')).code,403);
+  for(const bad of [{action:'edit',basis},{action:'edit',basis,due:'2027-02-30'},{action:'edit',basis,due:'x'},{action:'edit',basis,text:'가'.repeat(101)},{action:'drop',basis},{action:'hide'},undefined])assert.equal((await change(bad)).code,400);
+  assert.equal((await change({action:'edit',basis,due:'2027-01-15',text:''})).code,200);car=await mine();assert.equal(car.edited.due,'2027-01-15');assert.match(car.edited.text,/1월 15일/);assert.equal(car.current.text,'약 1~2주');
+  await change({action:'hide',basis});car=await mine();assert.equal(car.hidden,true);assert.equal(car.edited,null);
+  await change({action:'reset',basis});car=await mine();assert.equal(car.hidden,false);assert.equal(car.edited,null);
+  await change({action:'hide',basis});assert.deepEqual(documents.get('sends/'+live.id),sentBefore,'sent record is untouched');
+  await new Promise(r=>setTimeout(r,5));await call('/api/staff/sends',{method:'POST',body:{kind:'delay',mode:'live',admissionId:'admission-a',phone:'01000000000',expectedDeliveryRange:'3~4주',requestKey:'req-live-delay-00001',files:[]}});car=await mine();assert.equal(car.hidden,false,'a newer notice shows again');assert.equal(car.current.text,'약 3~4주');
  }finally{global.fetch=originalFetch;}
 });
 test('promised delivery uses the latest delivered notice and its latest day',()=>{

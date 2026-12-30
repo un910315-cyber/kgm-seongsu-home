@@ -15,7 +15,14 @@
 .cr-row:last-child{border-bottom:1px solid var(--border)}
 .cr-row.done .cr-car,.cr-row.done .cr-main{opacity:.6}
 .cr-car{display:flex;flex-direction:column;gap:3px;min-width:0}
-.cr-car strong{font-size:17px}
+.cr-num{align-self:flex-start;padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:17px;font-weight:700;text-align:left;cursor:pointer}
+.cr-num:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.cr-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.cr-acts{display:flex;flex-wrap:wrap;gap:6px}
+.cr-form{display:grid;grid-template-columns:180px minmax(0,1fr);gap:10px 12px}
+.cr-form label{display:flex;flex-direction:column;gap:5px;color:var(--text);font-size:13px;font-weight:600}
+.cr-form input{box-sizing:border-box;width:100%;min-width:0;height:42px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font-size:15px}
+.cr-form .cr-sub,.cr-form .cr-acts{grid-column:1/-1}
 .cr-car span{color:var(--text-dim);font-size:13px;overflow-wrap:anywhere}
 .cr-car .cr-phone{color:var(--text);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .cr-main time{color:var(--text-dim);font-size:13px}
@@ -32,7 +39,10 @@
 @media(max-width:700px){
   .cr-row{grid-template-columns:minmax(0,1fr) auto}
   .cr-main{grid-column:1/-1;grid-row:2}
-  .cr-row>button{min-height:44px}
+  .cr-row>button,.cr-acts .btn{min-height:44px}
+  .cr-side{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}
+  .cr-form{grid-template-columns:minmax(0,1fr)}
+  .cr-form input{font-size:16px}
   .cr-bar input[type=search]{width:100%;font-size:16px}
 }
 /* 새 테마의 메뉴 아이콘. 처리할 건수는 PC에서 아이콘 위에 겹쳐 메뉴 이름이 잘리지 않게 한다. */
@@ -41,5 +51,5 @@
   #tab-custrequests{position:relative}
   #tab-custrequests .cr-badge{position:absolute;left:28px;top:3px;min-width:17px;margin:0;padding:0 4px;font-size:11px;line-height:17px}
 }
-html body.ui-next:not(.ui-dark) #page-custrequests #crSearch{border:1px solid #a9a1cf!important;background:#fff!important;color:#14102f!important}
+html body.ui-next:not(.ui-dark) #page-custrequests :is(#crSearch,.cr-form input){border:1px solid #a9a1cf!important;background:#fff!important;color:#14102f!important}
 html body.ui-next:not(.ui-dark) #page-custrequests #crSearch::placeholder{color:#6b6594!important;opacity:1}

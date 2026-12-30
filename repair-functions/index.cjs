@@ -86,6 +86,7 @@ exports.kgmRepairApi=onRequest({region:'asia-northeast3',memory:'512MiB',timeout
    if(route==='requests'){
     if(!owner.isOwner(user.email))throw d.fail(403,'접근 권한이 없습니다.');
     if(req.method==='GET'&&parts.length===3){res.json(await requests.list());return;}
+    if(req.method==='POST'&&parts.length===5&&parts[3]==='promises'){res.json(await requests.savePromise(parts[4],req.body));return;}
     if(req.method==='POST'&&parts.length===5&&parts[4]==='done'){res.json(await requests.setDone(parts[3],req.body&&req.body.done));return;}
     throw d.fail(405,'허용되지 않은 요청입니다.');
    }
